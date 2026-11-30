@@ -108,15 +108,15 @@ class Pipeline:
             for cu, spec in self.config.compute_units.items()
         }
 
-    def dm_mask(self):
-        """Bool numpy (y, x): calib/dmmask.fits if present, else the [dmhint] one in conf/, else
-        np.True_ (all true, no shape)."""
+    def dm_mask(self, measured: bool = True):
+        """Bool numpy (y, x): calib/dmmask.fits if measured and present, else the [dmhint] one in
+        conf/, else np.True_ (all true, no shape)."""
         from astropy.io import fits
 
         from ..provision.rootdir import DMMASK
 
         path = self.root_folder / "calib" / "dmmask.fits"
-        if not path.is_file():
+        if not (measured and path.is_file()):
             if self.config.dmhint is None:
                 import numpy as np
 

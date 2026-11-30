@@ -60,7 +60,7 @@ def _broken(pp) -> None:
 
 def test_commands_and_builtin_plans_complete(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # not a rootdir
-    assert _values([], "mk") == ["mkcm", "mkpokes"]
+    assert _values([], "mk") == ["mkcm", "mkmasks", "mkpokes"]
     names = _values([])
     assert set(FIXED) <= set(names) and set(PLANS.names()) <= set(names)
 
@@ -78,7 +78,11 @@ def test_env_protocol_prints_type_value_lines(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     result = _bash("mk")
     assert result.exit_code == 0, result.output
-    assert result.output.splitlines() == ["plain,mkcm", "plain,mkpokes"]
+    assert result.output.splitlines() == [
+        "plain,mkcm",
+        "plain,mkmasks",
+        "plain,mkpokes",
+    ]
 
 
 # ---- the plans of the pipeline of -p, else cwd ----

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -22,19 +23,50 @@ POKES, DONE = "RMmodesDM.fits", "RMmodesWFS.fits"
 INPROGRESS, PREV = "RMmodesWFS.inprogress.fits", "RMmodesWFS.prev.fits"
 
 
-POKE_TYPES = ("hadamard", "randhad", "zonal")
+POKE_TYPES = ("had", "randhad", "zonal")
 
 
 def _calib(task: Task, name: str) -> Path:
     return task.pipeline.root_folder / "calib" / name
 
 
+def _rm_refusal(task: Task) -> str | None:
+    """Why the response matrix pair in calib/ cannot be used; None when it can."""
+    from astropy.io import fits
+
+    for name, command in ((POKES, "mkpokes"), (DONE, "measlinresp")):
+        if not _calib(task, name).is_file():
+            return f"{_calib(task, name)} does not exist; run `moka {command}`."
+    n, n_wfs = (fits.getheader(_calib(task, f))["NAXIS3"] for f in (POKES, DONE))
+    if n != n_wfs:
+        return f"{POKES} has {n} modes, {DONE} has {n_wfs}."
+    return None
+
+
+def _newer_than_rm(task: Task, names: Sequence[str]) -> bool:
+    """Whether these calib/ files and the RM pair all exist, none of them older than an RM file."""
+    outs, rms = ([_calib(task, f) for f in group] for group in (names, (POKES, DONE)))
+    if not all(p.is_file() for p in outs + rms):
+        return False
+    mtime = lambda p: p.stat().st_mtime_ns  # noqa: E731
+    return min(map(mtime, outs)) >= max(map(mtime, rms))
+
+
 class MakePokes(Task):
-    """Writes calib/RMmodesDM.fits over the [dmhint] mask; params["type"]."""
+    """Writes calib/RMmodesDM.fits over the hinted DM mask, or calib/dmmask.fits if
+    params["measured"]; params["type"]; params["force"] rewrites an up-to-date cube."""
 
     @property
     def _type(self) -> str:
-        return self.params.get("type", "hadamard")
+        return self.params.get("type", "had")
+
+    @property
+    def _mask(self) -> str:
+        """The header POKEMASK."""
+        return "measured" if self.params.get("measured") else "hinted"
+
+    # forward() ran: with params["force"], success() is False until then
+    _written = False
 
     def _refusal(self) -> str | None:
         if self._type not in POKE_TYPES:
@@ -49,7 +81,7 @@ class MakePokes(Task):
 
         from ..aoalg import bases
 
-        mask = self.pipeline.dm_mask()
+        mask = self.pipeline.dm_mask(measured=self._mask == "measured")
         seed = int(np.random.default_rng().integers(2**31))
         if self._type == "zonal":
             cube = bases.zonal(mask)
@@ -58,10 +90,12 @@ class MakePokes(Task):
             cube = bases.hadamard(mask, rng)
         hdu = fits.PrimaryHDU(cube)
         hdu.header["POKETYPE"] = self._type
+        hdu.header["POKEMASK"] = self._mask
         if self._type == "randhad":
             hdu.header["POKESEED"] = seed
         _calib(self, POKES).parent.mkdir(exist_ok=True)
         hdu.writeto(_calib(self, POKES), overwrite=True)
+        self._written = True
 
     def success(self) -> bool:
         from astropy.io import fits
@@ -69,9 +103,13 @@ class MakePokes(Task):
         hint = self.pipeline.config.dmhint
         if hint is None or not _calib(self, POKES).is_file():
             return False
+        if self.params.get("force") and not self._written:
+            return False
         h = fits.getheader(_calib(self, POKES))
-        return (h.get("POKETYPE"), h["NAXIS1"], h["NAXIS2"]) == (
+        # the mask itself is not compared: a new calib/dmmask.fits needs -f
+        return (h.get("POKETYPE"), h.get("POKEMASK"), h["NAXIS1"], h["NAXIS2"]) == (
             self._type,
+            self._mask,
             hint.xsize,
             hint.ysize,
         )
@@ -189,7 +227,14 @@ for _plan in (
         "mkpokes",
         steps_from_list(["MakePokes"]),
         params=(
-            Param("type", default="hadamard", positional=True, choices=POKE_TYPES),
+            Param("type", default="had", positional=True, choices=POKE_TYPES),
+            Param(
+                "measured",
+                bool,
+                short="m",
+                help="Poke over calib/dmmask.fits (from mkmasks), not the hinted mask.",
+            ),
+            Param("force", bool, short="f", help="Rewrite an up-to-date cube."),
         ),
         help="Write the poke cube calib/RMmodesDM.fits.",
     ),

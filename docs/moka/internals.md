@@ -13,8 +13,8 @@ moka/
   config/      what a pipeline is: the model, {var} substitution, confresolve. Pure data.
   provision/   confdirs and rootdirs: clone, consolidate, init, drift, resync. Files only.
   operate/     the live pipeline: Pipeline, ComputeUnit, tasks, plans, state, rundir.
-  calibs/      the calibration plans and tasks: mlat, mkpokes, measlinresp, mkcm, spool,
-               takeref, takedark.
+  calibs/      the calibration plans and tasks: mlat, mkpokes, measlinresp, mkcm, mkmasks,
+               spool, takeref, takedark.
   show/        mokashow: displays (matplotlib) of pipeline results.
   aoalg/       the AO numerics (poke bases, DM masks, control matrices): numpy on arrays, no
                I/O, no import of the rest of moka. calibs/ and provision/ wrap them.

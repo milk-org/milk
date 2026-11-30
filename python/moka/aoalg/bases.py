@@ -51,3 +51,29 @@ def hadamard(mask: Array, rng: np.random.Generator | None = None) -> Array:
     cube = np.zeros((len(h), *mask.shape), dtype=np.float32)
     cube[:, mask] = h[:, perm]
     return cube
+
+
+def zonal_rms(pokes: Array, wfs: Array) -> tuple[Array, Array]:
+    """(dm_map, wfs_map): the total RMS of the zonal response decoded from the pair pokes
+    (n, DMy, DMx), wfs (n, WFSy, WFSx): its root sum of squares per actuator (over the pixels) and
+    per pixel (over the actuators). Actuators no poke moves are 0."""
+    n = len(pokes)
+    poked = (pokes != 0).any(axis=0)
+    # Marginal compute time gain over a pseudo-inverse of the modal basis.
+    zonal = np.linalg.lstsq(pokes[:, poked], wfs.reshape(n, -1), rcond=None)[0]
+    dm_map = np.zeros(pokes.shape[1:])
+    dm_map[poked] = np.linalg.norm(zonal, axis=1)
+    return dm_map, np.linalg.norm(zonal, axis=0).reshape(wfs.shape[1:])
+
+
+def percentile_mask(
+    values: Array, rule: tuple[float, float, float, float], within: Array | None = None
+) -> Array:
+    """Bool: values > c0 * P(p0) + c1 * P(p1), rule (p0, c0, p1, c1), percentiles P as fractions
+    in [0, 1], taken over values[within] (all of it if None); False outside within. cacao's
+    RMmkmask rule."""
+    p0, c0, p1, c1 = rule
+    if within is None:
+        within = np.ones(values.shape, bool)
+    q0, q1 = np.quantile(values[within], (p0, p1))
+    return (values > c0 * q0 + c1 * q1) & within

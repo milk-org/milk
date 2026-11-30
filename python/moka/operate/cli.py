@@ -299,12 +299,16 @@ def _plan_command(plan: Plan, tasks: Registry[type[Task]]) -> click.Command:
             flags = (
                 [f"--{p.name}"] if p.short is None else [f"-{p.short}", f"--{p.name}"]
             )
-            decl = click.option(
-                *flags,
-                type=kind,
-                default=p.default,
-                metavar=p.name.upper(),
-                help=p.help,
+            decl = (
+                click.option(*flags, is_flag=True, default=None, help=p.help)
+                if p.type is bool
+                else click.option(
+                    *flags,
+                    type=kind,
+                    default=p.default,
+                    metavar=p.name.upper(),
+                    help=p.help,
+                )
             )
         command = decl(command)
     return command

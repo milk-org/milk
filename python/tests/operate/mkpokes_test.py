@@ -24,8 +24,9 @@ def pokes(make_tmp_pipeline, pp_env):
         pp = make_tmp_pipeline(extra)
         pp.path = pp.root_folder / "calib" / "RMmodesDM.fits"
 
-        def do(kind: str | None = None) -> np.ndarray:
-            params = {} if kind is None else {"type": kind}
+        def do(kind: str | None = None, **params) -> np.ndarray:
+            if kind is not None:
+                params["type"] = kind
             pp.task_do(TASKS["MakePokes"](pp, None, params))
             return fits.getdata(pp.path)
 
@@ -35,11 +36,15 @@ def pokes(make_tmp_pipeline, pp_env):
     return make
 
 
-def test_plan_has_one_step_and_a_positional_type_defaulting_to_hadamard():
+def test_plan_has_one_step_and_a_positional_type_defaulting_to_had():
     plan = PLANS["mkpokes"]
     assert plan.steps == (Step("MakePokes"),)
-    (param,) = plan.params
-    assert (param.name, param.positional, param.default) == ("type", True, "hadamard")
+    param, measured, force = plan.params
+    assert (param.name, param.positional, param.default) == ("type", True, "had")
+    assert [(p.name, p.type, p.short) for p in (measured, force)] == [
+        ("measured", bool, "m"),
+        ("force", bool, "f"),
+    ]
 
 
 def test_dm_mask_is_every_actuator_without_a_beam(pokes):
@@ -59,6 +64,21 @@ def test_dm_mask_prefers_calib_dmmask(pokes):
     (pp.root_folder / "calib").mkdir(exist_ok=True)
     fits.writeto(pp.root_folder / "calib" / "dmmask.fits", calib)
     assert (pp.dm_mask() == calib.astype(bool)).all()
+
+
+def test_pokes_follow_calib_dmmask_only_with_measured_and_force_rewrites(pokes):
+    pp = pokes()
+    calib = np.zeros((3, 4), np.uint8)
+    calib[1, 2] = 1
+    (pp.root_folder / "calib").mkdir(exist_ok=True)
+    fits.writeto(pp.root_folder / "calib" / "dmmask.fits", calib)
+    assert pp.do("zonal").shape[0] == 12
+    assert pp.do("zonal", measured=True).shape[0] == 1
+    before = pp.path.stat().st_mtime_ns
+    pp.do("zonal", measured=True)
+    assert pp.path.stat().st_mtime_ns == before
+    pp.do("zonal", measured=True, force=True)
+    assert pp.path.stat().st_mtime_ns > before
 
 
 def test_dm_mask_without_dmhint_is_scalar_true(pokes):
@@ -91,14 +111,14 @@ def test_hadamard_is_the_default_and_actuator_series_are_orthogonal(pokes):
     pp = pokes()
     cube = pp.do()
     assert cube.shape == (16, 3, 4)  # next power of two of 12
-    assert fits.getheader(pp.path)["POKETYPE"] == "hadamard"
+    assert fits.getheader(pp.path)["POKETYPE"] == "had"
     series = cube.reshape(16, 12)  # one column per actuator
     assert np.allclose(series.T @ series, 16 * np.eye(12))
 
 
 def test_hadamard_has_no_seed(pokes):
     pp = pokes()
-    pp.do("hadamard")
+    pp.do("had")
     assert "POKESEED" not in fits.getheader(pp.path)
 
 
@@ -117,7 +137,7 @@ def test_randhad_is_the_hadamard_of_its_recorded_seed(pokes):
 def test_unknown_type_is_refused_listing_the_types(pokes):
     pp = pokes()
     with pytest.raises(
-        TaskCannotRunError, match="unknown poke type.*hadamard, randhad, zonal"
+        TaskCannotRunError, match="unknown poke type.*had, randhad, zonal"
     ):
         pp.do("fourier")
     assert not pp.path.exists()
@@ -134,8 +154,8 @@ def test_a_repeat_is_a_no_op_and_a_type_change_overwrites(pokes):
     before = pp.path.stat().st_mtime_ns
     pp.do("zonal")
     assert pp.path.stat().st_mtime_ns == before
-    assert pp.do("hadamard").shape[0] == 16
-    assert fits.getheader(pp.path)["POKETYPE"] == "hadamard"
+    assert pp.do("had").shape[0] == 16
+    assert fits.getheader(pp.path)["POKETYPE"] == "had"
 
 
 def test_a_cube_of_another_dm_size_is_replaced(pokes):

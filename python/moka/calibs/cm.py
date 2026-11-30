@@ -29,14 +29,10 @@ class MakeCM(Task):
         flavor, nmodes, reg = self._args
         if flavor not in CM_FLAVORS:
             return f"unknown CM flavor {flavor!r}; known: {', '.join(CM_FLAVORS)}."
-        for name, command in ((_lr.POKES, "mkpokes"), (_lr.DONE, "measlinresp")):
-            if not _lr._calib(self, name).is_file():
-                return f"{_lr._calib(self, name)} does not exist; run `moka {command}`."
-        n, n_wfs = (
-            fits.getheader(_lr._calib(self, f))["NAXIS3"] for f in (_lr.POKES, _lr.DONE)
-        )
-        if n != n_wfs:
-            return f"{_lr.POKES} has {n} modes, {_lr.DONE} has {n_wfs}."
+        refusal = _lr._rm_refusal(self)
+        if refusal is not None:
+            return refusal
+        n = fits.getheader(_lr._calib(self, _lr.POKES))["NAXIS3"]
         if flavor == "tikhonov" and "reg" not in self.params:
             return "tikhonov needs -r REG."
         if reg < 0:
@@ -78,19 +74,12 @@ class MakeCM(Task):
         from astropy.io import fits
 
         flavor, nmodes, reg = self._args
-        cms, rms = (
-            [_lr._calib(self, f) for f in pair]
-            for pair in ((CM_WFS, CM_DM), (_lr.POKES, _lr.DONE))
-        )
-        if not all(p.is_file() for p in cms + rms):
-            return False
-        mtime = lambda p: p.stat().st_mtime_ns  # noqa: E731
-        if min(map(mtime, cms)) < max(map(mtime, rms)):
+        if not _lr._newer_than_rm(self, (CM_WFS, CM_DM)):
             return False
         return all(
             (h.get("CMFLAVOR"), h.get("CMNCUT")) == (flavor, nmodes)
             and np.isclose(h.get("CMREG", np.nan), reg, rtol=1e-6, atol=0)
-            for h in map(fits.getheader, cms)
+            for h in (fits.getheader(_lr._calib(self, f)) for f in (CM_WFS, CM_DM))
         )
 
 

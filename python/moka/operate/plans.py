@@ -53,7 +53,7 @@ class Param:
     """A value its plan's command takes; every task of the plan gets it in ``params[name]``."""
 
     name: str
-    type: type = str  # str, int or float
+    type: type = str  # str, int, float or bool (CLI: a flag)
     default: object = None
     positional: bool = False  # CLI: [NAME]; else -<short>/--<name>
     short: str | None = None
@@ -206,4 +206,5 @@ from ..calibs import (  # noqa: E402,F401  register their plans and tasks
     cm as _cm,
     loop as _loop,
     takeref as _takeref,
+    masks as _masks,
 )

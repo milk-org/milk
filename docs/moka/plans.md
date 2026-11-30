@@ -27,18 +27,21 @@ failure policy and the states it accepts to start from. Registries: `PLANS` in
 | `mkpokes`     | MakePokes                                                                       | `abort`       | `consistent`         |
 | `measlinresp` | RunStart[acquWFS] → SetLinResp → RunStart[measlinresp] → WaitLinResp            | `abort`       | `consistent`         |
 | `mkcm`        | MakeCM                                                                          | `abort`       | `cold_or_consistent` |
+| `mkmasks`     | MakeMasks                                                                       | `abort`       | `cold_or_consistent` |
 | `spool`       | SetLoopOff → RunStop → LoadCM → RunStart[acquWFS] → RunStart → SetLoopOff       | `abort`       | `consistent`         |
 | `takeref`     | RunStart[acquWFS] → TakeRef                                                     | `abort`       | `consistent`         |
 | `takedark`    | TakeDark                                                                        | `abort`       | `consistent`         |
 
 `mlat` needs CompUs named `acquWFS` and `mlat`. It leaves `acquWFS` running.
 
-`moka mkpokes [TYPE]` writes the poke cube `<rootdir>/calib/RMmodesDM.fits` (float32, header
-`POKETYPE`) over the actuators of the [`[dmhint]`](conf.md#3-conftoml-keys) mask, which
-it needs. `TYPE` is `hadamard` (default: `next_pow2(Nact)` slices), `randhad` (the same, with the
-Hadamard columns randomly assigned to the actuators; the seed is in header `POKESEED`) or `zonal`
-(one actuator per slice). A cube already of that type and DM size is left alone, so a new `randhad`
-draw needs the cube removed first; a hand-made one (no `POKETYPE`) is replaced. The cube is FITS (NAXIS1, NAXIS2, NAXIS3) = (`xsize`, `ysize`, modes).
+`moka mkpokes [TYPE] [-m] [-f]` writes the poke cube `<rootdir>/calib/RMmodesDM.fits` (float32,
+headers `POKETYPE`, `POKEMASK`) over the actuators of the hinted mask of
+[`[dmhint]`](conf.md#3-conftoml-keys), which it needs, or with `-m` of `calib/dmmask.fits` (made
+by `mkmasks`; the hinted mask if there is none). `TYPE` is `had` (Hadamard, default:
+`next_pow2(Nact)` slices), `randhad` (the same, with the Hadamard columns randomly assigned to the
+actuators; the seed is in header `POKESEED`) or `zonal` (one actuator per slice). A cube already
+of that type, mask choice and DM size is left alone (a new `randhad` draw, or a new
+`calib/dmmask.fits`, needs `-f`); a hand-made one (no `POKETYPE`) is replaced. The cube is FITS (NAXIS1, NAXIS2, NAXIS3) = (`xsize`, `ysize`, modes).
 
 `moka measlinresp [-a AMPL]` measures the response to the cube in `calib/RMmodesDM.fits` (made by
 `mkpokes` or dropped there by hand). It needs CompUs `acquWFS`, `mlat` and `measlinresp`, the
@@ -76,6 +79,27 @@ combine. If no mode is kept, `mkcm` fails and writes nothing. Both headers hold 
 number of singular modes kept); `CMmodesWFS.fits` also has an HDU `SINGVALS` with all singular
 values, to choose `-n` and `-r` from. A pair of the same parameters, newer than both RM files, is
 left alone; a hand-made pair (no `CMFLAVOR`) is replaced.
+
+`moka mkmasks [-d RULE] [-w RULE]` (cacao's `RMmkmask`) makes the DM and WFS masks from the
+response matrix pair in `<rootdir>/calib/`. Like `mkcm`, it touches no stream. It decodes the zonal
+response (least squares over the poked actuators) and writes, in `calib/`:
+
+- `dmmap.fits`, `wfsmap.fits` (float32): the total RMS of the zonal response, per actuator (root
+  sum of squares over the pixels) and per pixel (over the actuators).
+- `dmmask.fits`, `wfsmask.fits` (uint8, header `MASKRULE`): 1 where the map exceeds the threshold
+  of its rule.
+
+A rule is `P0,C0,P1,C1`, for the threshold `C0 · P(P0) + C1 · P(P1)`, where `P(p)` is the
+`p`-quantile of the map, `p` in [0, 1]. For the DM, the quantiles are taken over the actuators of
+the hinted mask, and `dmmask.fits` is 0 outside it.
+
+| Option | Default           | Why                                                    |
+| ------ | ----------------- | ------------------------------------------------------ |
+| `-w`   | `0.2,0.5,0.5,0.5` | cacao's, for a frame mostly dark.                      |
+| `-d`   | `0.5,0.1,0,0`     | 0.1 × the median: the hinted actuators are mostly lit. |
+
+Maps and masks of the same rules, newer than both RM files, are left alone. `moka mkpokes -m -f`
+then pokes over `dmmask.fits`.
 
 `moka spool` loads the control matrix pair in `<rootdir>/calib/` (`CMmodesWFS.fits`,
 `CMmodesDM.fits`: made by `mkcm` or dropped there by hand) and starts the loop with the
