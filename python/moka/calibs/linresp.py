@@ -22,7 +22,7 @@ POKES, DONE = "RMmodesDM.fits", "RMmodesWFS.fits"
 INPROGRESS, PREV = "RMmodesWFS.inprogress.fits", "RMmodesWFS.prev.fits"
 
 
-POKE_TYPES = ("had", "randhad", "zonal")
+POKE_TYPES = ("hadamard", "randhad", "zonal")
 
 
 def _calib(task: Task, name: str) -> Path:
@@ -53,13 +53,11 @@ class MakePokes(Task):
         seed = int(np.random.default_rng().integers(2**31))
         if self._type == "zonal":
             cube = bases.zonal(mask)
-        elif self._type == "had" or self._type == "randhad":
+        else:
             rng = np.random.default_rng(seed) if self._type == "randhad" else None
             cube = bases.hadamard(mask, rng)
-
         hdu = fits.PrimaryHDU(cube)
         hdu.header["POKETYPE"] = self._type
-
         if self._type == "randhad":
             hdu.header["POKESEED"] = seed
         _calib(self, POKES).parent.mkdir(exist_ok=True)
