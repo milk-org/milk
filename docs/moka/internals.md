@@ -16,6 +16,8 @@ moka/
   calibs/      the calibration plans and tasks: mlat, mkpokes, measlinresp, mkcm, spool,
                takeref, takedark.
   show/        mokashow: displays (matplotlib) of pipeline results.
+  aoalg/       the AO numerics (poke bases, DM masks, control matrices): numpy on arrays, no
+               I/O, no import of the rest of moka. calibs/ and provision/ wrap them.
   registry.py  the named registries of tasks, plans and hook runners
   wait.py      wait_until, the polling primitive of tasks
   ui.py        colors and text layout of the CLI output

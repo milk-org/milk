@@ -22,7 +22,7 @@ POKES, DONE = "RMmodesDM.fits", "RMmodesWFS.fits"
 INPROGRESS, PREV = "RMmodesWFS.inprogress.fits", "RMmodesWFS.prev.fits"
 
 
-POKE_TYPES = ("hadamard", "zonal")
+POKE_TYPES = ("had", "randhad", "zonal")
 
 
 def _calib(task: Task, name: str) -> Path:
@@ -46,15 +46,22 @@ class MakePokes(Task):
     def forward(self) -> None:
         """Cube numpy (n, y, x) = FITS (NAXIS1, NAXIS2, NAXIS3) = DM (xsize, ysize, n)."""
         from astropy.io import fits
-        from pycacao.calib import mkmodes
+
+        from ..aoalg import bases
 
         mask = self.pipeline.dm_mask()
+        seed = int(np.random.default_rng().integers(2**31))
         if self._type == "zonal":
-            cube = mkmodes.make_zonal(mask)
-        else:
-            cube = mkmodes.make_hadamard(mask)[0]
-        hdu = fits.PrimaryHDU(cube.astype(np.float32))
+            cube = bases.zonal(mask)
+        elif self._type == "had" or self._type == "randhad":
+            rng = np.random.default_rng(seed) if self._type == "randhad" else None
+            cube = bases.hadamard(mask, rng)
+
+        hdu = fits.PrimaryHDU(cube)
         hdu.header["POKETYPE"] = self._type
+
+        if self._type == "randhad":
+            hdu.header["POKESEED"] = seed
         _calib(self, POKES).parent.mkdir(exist_ok=True)
         hdu.writeto(_calib(self, POKES), overwrite=True)
 

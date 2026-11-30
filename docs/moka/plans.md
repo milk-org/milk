@@ -35,9 +35,10 @@ failure policy and the states it accepts to start from. Registries: `PLANS` in
 
 `moka mkpokes [TYPE]` writes the poke cube `<rootdir>/calib/RMmodesDM.fits` (float32, header
 `POKETYPE`) over the actuators of the [`[dmhint]`](conf.md#3-conftoml-keys) mask, which
-it needs. `TYPE` is `hadamard` (default: `next_pow2(Nact)` slices) or `zonal` (one actuator per
-slice). A cube already of that type and DM size is left alone; a hand-made one (no `POKETYPE`) is
-replaced. The cube is FITS (NAXIS1, NAXIS2, NAXIS3) = (`xsize`, `ysize`, modes).
+it needs. `TYPE` is `hadamard` (default: `next_pow2(Nact)` slices), `randhad` (the same, with the
+Hadamard columns randomly assigned to the actuators; the seed is in header `POKESEED`) or `zonal`
+(one actuator per slice). A cube already of that type and DM size is left alone, so a new `randhad`
+draw needs the cube removed first; a hand-made one (no `POKETYPE`) is replaced. The cube is FITS (NAXIS1, NAXIS2, NAXIS3) = (`xsize`, `ysize`, modes).
 
 `moka measlinresp [-a AMPL]` measures the response to the cube in `calib/RMmodesDM.fits` (made by
 `mkpokes` or dropped there by hand). It needs CompUs `acquWFS`, `mlat` and `measlinresp`, the

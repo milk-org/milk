@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 from astropy.io import fits
 
+from moka.aoalg.bases import hadamard
 from moka.errors import TaskCannotRunError
 from moka.operate.plans import PLANS, Step
 from moka.operate.tasks import TASKS
@@ -95,9 +96,29 @@ def test_hadamard_is_the_default_and_actuator_series_are_orthogonal(pokes):
     assert np.allclose(series.T @ series, 16 * np.eye(12))
 
 
+def test_hadamard_has_no_seed(pokes):
+    pp = pokes()
+    pp.do("hadamard")
+    assert "POKESEED" not in fits.getheader(pp.path)
+
+
+def test_randhad_is_the_hadamard_of_its_recorded_seed(pokes):
+    pp = pokes()
+    cube = pp.do("randhad")
+    header = fits.getheader(pp.path)
+    assert header["POKETYPE"] == "randhad" and isinstance(header["POKESEED"], int)
+    expected = hadamard(pp.dm_mask(), np.random.default_rng(header["POKESEED"]))
+    assert (cube == expected).all()
+    before = pp.path.stat().st_mtime_ns
+    pp.do("randhad")
+    assert pp.path.stat().st_mtime_ns == before
+
+
 def test_unknown_type_is_refused_listing_the_types(pokes):
     pp = pokes()
-    with pytest.raises(TaskCannotRunError, match="unknown poke type.*hadamard, zonal"):
+    with pytest.raises(
+        TaskCannotRunError, match="unknown poke type.*hadamard, randhad, zonal"
+    ):
         pp.do("fourier")
     assert not pp.path.exists()
 
