@@ -115,7 +115,7 @@ def _put_dmmask(rootdir: Path) -> ArtifactRecord:
     if hint.beam_rad is None:
         mask = np.ones((hint.ysize, hint.xsize), bool)
     else:
-        from pycacao.calib.mkmodes import make_disk
+        from ..aoalg.bases import make_disk
 
         beam = hint.beam_xcent, hint.beam_ycent, hint.beam_rad
         mask = make_disk(beam, (hint.xsize, hint.ysize))

@@ -47,15 +47,15 @@ class MakeCM(Task):
 
     def forward(self) -> None:
         from astropy.io import fits
-        from pycacao.calib import mkcm
+        from ..aoalg import recon
 
         flavor, nmodes, reg = self._args
         rm = [fits.getdata(_lr._calib(self, f)) for f in (_lr.POKES, _lr.DONE)]
         try:
             if flavor == "tikhonov":
-                cm_wfs, cm_dm, sv = mkcm.cm_tikhonov(*rm, reg, nmodes)
+                cm_wfs, cm_dm, sv = recon.cm_tikhonov(*rm, reg, nmodes)
             else:
-                cm_wfs, cm_dm, sv = getattr(mkcm, f"cm_{flavor}")(*rm, nmodes, reg)
+                cm_wfs, cm_dm, sv = getattr(recon, f"cm_{flavor}")(*rm, nmodes, reg)
         except ValueError as error:
             self.failure_reason = f"{error} with -n {nmodes} -r {reg}."
             return
