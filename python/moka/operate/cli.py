@@ -427,8 +427,10 @@ def moka_link(pipe: str | None, linkage: str | None):
     """
     pp = _pipeline(pipe, acting=linkage is not None)
     if linkage is None:
-        for name in pp.config.systemlinkage:
-            click.echo(name)
+        click.echo("Available linking:")
+        for name, links in pp.config.systemlinkage.items():
+            pairs = ", ".join(f"{loc}->{rem}" for loc, rem in links.items())
+            click.echo(f"    {name} [{pairs}]")
         return
     pp.link(linkage)
 
