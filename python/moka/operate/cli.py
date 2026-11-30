@@ -336,9 +336,8 @@ def moka_state(pipe: str | None):
         if n
         else "drift: none"
     )
-    if report.moka_version:
-        recorded, installed = report.moka_version
-        click.echo(f"moka: rootdir made with {recorded}, installed {installed}")
+    if report.moka_version_line:
+        click.echo(report.moka_version_line)
 
 
 @moka.command("plans")
@@ -427,8 +426,10 @@ def moka_link(pipe: str | None, linkage: str | None):
     """
     pp = _pipeline(pipe, acting=linkage is not None)
     if linkage is None:
-        for name in pp.config.systemlinkage:
-            click.echo(name)
+        click.echo("Available linking:")
+        for name, links in pp.config.systemlinkage.items():
+            pairs = ", ".join(f"{loc}->{rem}" for loc, rem in links.items())
+            click.echo(f"    {name} [{pairs}]")
         return
     pp.link(linkage)
 

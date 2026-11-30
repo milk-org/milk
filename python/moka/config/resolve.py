@@ -14,6 +14,7 @@ import pydantic
 import tomli
 
 from ..errors import ConfigError
+from ..provision.provenance import read_provenance
 from .layout import is_rootdir
 from .model import PipelineConfig
 from .substitute import substitute_toml_variables_in_nested
@@ -36,8 +37,16 @@ def _merge(low: dict, high: dict) -> dict:
 def _load(path: Path) -> dict:
     if not path.is_file():
         raise ConfigError(f"Missing config file {path}.", path=path)
-    with open(path, "rb") as f:
-        return tomli.load(f)
+    text = path.read_text(encoding="utf-8")
+    try:
+        return tomli.loads(text)
+    except tomli.TOMLDecodeError as err:
+        line = "".join(text.splitlines()[err.lineno - 1 : err.lineno])
+        raise ConfigError(
+            f"TOML syntax error: {err.msg} (line {err.lineno}, column {err.colno})\n"
+            f"    {line}\n    {' ' * (err.colno - 1)}^",
+            path=path,
+        ) from None
 
 
 def _set_override(data: dict, dotted: str, value: object, toml: Path) -> None:
@@ -61,7 +70,7 @@ def confresolve(
     """confset = the folder holding conf.toml, or a rootdir: then its conf/ with the recorded overrides."""
     confset = Path(confset)
     if is_rootdir(confset):
-        recorded = _load(confset / "provenance.toml").get("overrides", {})
+        recorded = read_provenance(confset).overrides
         return confresolve(confset / "conf", {**recorded, **(overrides or {})})
     toml = confset / "conf.toml"
     top = _load(toml)

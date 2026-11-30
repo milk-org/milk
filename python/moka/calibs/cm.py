@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..operate.plans import PLANS, Param, Plan, Step
+from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task
 
 # module, not names: linresp may be mid-import (cycle via plans)
@@ -99,7 +99,7 @@ PLANS.register(
     "mkcm",
     Plan(
         "mkcm",
-        (Step("MakeCM"),),
+        steps_from_list(["MakeCM"]),
         accepts="cold_or_consistent",  # brief §1: mkcm works on a pipeline not deployed
         params=(
             Param("flavor", default="tsvd", positional=True, choices=CM_FLAVORS),

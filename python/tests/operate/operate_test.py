@@ -188,7 +188,7 @@ class _Probe(TaskOnCompuSet):
 
     def forward(self) -> None:
         self.ran = True
-        _Probe.log.append(f"{type(self).__name__}:{self.compus_names}")
+        _Probe.log.append(f"{type(self).__name__}:{self.compus}")
 
     def success(self) -> bool:
         return self.ran or self.ok_before

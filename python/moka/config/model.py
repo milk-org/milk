@@ -27,6 +27,14 @@ class ProcessInfoData(BaseModel):
     triggertimeout    : float | None = None
     # fmt: on
 
+    @field_validator("taskset", mode="before")
+    @classmethod
+    def _taskset_int_to_str(cls, v: Any) -> Any:
+        # A single-CPU taskset may be written as a bare TOML int.
+        if isinstance(v, int) and not isinstance(v, bool):
+            return str(v)
+        return v
+
 
 class DataLoadEntryModel(BaseModel):
     """A single dataloads entry: file to load and target stream name."""
@@ -50,9 +58,11 @@ class ComputeUnitSpec(BaseModel):
     def _check_procinfo(cls, v: dict[str, Any]) -> dict[str, Any]:
         if "procinfo" in v:
             try:
-                ProcessInfoData.model_validate(v["procinfo"])
+                procinfo = ProcessInfoData.model_validate(v["procinfo"])
             except pydantic.ValidationError as err:
                 raise ValueError(f"procinfo: {err}") from err
+            # Keep the normalized values (e.g. int taskset -> str).
+            v = {**v, "procinfo": procinfo.model_dump(exclude_unset=True)}
         return v
 
 

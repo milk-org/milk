@@ -39,8 +39,8 @@ list at each slice boundary.
   2026-11-20; 017 §4.1). Not built.
 - [future] `RunStartAO`: `moka runstart -p aoloop` still starts its four units without loading the
   CM pair; `moka spool` is the start that loads it (017 §7.6).
-- [next] `docs/moka/plans.md` §2 (built-in tasks) has no row for `SetLoopOff` or
-  `LoadCM` (017-1).
+- [x] `docs/moka/plans.md` §2 (built-in tasks) has no row for `SetLoopOff` or
+  `LoadCM` (017-1). Rows added (moka nits).
 - [later] `moka nuke` on a pipeline whose `moka_plans.py` does not load deletes the rootdir
   without running teardown.
 - [later] `runstart = []` is accepted; `state()` then reports `running` for any deployed pipeline.
@@ -50,8 +50,8 @@ list at each slice boundary.
   `docs/moka/internals.md` glossary): a hand edit in `rootdir/conf/` takes effect at the next deploy; from `cold` only
   `deploy` leaves it, `teardown`/`state`/`nuke` always accepted; `mixed` counts as consistent;
   `link` refused unless `deployed` or `configured`. Pin with tests or fix the docs.
-- [next] `milk-examples/pipelines/pipelinebasic-conf/conf.toml` (copy of the test confdir) keeps
-  the `shared`/`standalone` linkages marked "only for tests": drop them from the example.
+- [x] `milk-examples/pipelines/pipelinebasic-conf/conf.toml` (copy of the test confdir) keeps
+  the `shared`/`standalone` linkages marked "only for tests": dropped from the example (moka nits).
 - [docs] `docs/developer/tooling.md`: the `../multiversion.md` link breaks `mkdocs build --strict`; the "Contributing … TODO add link" placeholder can point to `writing_docs.md`.
 - [milk] Define "hardware latency", then audit the value `mlat` pushes (`.out.latencyfr`,
   `CACAO_LATENCYHARDWFR`). On `mokashow mlat` it does not sit at the middle of the
@@ -99,26 +99,33 @@ Readability nits from the R4b review, logged at `75e5f946c9`.
 
 - [ ] `Pipeline.compute_units` / `Task.compute_units` map FPSs on read, so a debugger evaluating
   them has side effects (see the `[R4?]` entry above).
-- [ ] `ComputeUnit.__str__` runs a milk binary and can raise; `__repr__` mutates `self.fps`.
-- [ ] `ConfStart.success()` writes `failure_reason`: a predicate with side effects.
-- [ ] `TASKS` is filled from `Task.__subclasses__()`: implicit, not greppable, direct subclasses
-  only.
-- [ ] Plans are written as `tuple(map(Step, "A B".split()))` with positional `"abort"`/`"any"`;
-  use keyword arguments and a list of names.
+- [x] `ComputeUnit.__str__` runs a milk binary and can raise; `__repr__` mutates `self.fps`.
+  `__str__` is gone (falls back to `__repr__`, which no longer links); the FPS printout is
+  `ComputeUnit.describe()` (moka nits).
+- [x] `ConfStart.success()` writes `failure_reason`: a predicate with side effects. `forward()`
+  writes it on timeout (moka nits).
+- [x] `TASKS` is filled from `Task.__subclasses__()`: implicit, not greppable, direct subclasses
+  only. Explicit `TASKS.register` loop, as in `calibs/` (moka nits).
+- [x] Plans are written as `tuple(map(Step, "A B".split()))` with positional `"abort"`/`"any"`;
+  use keyword arguments and a list of names. Built-in plans use `steps_from_list([...labels])`
+  and `on_failure=`/`accepts=` (moka nits).
 - [x] `Pipeline` mirrors `config.long_name/dataloads/systemlinkage/loop_number` (removed by the
   012 audit). `short_name` still duplicates `config.name`: kept, 22 readers.
-- [ ] `Task.compus_names` vs `Step.compus`: one concept, two names (`operate_test.py` pins
-  `compus_names`).
-- [ ] The moka version change is shown in two formats: `provision/cli.py` (`a -> b`) and
-  `operate/cli.py` (`rootdir made with a, installed b`).
+- [x] `Task.compus_names` vs `Step.compus`: one concept, two names (`operate_test.py` pins
+  `compus_names`). Renamed `TaskOnCompuSet.compus` (moka nits).
+- [x] The moka version change is shown in two formats: `provision/cli.py` (`a -> b`) and
+  `operate/cli.py` (`rootdir made with a, installed b`). Both print
+  `DriftReport.moka_version_line`, the second wording (moka nits).
 - [x] Dead code: module `fpslist()` and `ComputeUnit.fpslist()`; `ComputeUnit.procinfo` (012 audit).
-- [ ] `_subprocess_start(wrap_in_shell=True)` builds the `bash -c` string with `" ".join(argv)`;
-  use `shlex.join`.
-- [ ] Background `confstart`/`runstart` (no tmux) send output to pipes nothing reads; the child
-  blocks once a pipe fills.
-- [ ] `_subprocess_complete` calls `wait()` and then reads the pipes, which can deadlock on large
-  output; use `communicate()`.
-- [ ] `ComputeUnit.runstart` checks its arguments with `assert`, which `-O` strips.
+- [x] `_subprocess_start(wrap_in_shell=True)` builds the `bash -c` string with `" ".join(argv)`;
+  use `shlex.join`. Done (moka nits).
+- [x] Background `confstart`/`runstart` (no tmux) send output to pipes nothing reads; the child
+  blocks once a pipe fills. `runstart` writes to unnamed temporary files (`last_stdout`/
+  `last_stderr` read them), `confstart` to `/dev/null` (moka nits).
+- [x] `_subprocess_complete` calls `wait()` and then reads the pipes, which can deadlock on large
+  output; use `communicate()`. Done; it returns stdout (moka nits).
+- [x] `ComputeUnit.runstart` checks its arguments with `assert`, which `-O` strips. `ValueError`
+  (moka nits).
 - [x] `Pipeline.from_folder` checks `is_rootdir`, then `__init__` checks it again: intended, as
   `__init__` falls back to `<cwd>-rootdir` (012 audit).
 - [ ] `mokashow mlat`: overlay fits on the figure (e.g. the latency step / per-iteration
@@ -139,8 +146,9 @@ Readability nits from the R4b review, logged at `75e5f946c9`.
   old cube until `mkpokes` runs with another type, or the file is removed.
 - [later] `[dmhint]` overlaps the `measlinresp` unit's `streamin` stream shape; nothing checks they
   agree (013-3 `SetLinResp.can()` compares the cube to the stream).
-- [later] Duplicate: `SetLinResp.can()` repeats `RunStart.can()`'s "FPS missing or conf process not
-  running" check and message (013-3; `SetLoopOff` reuses `RunStart.can`, 017-1).
+- [x] Duplicate: `SetLinResp.can()` repeats `RunStart.can()`'s "FPS missing or conf process not
+  running" check and message (013-3; `SetLoopOff` reuses `RunStart.can`, 017-1). Already gone:
+  `SetLinResp._refusal()` starts with `_undeployed()` (checked by moka nits).
   `LoadData.success()` keeps its own "stream exists, then its shape" beside `stream_shape()`: it
   also checks the dtype (017-1).
 - [ ] 017-1 machine check not done: a `loopON = false` written through pyMilk to a deployed, idle

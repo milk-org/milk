@@ -41,6 +41,13 @@ class DriftReport:
     structural: list[str]
     moka_version: tuple[str, str] | None  # (recorded, installed) if they differ
 
+    @property
+    def moka_version_line(self) -> str | None:
+        """The one wording of a moka version change, for every command that shows it."""
+        if self.moka_version is None:
+            return None
+        return "moka: rootdir made with {}, installed {}".format(*self.moka_version)
+
 
 @dataclass
 class ResyncReport:

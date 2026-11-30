@@ -92,16 +92,16 @@ class TaskOnCompuSet(Task):
         if compus is None:
             self.locate_defaults()
         else:
-            self.compus_names = tuple(compus)
-        unknown = sorted(set(self.compus_names) - pipeline.config.compute_units.keys())
+            self.compus = tuple(compus)
+        unknown = sorted(set(self.compus) - pipeline.config.compute_units.keys())
         if unknown:
             raise ConfigError(
                 f"Unknown compute units {unknown} for {name}.",
                 pipeline=pipeline.short_name,
             )
-        if self.COUNT not in (None, len(self.compus_names)):
+        if self.COUNT not in (None, len(self.compus)):
             raise ConfigError(
-                f"{name} takes {self.COUNT} compute unit(s), got {list(self.compus_names)}.",
+                f"{name} takes {self.COUNT} compute unit(s), got {list(self.compus)}.",
                 pipeline=pipeline.short_name,
             )
 
@@ -112,13 +112,13 @@ class TaskOnCompuSet(Task):
                 f"{type(self).__name__} needs its {self.COUNT} compute unit(s) named in the step.",
                 pipeline=self.pipeline.short_name,
             )
-        self.compus_names = tuple(self.pipeline.config.compute_units)
+        self.compus = tuple(self.pipeline.config.compute_units)
 
     @property
     def compute_units(self) -> dict[str, ComputeUnit]:
         """The subset's CompUs, in the subset's order."""
         every = self.pipeline.compute_units
-        return {cu: every[cu] for cu in self.compus_names}
+        return {cu: every[cu] for cu in self.compus}
 
     def _existing(self) -> list[tuple[ComputeUnit, FPS]]:
         """The subset's CompUs whose FPS exists, with that FPS."""
@@ -156,11 +156,11 @@ class TaskOnOneCompu(TaskOnCompuSet):
                 ),
                 pipeline=self.pipeline.short_name,
             )
-        self.compus_names = tuple(found)
+        self.compus = tuple(found)
 
     @property
     def compu(self) -> ComputeUnit:
-        return self.pipeline.compute_units[self.compus_names[0]]
+        return self.pipeline.compute_units[self.compus[0]]
 
     @property
     def fps(self) -> FPS | None:
@@ -272,13 +272,12 @@ class ConfStart(TaskOnCompuSet):
         for compu, fps in self._existing():
             if not fps.conf_isrunning():
                 compu.confstart(tmux=True)
-        wait_until(self.success, self.TIMEOUT)
+        if not wait_until(self.success, self.TIMEOUT):
+            stuck = self._lacking(lambda fps: fps.conf_isrunning())
+            self.failure_reason = f"Conf processes not running for {', '.join(stuck)} (tmux session busy?)"
 
     def success(self) -> bool:
-        stuck = self._lacking(lambda fps: fps.conf_isrunning())
-        if stuck:
-            self.failure_reason = f"Conf processes not running for {', '.join(stuck)} (tmux session busy?)"
-        return not stuck
+        return not self._lacking(lambda fps: fps.conf_isrunning())
 
 
 class RunStart(TaskOnCompuSet):
@@ -289,7 +288,7 @@ class RunStart(TaskOnCompuSet):
 
     def locate_defaults(self) -> None:
         config = self.pipeline.config
-        self.compus_names = tuple(config.runstart)
+        self.compus = tuple(config.runstart)
         self.ordered = "runstart" in config.model_fields_set
 
     _refusal = TaskOnCompuSet._undeployed
@@ -405,6 +404,18 @@ class ReleaseRundir(Task):
 
 
 TASKS: Registry[type[Task]] = Registry("task")
-for _task in Task.__subclasses__() + TaskOnCompuSet.__subclasses__():
-    if not _task.__abstractmethods__:
-        TASKS.register(_task.__name__, _task)
+for _task in (
+    ClaimRundir,
+    InitFPS,
+    LoadData,
+    ConfStart,
+    RunStart,
+    RunStop,
+    WaitRunEnd,
+    DeapplyAllLinkages,
+    ConfStop,
+    KillTmux,
+    DestroyFPS,
+    ReleaseRundir,
+):
+    TASKS.register(_task.__name__, _task)

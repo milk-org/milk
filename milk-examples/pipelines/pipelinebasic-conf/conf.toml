@@ -32,10 +32,3 @@ procinfo.triggertimeout = 0.1
 [systemlinkage.loopback]
 input = 'source_point'
 output = 'source_point'
-
-# shared and standalone are only for tests.
-[systemlinkage.shared]
-input = 'otherloop_output'
-middle = '{compute_units.delay0.fps.in_name}_remote'
-
-[systemlinkage.standalone]

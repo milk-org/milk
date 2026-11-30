@@ -1,4 +1,4 @@
-"""provenance.toml: the only reader and writer, apart from confresolve's [overrides]."""
+"""provenance.toml: the only reader and writer."""
 
 from __future__ import annotations
 

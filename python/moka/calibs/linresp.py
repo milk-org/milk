@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ..operate.plans import PLANS, Param, Plan, Step
+from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task, TaskOnOneCompu, WaitRunEnd, stream_shape
 
 # module, not name: mlat.py imports operate.plans, which imports us
@@ -182,7 +182,7 @@ for _task in (MakePokes, SetLinResp, WaitLinResp):
 for _plan in (
     Plan(
         "mkpokes",
-        (Step("MakePokes"),),
+        steps_from_list(["MakePokes"]),
         params=(
             Param("type", default="hadamard", positional=True, choices=POKE_TYPES),
         ),
@@ -190,11 +190,8 @@ for _plan in (
     ),
     Plan(
         "measlinresp",
-        (
-            Step("RunStart", ("acquWFS",)),
-            Step("SetLinResp"),
-            Step("RunStart", ("measlinresp",)),
-            Step("WaitLinResp"),
+        steps_from_list(
+            ["RunStart[acquWFS]", "SetLinResp", "RunStart[measlinresp]", "WaitLinResp"]
         ),
         params=(
             Param(

@@ -392,7 +392,8 @@ moka link delaysim -p aoloop  # (2)!
     INFO: ~/AOloop2/aoloop-rootdir/conf/conf.toml: extra keys ['_ln']
     WARNING: Local plan 'takedark' overrides another one.
     rootdir: ~/AOloop2/aoloop-rootdir
-    delaysim
+    Available linking:
+        delaysim [aol0_wfsim->mlatsim_wfs, aol0_dmC->dm07disp03, aol0_dmRM->dm07disp02]
     INFO: ~/AOloop2/aoloop-rootdir/conf/conf.toml: extra keys ['_ln']
     WARNING: Local plan 'takedark' overrides another one.
     > moka link

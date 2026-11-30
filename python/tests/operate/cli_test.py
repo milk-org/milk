@@ -794,7 +794,13 @@ def test_unknown_linkage(pp, paper):
 def test_link_without_linkage_lists_them(pp):
     result = _invoke("link", "-p", str(pp.root_folder))
     assert result.exit_code == 0, result.output
-    assert result.output.splitlines()[1:] == list(pp.config.systemlinkage)
+    lines = result.output.splitlines()[1:]
+    assert lines[0] == "Available linking:"
+    for line, (name, links) in zip(
+        lines[1:], pp.config.systemlinkage.items(), strict=True
+    ):
+        pairs = ", ".join(f"{loc}->{rem}" for loc, rem in links.items())
+        assert line == f"    {name} [{pairs}]"
 
 
 # ---- nuke ----
