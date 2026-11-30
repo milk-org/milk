@@ -112,7 +112,7 @@ def test_without_a_subset_loadcm_is_a_config_error(lp):
 
 
 def test_without_a_subset_loopoff_is_the_one_mfilt_unit(lp):
-    assert TASKS["SetLoopOff"](lp).compus_names == ("mfilt",)
+    assert TASKS["SetLoopOff"](lp).compus == ("mfilt",)
 
 
 def test_without_a_subset_loopoff_needs_an_mfilt_unit(make_tmp_pipeline, pp_env):

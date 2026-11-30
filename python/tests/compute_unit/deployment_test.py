@@ -130,9 +130,10 @@ def test_raises_on_missing_fps(fixt_fpsinit_pinfo):
         compu._trylink_fps(True)
 
 
-def test_str(fixt_fpsinit_pinfo):
+def test_describe(fixt_fpsinit_pinfo):
     compu: StreamDelayComputeUnit = fixt_fpsinit_pinfo
-    s = str(compu)
+    assert str(compu) == repr(compu)  # no subprocess
+    s = compu.describe()
     # Note that there are ANSI color chars everywhere in that string.
     assert "FPS Name" in s
     assert "streamdelay" in s

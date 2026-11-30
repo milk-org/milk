@@ -60,7 +60,7 @@ def log(monkeypatch):
                     "ran": False,
                     "can": lambda self: True,
                     "forward": lambda self: (
-                        seen.append(f"{type(self).__name__}:{self.compus_names}"),
+                        seen.append(f"{type(self).__name__}:{self.compus}"),
                         setattr(self, "ran", True),
                     ),
                     "success": lambda self: self.ran,

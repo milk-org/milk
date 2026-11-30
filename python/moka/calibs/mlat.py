@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ..operate.plans import PLANS, Plan, Step
+from ..operate.plans import PLANS, Plan, steps_from_list
 
 if TYPE_CHECKING:
     from ..operate.pipeline import Pipeline
@@ -37,11 +37,7 @@ PLANS.register(
     "mlat",
     Plan(
         "mlat",
-        (
-            Step("RunStart", ("acquWFS",)),
-            Step("RunStart", ("mlat",)),
-            Step("WaitRunEnd", ("mlat",)),
-        ),
+        steps_from_list(["RunStart[acquWFS]", "RunStart[mlat]", "WaitRunEnd[mlat]"]),
         help="Measure the hardware latency.",
     ),
 )

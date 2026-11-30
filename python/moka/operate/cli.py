@@ -336,9 +336,8 @@ def moka_state(pipe: str | None):
         if n
         else "drift: none"
     )
-    if report.moka_version:
-        recorded, installed = report.moka_version
-        click.echo(f"moka: rootdir made with {recorded}, installed {installed}")
+    if report.moka_version_line:
+        click.echo(report.moka_version_line)
 
 
 @moka.command("plans")

@@ -144,8 +144,8 @@ def pipeinit_drift(rootdir: Path):
     for row in report.artifacts:
         if (row.source, row.local) != ("unchanged", "unchanged"):
             click.echo(f"{row.key}: source {row.source}, local {row.local}")
-    if report.moka_version:
-        click.echo("moka version: {} -> {}".format(*report.moka_version))
+    if report.moka_version_line:
+        click.echo(report.moka_version_line)
     _echo_diff(report.resolved_diff, report.structural)
 
 

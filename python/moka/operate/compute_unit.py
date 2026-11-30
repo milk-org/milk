@@ -1,31 +1,25 @@
 from __future__ import annotations
 
 import os
+import shlex
 import subprocess
-from dataclasses import dataclass
+import tempfile
 from typing import IO
-
 
 from pyMilk.interfacing.fps import FPS, FPSDoesntExistError, FpsFlag, FpsType
 
 from ..errors import ComputeUnitError
 
 
-@dataclass
-class _PipeCapture:
-    """A subprocess pipe, read without blocking, and everything read from it so far."""
+def _read_all(file: IO[bytes] | None) -> str:
+    """Everything written so far to a file a background subprocess writes to.
 
-    pipe: IO[bytes]
-    data: bytes = b""
-
-    def __post_init__(self) -> None:
-        os.set_blocking(self.pipe.fileno(), False)
-
-    def read(self) -> str:
-        chunk = self.pipe.read()  # None if nothing available
-        if chunk:
-            self.data += chunk
-        return self.data.decode(errors="replace")
+    pread, not seek + read: the child shares the file offset.
+    """
+    if file is None:
+        return ""
+    fd = file.fileno()
+    return os.pread(fd, os.fstat(fd).st_size, 0).decode(errors="replace")
 
 
 # PROCESSINFO_TRIGGERMODE_SEMAPHORE (processinfo.h)
@@ -42,19 +36,20 @@ class ComputeUnit:
         self.fps: FPS | None = None
         self._trylink_fps()
 
-        # Output of the last subprocess issued by runstart().
-        self._run_out: _PipeCapture | None = None
-        self._run_err: _PipeCapture | None = None
+        # Output of the last background runstart() subprocess, in unnamed temporary files:
+        # a pipe nobody reads would block the child once full.
+        self._run_out: IO[bytes] | None = None
+        self._run_err: IO[bytes] | None = None
 
     @property
     def last_stdout(self) -> str:
         """Output of the last runstart() subprocess so far."""
-        return self._run_out.read() if self._run_out else ""
+        return _read_all(self._run_out)
 
     @property
     def last_stderr(self) -> str:
         """Error output of the last runstart() subprocess so far."""
-        return self._run_err.read() if self._run_err else ""
+        return _read_all(self._run_err)
 
     def _trylink_fps(self, raise_on_miss: bool = False) -> None:
         """Try to link to the named FPS, raising FPSDoesntExistError only if raise_on_miss."""
@@ -68,8 +63,14 @@ class ComputeUnit:
                 raise
 
     def _subprocess_start(
-        self, command: str, *args: str, wrap_in_shell: bool = False
+        self,
+        command: str,
+        *args: str,
+        wrap_in_shell: bool = False,
+        stdout: int | IO[bytes] = subprocess.PIPE,
+        stderr: int | IO[bytes] = subprocess.PIPE,
     ) -> subprocess.Popen:
+        """Start the command; a background one (never read) gives files or DEVNULL, not pipes."""
         target = f"{self.fpsname}:{command}"
         argv = [self.exec_name, *args, target]
         if wrap_in_shell:
@@ -78,30 +79,21 @@ class ComputeUnit:
             #   so that this process doesn't become Zombie for long, and conf.isrunning / run.isrunning remain accurate.
             # - Add a tail call "; true" to bash -c so that we force out of bash's last-command
             #   optimization which very exactly defeats the above purpose.
-            return subprocess.Popen(
-                ["bash", "-c"] + [" ".join(argv) + "; true"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
-        else:
-            return subprocess.Popen(
-                argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-            )
+            argv = ["bash", "-c", shlex.join(argv) + "; true"]
+        return subprocess.Popen(argv, stdout=stdout, stderr=stderr)
 
-    def _subprocess_complete(
-        self, command: str, *args: str, wrap_in_shell: bool = False
-    ) -> subprocess.Popen:
-        proc = self._subprocess_start(command, *args, wrap_in_shell=wrap_in_shell)
-        retcode = proc.wait()
-        if retcode != 0:
-            stderr = proc.stderr.read() if proc.stderr else b""
+    def _subprocess_complete(self, command: str, *args: str) -> str:
+        """Run the command to its end; its stdout. ComputeUnitError on a non-zero status."""
+        proc = self._subprocess_start(command, *args)
+        out, err = proc.communicate()
+        if proc.returncode != 0:
             raise ComputeUnitError(
-                f"Command {proc.args!r} exited with status {retcode}",
+                f"Command {proc.args!r} exited with status {proc.returncode}",
                 compu=self.fpsname,
                 cmd=proc.args,
-                stderr=stderr.decode().rstrip(),
+                stderr=err.decode(errors="replace").rstrip(),
             )
-        return proc
+        return out.decode(errors="replace")
 
     def fpsinit(self) -> None:
         """Create the FPS shared memory segment, with its procinfo."""
@@ -142,15 +134,14 @@ class ComputeUnit:
         procinfo.loopcntMax = -1
         procinfo.enabled = True
 
-    def __str__(self) -> str:
-        self._trylink_fps()
-        if self.fps is None:
-            return f"ComputeUnit {self.exec_name} {self.fpsname} [FPS unlinked]"
-        return self._subprocess_complete("fps").stdout.read().decode()  # type: ignore
+    def describe(self) -> str:
+        """The FPS as its executable prints it (`<exec> <fps>:fps`); ComputeUnitError on failure."""
+        self._trylink_fps(raise_on_miss=True)
+        return self._subprocess_complete("fps")
 
     def __repr__(self) -> str:
-        self._trylink_fps()
-        fps_ok = "unlinked" if self.fps is None else "OK"
+        """No side effect: tells the link as it stands, without trying it."""
+        fps_ok = "unlinked" if self.fps is None else "linked"
         return f"ComputeUnit {self.fpsname} ({self.exec_name}) [FPS {fps_ok}]"
 
     def confstart(self, tmux: bool = False) -> None:
@@ -163,7 +154,12 @@ class ComputeUnit:
         if tmux:
             self._subprocess_complete("confstart", "-tmux")
         else:
-            self._subprocess_start("confstart", wrap_in_shell=True)
+            self._subprocess_start(
+                "confstart",
+                wrap_in_shell=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
 
     def confstop(self) -> None:
         self._trylink_fps(raise_on_miss=True)
@@ -173,7 +169,8 @@ class ComputeUnit:
         self, tmux: bool = False, loopd: float | None = None, loops: bool = False
     ) -> None:
         self._trylink_fps(raise_on_miss=True)
-        assert loopd is None or not loops
+        if loopd is not None and loops:
+            raise ValueError("runstart: loopd and loops are mutually exclusive.")
         if loops:
             args = ("-loops",)
         elif loopd:
@@ -182,12 +179,20 @@ class ComputeUnit:
             args = ()
 
         if tmux:
-            proc = self._subprocess_complete("runstart", "-tmux", *args)
+            self._subprocess_complete("runstart", "-tmux", *args)
             self._run_out, self._run_err = None, None
         else:
-            proc = self._subprocess_start("runstart", *args, wrap_in_shell=True)
-            self._run_out = _PipeCapture(proc.stdout)  # type: ignore[arg-type]
-            self._run_err = _PipeCapture(proc.stderr)  # type: ignore[arg-type]
+            self._run_out, self._run_err = (
+                tempfile.TemporaryFile(),
+                tempfile.TemporaryFile(),
+            )
+            self._subprocess_start(
+                "runstart",
+                *args,
+                wrap_in_shell=True,
+                stdout=self._run_out,
+                stderr=self._run_err,
+            )
 
     def runstop(self) -> None:
         self._trylink_fps(raise_on_miss=True)

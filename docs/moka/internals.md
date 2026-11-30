@@ -134,7 +134,7 @@ The no-op on an already reached goal is what makes plans idempotent.
   wrong subset is a `ConfigError` when the plan is built.
 - Tasks act on the live pipeline (SHM, FPS, tmux, processes) and never modify `rootdir/conf/`.
 
-Tasks defined in `moka/operate/tasks.py` are registered under their class name
-automatically. A task defined anywhere else needs `TASKS.register("MyTask", MyTask)`, or a
-pipeline's `scripts/moka_plans.py`; it can then be named in a `Step`
+Every built-in task is registered under its class name by an explicit
+`TASKS.register(name, cls)` next to its module's definitions. A task of your own needs the same
+call, or a pipeline's `scripts/moka_plans.py`; it can then be named in a `Step`
 ([Plans and tasks](plans.md#4-custom-plans)).

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..operate.plans import PLANS, Plan, Step
+from ..operate.plans import PLANS, Plan, steps_from_list
 from ..operate.tasks import TASKS, TaskOnCompuSet, TaskOnOneCompu, stream_shape
 from . import cm as _cm, linresp as _lr  # modules: may be mid-import (cycle via plans)
 
@@ -97,15 +97,17 @@ PLANS.register(
     "spool",
     Plan(
         "spool",
-        (
-            Step("SetLoopOff", ("mfilt",)),  # before anything runs
-            # They copy matrix and mode count at run start.
-            Step("RunStop", ("modes2dm", "mfilt", "wfs2modes")),
-            Step("LoadCM", ("wfs2modes", "modes2dm")),
-            Step("RunStart", ("acquWFS",)),  # skipped if it runs, as in mlat
-            # Ordered, one at a time, since the step names its units.
-            Step("RunStart", ("wfs2modes", "mfilt", "modes2dm")),
-            Step("SetLoopOff", ("mfilt",)),  # checked again once mfilt runs
+        steps_from_list(
+            [
+                "SetLoopOff[mfilt]",  # before anything runs
+                # They copy matrix and mode count at run start.
+                "RunStop[modes2dm,mfilt,wfs2modes]",
+                "LoadCM[wfs2modes,modes2dm]",
+                "RunStart[acquWFS]",  # skipped if it runs, as in mlat
+                # Ordered, one at a time, since the step names its units.
+                "RunStart[wfs2modes,mfilt,modes2dm]",
+                "SetLoopOff[mfilt]",  # checked again once mfilt runs
+            ]
         ),
         help="Load the control matrices and start the loop units, loop open.",
     ),

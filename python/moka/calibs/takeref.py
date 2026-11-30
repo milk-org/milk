@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from ..operate.plans import PLANS, Param, Plan, Step
+from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task, stream_shape
 
 # module, not name: linresp.py imports operate.plans, which imports us
@@ -151,7 +151,7 @@ PLANS.register(
     "takeref",
     Plan(
         "takeref",
-        (Step("RunStart", ("acquWFS",)), Step("TakeRef")),
+        steps_from_list(["RunStart[acquWFS]", "TakeRef"]),
         params=PARAMS,
         help="Average imWFS1 into the WFS reference wfsref and wfsrefc.",
     ),
@@ -160,7 +160,7 @@ PLANS.register(
     "takedark",
     Plan(
         "takedark",
-        (Step("TakeDark"),),
+        steps_from_list(["TakeDark"]),
         params=PARAMS,
         help="Average wfsim into the WFS dark wfsdark.",
     ),
