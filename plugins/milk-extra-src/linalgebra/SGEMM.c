@@ -39,22 +39,22 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *inmatA    = NULL;
-static char     *inmatB    = NULL;
-static uint64_t *transpA   = NULL;
-static uint64_t *transpB   = NULL;
-static char     *outM      = NULL;
-static int32_t  *GPUdevice = NULL;
+static char     inmatA[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static char     inmatB[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static uint64_t transpA; // not in FPS_PARAMS: never set
+static uint64_t transpB; // not in FPS_PARAMS: never set
+static char     outM[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static int32_t  GPUdevice; // not in FPS_PARAMS: never set
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                 \
-    X(".matA", &inmatA, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix A") \
-    X(".matB", &inmatB, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix B") \
-    X(".outM", &outM, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output matrix")
+#define FPS_PARAMS(X)                                                                \
+    X(".matA", inmatA, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix A") \
+    X(".matB", inmatB, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix B") \
+    X(".outM", outM, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output matrix")
 
 
 /* ================================================================
@@ -516,7 +516,7 @@ static MILK_HOT errno_t SGEMM_compute(const MILK_RUNNABLE *self)
 
     MILK_PROCINFO_LOOPSTART(self)
     {
-        computeSGEMM(imginA, imginB, &imgM, *transpA, *transpB, *GPUdevice);
+        computeSGEMM(imginA, imginB, &imgM, transpA, transpB, GPUdevice);
     }
     MILK_PROCINFO_END(self)
 

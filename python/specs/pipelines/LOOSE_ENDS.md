@@ -35,6 +35,12 @@ list at each slice boundary.
 - [milk] Stream sizes along the CM chain (`wfs2modes` input at the CM's NAXIS1 × NAXIS2, its
   output and `mfilt`'s at N × 1, `modes2dm` output at the DM size) are checked by nobody. They
   belong in the units' conf checks (`MVMextractModes.cpp`, `modalfilter.c`), not in moka.
+- [milk] `FPTYPE_FPSNAME` parameters are bound to an `FPS` struct (`&FPS_DMcomb`, `&FPS_zRMacqu`,
+  `&FPS_loRMacqu` in cacao `compute_control_modes.c`; `&FPS_mlat`, `&FPS_DMcomb` in
+  `acquireWFSlincalib.c`). `sync_fps_to_local` strncpy's the name string into the struct, corrupting
+  it. Bind a `char[FUNCTION_PARAMETER_STRMAXLEN]` and connect the FPS from it.
+- [milk] cacao `compute_control_modes.c` binds `AOloopindex` as `uint32_t` to an `FPTYPE_INT32`
+  parameter: same width, sign mismatch only. Make it `int32_t` or the parameter `FPTYPE_UINT32`.
 - [later] `moka spool` on a re-run may start `wfs2modes`, `mfilt`, `modes2dm` together (Vincent,
   2026-11-20; 017 §4.1). Not built.
 - [future] `RunStartAO`: `moka runstart -p aoloop` still starts its four units without loading the

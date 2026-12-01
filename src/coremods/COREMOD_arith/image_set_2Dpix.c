@@ -20,20 +20,20 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *setpix_inimname = NULL;
-static float    *setpix_pixval   = NULL;
-static uint32_t *setpix_colindex = NULL;
-static uint32_t *setpix_rowindex = NULL;
+static char     setpix_inimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static float    setpix_pixval                                 = 0;
+static uint32_t setpix_colindex                               = 0;
+static uint32_t setpix_rowindex                               = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                         \
-    X(".imname", &setpix_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
-    X(".pixval", &setpix_pixval, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "pixel value")      \
-    X(".col", &setpix_colindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "col index")          \
+#define FPS_PARAMS(X)                                                                        \
+    X(".imname", setpix_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
+    X(".pixval", &setpix_pixval, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "pixel value")     \
+    X(".col", &setpix_colindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "col index")         \
     X(".row", &setpix_rowindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "row index")
 
 
@@ -43,13 +43,9 @@ static uint32_t *setpix_rowindex = NULL;
 
 static MILK_HOT errno_t fpsexec(IMAGE *inimg)
 {
-    if (!setpix_pixval || !setpix_colindex || !setpix_rowindex)
-    {
-        return RETURN_FAILURE;
-    }
-    float    val   = *setpix_pixval;
-    uint32_t col   = *setpix_colindex;
-    uint32_t row   = *setpix_rowindex;
+    float    val   = setpix_pixval;
+    uint32_t col   = setpix_colindex;
+    uint32_t row   = setpix_rowindex;
     uint32_t xsize = inimg->md[0].size[0];
 
     if (col >= xsize || row >= inimg->md[0].size[1])

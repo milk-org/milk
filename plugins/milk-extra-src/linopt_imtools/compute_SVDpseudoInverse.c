@@ -36,12 +36,12 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char   *inimname       = NULL;
-static char   *outimname      = NULL;
-static double *SVD_epsilon    = NULL;
-static long   *max_NBmodes    = NULL;
-static char   *outimVTmatname = NULL;
-static long   *useGPU         = NULL;
+static char    inimname[FUNCTION_PARAMETER_STRMAXLEN]       = "";
+static char    outimname[FUNCTION_PARAMETER_STRMAXLEN]      = "";
+static double  SVD_epsilon                                  = 0;
+static int64_t max_NBmodes                                  = 0;
+static char    outimVTmatname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static long    useGPU; // not in FPS_PARAMS: never set
 
 
 /* ================================================================
@@ -49,11 +49,11 @@ static long   *useGPU         = NULL;
  * ============================================================= */
 
 #define FPS_PARAMS(X)                                                                        \
-    X(".inim", &inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image")         \
-    X(".outim", &outimname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image")          \
+    X(".inim", inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image")          \
+    X(".outim", outimname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image")           \
     X(".svdeps", &SVD_epsilon, FPTYPE_FLOAT64, 1, FPFLAG_DEFAULT_INPUT, "SVD cutoff")        \
     X(".maxNBmode", &max_NBmodes, FPTYPE_INT64, 1, FPFLAG_DEFAULT_INPUT, "Maximum NB modes") \
-    X(".outimVT", &outimVTmatname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output VT matrix")
+    X(".outimVT", outimVTmatname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output VT matrix")
 
 
 /* ================================================================
@@ -460,17 +460,17 @@ static MILK_HOT errno_t compute_SVDpseudoInverse_compute(const MILK_RUNNABLE *se
     MILK_PROCINFO_INIT(self)
     MILK_PROCINFO_LOOPSTART(self)
 
-    if (*useGPU == 0)
+    if (useGPU == 0)
     {
         printf("==== CPU =====\n");
-        linopt_compute_SVDpseudoInverse(inimname, outimname, *SVD_epsilon, *max_NBmodes,
+        linopt_compute_SVDpseudoInverse(inimname, outimname, SVD_epsilon, max_NBmodes,
                                         outimVTmatname, NULL);
     }
     else
     {
         printf("==== GPU =====\n");
 #ifdef HAVE_MAGMA
-        LINALGEBRA_magma_compute_SVDpseudoInverse(inimname, outimname, *SVD_epsilon, *max_NBmodes,
+        LINALGEBRA_magma_compute_SVDpseudoInverse(inimname, outimname, SVD_epsilon, max_NBmodes,
                                                   outimVTmatname, 0, 1, 64, 0, /* GPU device */
                                                   NULL);
 #endif

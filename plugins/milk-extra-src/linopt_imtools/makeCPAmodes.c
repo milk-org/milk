@@ -28,25 +28,25 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *outimname          = NULL;
-static uint32_t *sizexout           = NULL;
-static uint32_t *sizeyout           = NULL;
-static uint64_t *centered           = NULL;
-static float    *xcent              = NULL;
-static float    *ycent              = NULL;
-static float    *rCPAminval         = NULL;
-static float    *rCPAmaxval         = NULL;
-static float    *CPAmaxval          = NULL;
-static float    *deltaCPAval        = NULL;
-static float    *radiusval          = NULL;
-static float    *radiusfactorlimval = NULL;
-static float    *fpowerlaw          = NULL;
-static float    *fpowerlaw_minf     = NULL;
-static float    *fpowerlaw_maxf     = NULL;
-static uint32_t *writefileval       = NULL;
-static char     *maskim             = NULL;
-static float    *extrfactor         = NULL;
-static float    *extroffset         = NULL;
+static char     outimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static uint32_t sizexout                                = 0;
+static uint32_t sizeyout                                = 0;
+static uint64_t centered;   // not in FPS_PARAMS: never set
+static float    xcent;      // not in FPS_PARAMS: never set
+static float    ycent;      // not in FPS_PARAMS: never set
+static float    rCPAminval; // not in FPS_PARAMS: never set
+static float    rCPAmaxval; // not in FPS_PARAMS: never set
+static float    CPAmaxval          = 0;
+static float    deltaCPAval        = 0;
+static float    radiusval          = 0;
+static float    radiusfactorlimval = 0;
+static float    fpowerlaw;      // not in FPS_PARAMS: never set
+static float    fpowerlaw_minf; // not in FPS_PARAMS: never set
+static float    fpowerlaw_maxf; // not in FPS_PARAMS: never set
+static uint32_t writefileval = 0;
+static char     maskim[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
+static float    extrfactor;                           // not in FPS_PARAMS: never set
+static float    extroffset;                           // not in FPS_PARAMS: never set
 
 
 /* ================================================================
@@ -54,7 +54,7 @@ static float    *extroffset         = NULL;
  * ============================================================= */
 
 #define FPS_PARAMS(X)                                                                     \
-    X(".out_name", &outimname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image")    \
+    X(".out_name", outimname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image")     \
     X(".sizex", &sizexout, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "sizex")               \
     X(".sizey", &sizeyout, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "sizey")               \
     X(".CPAmax", &CPAmaxval, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT,                     \
@@ -555,31 +555,31 @@ static MILK_HOT errno_t makeCPAmodes_compute(const MILK_RUNNABLE *self)
     DEBUG_TRACE_FSTART();
 
     printf("outimname                %s\n", outimname);
-    printf("sizeout                  %u %u\n", *sizexout, *sizeyout);
-    printf("rCPAminval               %f\n", *rCPAminval);
-    printf("rCPAmaxval               %f\n", *rCPAmaxval);
-    printf("CPAmaxval                %f\n", *CPAmaxval);
-    printf("deltaCPAval              %f\n", *deltaCPAval);
-    printf("radiusval                %f\n", *radiusval);
-    printf("radiusfactorlimval       %f\n", *radiusfactorlimval);
-    printf("writefileval             %u\n", *writefileval);
+    printf("sizeout                  %u %u\n", sizexout, sizeyout);
+    printf("rCPAminval               %f\n", rCPAminval);
+    printf("rCPAmaxval               %f\n", rCPAmaxval);
+    printf("CPAmaxval                %f\n", CPAmaxval);
+    printf("deltaCPAval              %f\n", deltaCPAval);
+    printf("radiusval                %f\n", radiusval);
+    printf("radiusfactorlimval       %f\n", radiusfactorlimval);
+    printf("writefileval             %u\n", writefileval);
 
 
     float x0 = 0.0;
     float y0 = 0.0;
 
-    printf("centered flag  :   %lu\n", *centered);
-    if (*centered == 1)
+    printf("centered flag  :   %lu\n", centered);
+    if (centered == 1)
     {
         printf("CENTERED      ");
-        x0 = 0.5 * *sizexout;
-        y0 = 0.5 * *sizeyout;
+        x0 = 0.5 * sizexout;
+        y0 = 0.5 * sizeyout;
     }
     else
     {
         printf("NOT CENTERED  ");
-        x0 = *xcent;
-        y0 = *ycent;
+        x0 = xcent;
+        y0 = ycent;
     }
     printf(" %8.3f x %8.3f\n", x0, y0);
 
@@ -594,10 +594,10 @@ static MILK_HOT errno_t makeCPAmodes_compute(const MILK_RUNNABLE *self)
     MILK_PROCINFO_INIT(self)
     MILK_PROCINFO_LOOPSTART(self)
     {
-        linopt_imtools_makeCPAmodes(
-            &imgoutm, *sizexout, *sizeyout, x0, y0, *rCPAminval, *rCPAmaxval, *CPAmaxval,
-            *deltaCPAval, *radiusval, *radiusfactorlimval, *fpowerlaw, *fpowerlaw_minf,
-            *fpowerlaw_maxf, *writefileval, NULL, imgmask, *extrfactor, *extroffset);
+        linopt_imtools_makeCPAmodes(&imgoutm, sizexout, sizeyout, x0, y0, rCPAminval, rCPAmaxval,
+                                    CPAmaxval, deltaCPAval, radiusval, radiusfactorlimval,
+                                    fpowerlaw, fpowerlaw_minf, fpowerlaw_maxf, writefileval, NULL,
+                                    imgmask, extrfactor, extroffset);
     }
     MILK_PROCINFO_END(self)
 

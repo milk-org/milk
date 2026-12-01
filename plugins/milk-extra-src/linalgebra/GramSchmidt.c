@@ -20,19 +20,19 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char    *inmodes   = NULL;
-static char    *outmodes  = NULL;
-static char    *auxmat    = NULL;
-static int32_t *GPUdevice = NULL;
+static char    inmodes[FUNCTION_PARAMETER_STRMAXLEN]  = "";
+static char    outmodes[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static char    auxmat[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
+static int32_t GPUdevice;                            // not in FPS_PARAMS: never set
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                  \
-    X(".inmodes", &inmodes, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input modes") \
-    X(".outmodes", &outmodes, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output modes")
+#define FPS_PARAMS(X)                                                                 \
+    X(".inmodes", inmodes, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input modes") \
+    X(".outmodes", outmodes, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output modes")
 
 
 /* ================================================================
@@ -168,7 +168,7 @@ static MILK_HOT errno_t GramSchmidt_compute(const MILK_RUNNABLE *self)
 
     MILK_PROCINFO_LOOPSTART(self)
     {
-        GramSchmidt(imginm, &imgoutm, imgaux, *GPUdevice);
+        GramSchmidt(imginm, &imgoutm, imgaux, GPUdevice);
     }
     MILK_PROCINFO_END(self)
 
