@@ -366,7 +366,7 @@ static void sync_fps_to_argdata(uint32_t ptype, FPS_PARAM *fp, CLICMDARGDATA *ad
         ad->val.ui64 = fp->val.ui64[0];
         break;
     case FPTYPE_ONOFF:
-        ad->val.i64 = fp->val.i32[0];
+        ad->val.i64 = fp->val.i64[0];
         break;
     case FPTYPE_PID:
         ad->val.i64 = (int64_t) fp->val.pid[0];

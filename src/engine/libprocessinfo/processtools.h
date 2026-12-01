@@ -216,7 +216,6 @@ int processinfo_compute_status(PROCESSINFO *processinfo);
 PROCESSINFO *processinfo_shm_create(const char *pname, int CTRLval);
 int          processinfo_shm_close(PROCESSINFO *pinfo, int fd);
 int          processinfo_cleanExit(PROCESSINFO *processinfo);
-int          processinfo_SIGexit(PROCESSINFO *processinfo, int SignalNumber);
 
 int processinfo_WriteMessage(PROCESSINFO *processinfo, const char *msgstring);
 
@@ -224,9 +223,6 @@ int processinfo_WriteMessage_fmt(PROCESSINFO *processinfo, const char *format, .
 
 int processinfo_exec_start(PROCESSINFO *processinfo);
 int processinfo_exec_end(PROCESSINFO *processinfo);
-
-int processinfo_CatchSignals();
-int processinfo_ProcessSignals(PROCESSINFO *processinfo);
 
 /**
  * @brief Update output stream metadata and telemetry at the end of a loop iteration.

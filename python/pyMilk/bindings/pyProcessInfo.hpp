@@ -4,6 +4,7 @@
 
 extern "C"
 {
+#include <signal.h>
 #include <string.h>
 #include "processinfo.h"
 #include "processtools.h"
@@ -51,6 +52,22 @@ class pyProcessInfo
             return ret;
         }
         return EXIT_FAILURE;
+    }
+
+    /**
+    * @brief Send a signal to the process registered in this Process Info (its PID field)
+    *
+    * @param sig : signal to send (default SIGINT)
+    * @return int : error code
+    */
+    int send_signal(int sig = SIGINT)
+    {
+        // PID <= 0 would make kill() signal a whole process group, or every process
+        if (m_pinfo == nullptr || m_pinfo->PID <= 0)
+        {
+            return EXIT_FAILURE;
+        }
+        return kill(m_pinfo->PID, sig) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
 
@@ -113,23 +130,6 @@ class pyProcessInfo
         processinfo_shm_close(m_pinfo, m_fd);
         m_pinfo = nullptr;
         return EXIT_SUCCESS;
-    }
-
-    /**
-    * @brief Send a signal to a Process Info object
-    *
-    * @param sig : signal to send
-    * @return int : error code
-    */
-    int sigexit(int sig)
-    {
-        if (m_pinfo != nullptr)
-        {
-            int ret = processinfo_SIGexit(m_pinfo, sig);
-            m_pinfo = nullptr;
-            return ret;
-        }
-        return EXIT_FAILURE;
     }
 
     /**

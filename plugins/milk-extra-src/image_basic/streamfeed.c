@@ -12,6 +12,7 @@
 #include "computeunit.h"
 
 #include "COREMOD_memory/COREMOD_memory.h"
+#include "processinfo_signals.h"
 
 // Forward declaration
 long IMAGE_BASIC_streamfeed(const char *__restrict IDname,
@@ -72,42 +73,6 @@ long IMAGE_BASIC_streamfeed(const char *__restrict IDname,
 
     ptr1 = (char *) dcimg[IDs].array.F; // destination
 
-    if (sigaction(SIGINT, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGTERM, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGBUS, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGSEGV, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGABRT, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGHUP, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGPIPE, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-
     k      = 0;
     loopOK = 1;
     while (loopOK == 1)
@@ -128,7 +93,8 @@ long IMAGE_BASIC_streamfeed(const char *__restrict IDname,
             k = 0;
         }
 
-        if (DCSIG_ANY_SET())
+        // stop signal (fpsexec: processinfo_CatchSignals in fps_generic_run)
+        if (processinfo_stop_signal() != 0)
         {
             loopOK = 0;
         }

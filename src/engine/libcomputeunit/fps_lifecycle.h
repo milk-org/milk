@@ -26,7 +26,7 @@ typedef errno_t (*fps_confcheck_fn)(void);
  * @brief Initialize an FPS (standalone lifecycle).
  *
  * For local FPS: allocates in-process memory.
- * For shared FPS: uses FPS_INIT_STD_PREAMBLE.
+ * For shared FPS: creates the FPS in shared memory.
  *
  * @param fps_name    FPS name
  * @param app_info    Application identity

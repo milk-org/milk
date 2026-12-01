@@ -106,7 +106,7 @@
  *       (it decays to char*, but the sync overwrites
  *       the first sizeof(char*) bytes with a pointer).
  *
- * - ONOFF type: uses int32_t (0 = OFF, nonzero = ON)
+ * - ONOFF type: uses int64_t (0 = OFF, nonzero = ON)
  *
  * - TIMESPEC type: uses struct timespec
  *
@@ -134,7 +134,7 @@ static char param_dirname[FUNCTION_PARAMETER_STRMAXLEN]      = "/tmp";
 static char param_streamname[FUNCTION_PARAMETER_STRMAXLEN]   = "cam01";
 static char param_string[FUNCTION_PARAMETER_STRMAXLEN]       = "hello";
 
-static int32_t param_onoff = 0;
+static int64_t param_onoff = 0;
 
 static char param_processname[FUNCTION_PARAMETER_STRMAXLEN]       = "process_a";
 static char param_fpsname[FUNCTION_PARAMETER_STRMAXLEN]           = "otherfps";

@@ -48,7 +48,8 @@ int main(int argc, char *argv[])
                "management.\n\n");
         printf("ProcessInfo Features demonstrated:\n");
         printf("  - Registration: Appears in milk process lists ('proc_ex02').\n");
-        printf("  - Signals: Handles SIGINT/SIGTERM gracefully via processinfo_ProcessSignals.\n");
+        printf("  - Signals: Handles SIGINT/SIGTERM gracefully via processinfo_CatchSignals and "
+               "processinfo_loopstep.\n");
         printf(
             "  - Triggering: Waits on input stream semaphores with built-in timeout handling.\n");
         printf("  - Monitoring: Reports iteration timing and status messages.\n\n");
@@ -157,7 +158,7 @@ int main(int argc, char *argv[])
             }
         }
 
-        // [E] Execution End: Calculate compute time, check for OS signals, and increment loop counter.
+        // [E] Execution End: Calculate compute time and increment loop counter.
         processinfo_exec_end(processinfo);
 
         // [F] Update Output: Post results and update stream metadata (PID, timestamps, dependency trace).

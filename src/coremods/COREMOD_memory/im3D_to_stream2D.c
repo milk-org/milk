@@ -20,7 +20,7 @@
 static char    inimname[FUNCTION_PARAMETER_STRMAXLEN] = "im3d";
 static char    outname[FUNCTION_PARAMETER_STRMAXLEN]  = "im2d";
 static int64_t slice_index                            = 0;
-static int32_t loop_mode                              = 0;
+static int64_t loop_mode                              = 0;
 
 
 /* ================================================================

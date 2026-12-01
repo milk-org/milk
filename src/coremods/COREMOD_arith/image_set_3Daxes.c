@@ -21,20 +21,20 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *set3d_inimname = NULL;
-static uint32_t *set3d_size0    = NULL;
-static uint32_t *set3d_size1    = NULL;
-static uint32_t *set3d_size2    = NULL;
+static char     set3d_inimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static uint32_t set3d_size0                                  = 0;
+static uint32_t set3d_size1                                  = 0;
+static uint32_t set3d_size2                                  = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                        \
-    X(".imname", &set3d_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
-    X(".size0", &set3d_size0, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "axis 0 size")         \
-    X(".size1", &set3d_size1, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "axis 1 size")         \
+#define FPS_PARAMS(X)                                                                       \
+    X(".imname", set3d_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
+    X(".size0", &set3d_size0, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "axis 0 size")        \
+    X(".size1", &set3d_size1, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "axis 1 size")        \
     X(".size2", &set3d_size2, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "axis 2 size")
 
 
@@ -50,17 +50,13 @@ static uint32_t *set3d_size2    = NULL;
  */
 static MILK_HOT errno_t fpsexec(IMAGE *inimg)
 {
-    if (!set3d_size0 || !set3d_size1 || !set3d_size2)
-    {
-        return RETURN_FAILURE;
-    }
     long nelem = inimg->md[0].nelement;
 
-    uint32_t s0 = (*set3d_size0 == 0) ? inimg->md[0].size[0] : *set3d_size0;
+    uint32_t s0 = (set3d_size0 == 0) ? inimg->md[0].size[0] : set3d_size0;
     uint32_t s1 =
-        (*set3d_size1 == 0) ? ((inimg->md[0].naxis < 2) ? 1 : inimg->md[0].size[1]) : *set3d_size1;
+        (set3d_size1 == 0) ? ((inimg->md[0].naxis < 2) ? 1 : inimg->md[0].size[1]) : set3d_size1;
     uint32_t s2 =
-        (*set3d_size2 == 0) ? ((inimg->md[0].naxis < 3) ? 1 : inimg->md[0].size[2]) : *set3d_size2;
+        (set3d_size2 == 0) ? ((inimg->md[0].naxis < 3) ? 1 : inimg->md[0].size[2]) : set3d_size2;
 
     if ((long) s0 * s1 * s2 == nelem)
     {

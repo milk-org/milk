@@ -9,7 +9,6 @@
 
 
 #include "processinfo_internal.h"
-#include "processinfo_signals.h"
 #include "processinfo_WriteMessage.h"
 
 #ifndef CLOCK_MILK
@@ -22,8 +21,6 @@
  */
 int processinfo_exec_end(PROCESSINFO *processinfo)
 {
-    int loopOK = 1;
-
     DEBUG_TRACEPOINT("End of execution loop, measure timing = %d", processinfo->MeasureTiming);
     if (processinfo->MeasureTiming == 1)
     {
@@ -85,10 +82,7 @@ int processinfo_exec_end(PROCESSINFO *processinfo)
             }
         }
     }
-    DEBUG_TRACEPOINT("End of execution loop: check signals");
-    loopOK = processinfo_ProcessSignals(processinfo);
-
     processinfo->loopcnt++;
 
-    return loopOK; // returns 0 if signal stops loop
+    return 1;
 }

@@ -660,15 +660,6 @@ errno_t functionparameter_CTRLscreen(uint32_t mode,
         fpsCTRLvar.run_display = run_display;
 
         loopcnt++;
-
-        if ((processinfo_signal_TERM == 1) || (processinfo_signal_INT == 1) ||
-            (processinfo_signal_ABRT == 1) || (processinfo_signal_BUS == 1) ||
-            (processinfo_signal_SEGV == 1) || (processinfo_signal_HUP == 1) ||
-            (processinfo_signal_PIPE == 1))
-        {
-            printf("Exit condition met\n");
-            loopOK = 0;
-        }
     }
 
 

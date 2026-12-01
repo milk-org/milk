@@ -115,7 +115,7 @@ static void fp_type_and_ptr_to_valuestring(uint64_t fptype, void *valueptr, char
         snprintf(vs, 64, "%f", *(double *) valueptr);
         break;
     case FPTYPE_ONOFF:
-        snprintf(vs, 64, "%s", (*(int32_t *) valueptr) ? "ON" : "OFF");
+        snprintf(vs, 64, "%s", (*(int64_t *) valueptr) ? "ON" : "OFF");
         break;
     case FPTYPE_PID:
         snprintf(vs, 64, "%d", (int) *(pid_t *) valueptr);
