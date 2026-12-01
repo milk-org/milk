@@ -23,7 +23,7 @@ int processinfo_loopstep(PROCESSINFO *processinfo)
     {
         int prev_stat         = processinfo->loopstat;
         processinfo->loopstat = 2; // PROCESSINFO_LOOPSTAT_PAUSE
-        while (processinfo->CTRLval == 1)
+        while (processinfo->CTRLval == 1 && processinfo_stop_signal() == 0)
         {
             usleep(50);
         }
@@ -38,14 +38,10 @@ int processinfo_loopstep(PROCESSINFO *processinfo)
         loopstatus = 0;
     }
 
-    if (processinfo_signal_INT == 1) // CTRL-C
+    if (processinfo_stop_signal() != 0) // stop signal caught: exit loop
     {
-        loopstatus = 0;
-    }
-
-    if (processinfo_signal_HUP == 1) // terminal has disappeared
-    {
-        loopstatus = 0;
+        processinfo->CTRLval = 3;
+        return 0;
     }
 
     if (processinfo->loopcntMax != -1)

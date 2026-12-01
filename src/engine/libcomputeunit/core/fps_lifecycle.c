@@ -528,6 +528,11 @@ int fps_generic_run(const char      *fps_name,
     dcfpsbindings  = bindings;
     dcfpsnbindings = nb_b;
 
+    /* fpsexec only (the milk CLI keeps its own handlers): SIGINT/SIGTERM/SIGHUP make
+     * processinfo_loopstep() end the loop, then MILK_PROCINFO_END cleans up processinfo.
+     * A stuck process is SIGKILLed 200 ms after the first signal; a second signal kills at once. */
+    processinfo_CatchSignals();
+
     compute_fn();
 
     dcfpsptr       = NULL;

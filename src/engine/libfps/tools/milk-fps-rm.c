@@ -17,8 +17,8 @@
     "Remove one or more FPS instances from /dev/shm.\n"                   \
     "Without a name argument, scans for all FPS instances and presents\n" \
     "an interactive selection menu. With a name or regex, removes\n"      \
-    "matching instances directly. Use -f to kill running processes\n"     \
-    "before removal (otherwise running FPSes are left untouched)."
+    "matching instances directly. Use -f to send SIGTERM to running\n"    \
+    "processes before removal (otherwise running FPSes are left untouched)."
 
 /**
  * @brief Print help message for milk-fps-rm.
@@ -35,7 +35,7 @@ static void print_help(const char *progname, int mh_color)
     printf("  %s\n\n", FR_DESC_LONG);
     milk_help_section("Options", mh_color);
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-f, --force", mh_color ? MH_RST : "",
-           "Kill running processes before removal");
+           "Send SIGTERM to running processes before removal");
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-v, --verbose", mh_color ? MH_RST : "",
            "Verbose output");
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-h, --help", mh_color ? MH_RST : "",
@@ -61,19 +61,20 @@ static void print_help(const char *progname, int mh_color)
 }
 
 /**
- * kill_proc() - Terminate a process with SIGTERM->SIGKILL escalation
+ * kill_proc() - Ask a process to stop with SIGTERM
  * @pid:     Process ID to terminate; must be > 0
  * @label:   Human-readable label used in diagnostic messages
  * @name:    FPS name used in diagnostic messages
  * @verbose: Print progress messages when non-zero
  *
  * Validates that @pid is positive and the process group exists
- * before signaling.  Sends SIGTERM, waits 200 ms, then escalates
- * to SIGKILL if the process is still alive.  Waits an additional
- * 50 ms after SIGKILL and confirms the process has exited.
+ * before signaling, then sends SIGTERM. The handler of
+ * processinfo_CatchSignals ends the process: through its loop end,
+ * or by SIGKILL after 200 ms. Waits 300 ms, past that watchdog, and
+ * checks that the process is gone.
  *
- * Returns 0 if the process is gone, 1 on error or if the process
- * is still running after SIGKILL.
+ * Returns 0 if the process is gone, 1 on error or if it is still
+ * running (no stop-signal handler, or the watchdog failed).
  */
 static int kill_proc(pid_t pid, const char *label, const char *name, int verbose)
 {
@@ -107,57 +108,15 @@ static int kill_proc(pid_t pid, const char *label, const char *name, int verbose
         return 1;
     }
 
-    usleep(200000); /* 200 ms */
+    usleep(300000); /* 300 ms: past the 200 ms watchdog */
 
+    if (kill(pid, 0) == -1 && errno == ESRCH)
     {
-        int rc        = kill(pid, 0);
-        int chk_errno = errno;
-
-        if (rc == -1 && chk_errno == ESRCH)
-        {
-            return 0; /* gone after SIGTERM */
-        }
+        return 0; /* gone */
     }
 
-    if (verbose)
-    {
-        printf("Process did not exit cleanly,"
-               " sending SIGKILL to %s"
-               " (PID %d)...\n",
-               label, (int) pid);
-    }
-
-    if (kill(pid, SIGKILL) == -1)
-    {
-        int saved_errno = errno;
-
-        if (saved_errno == ESRCH)
-        {
-            return 0; /* gone between checks */
-        }
-
-        PRINT_ERROR("cannot send SIGKILL to %s (PID %d): %s", label, (int) pid,
-                    strerror(saved_errno));
-        return 1;
-    }
-
-    usleep(50000); /* 50 ms */
-
-    {
-        int rc        = kill(pid, 0);
-        int chk_errno = errno;
-
-        if (rc == -1 && chk_errno == ESRCH)
-        {
-            return 0; /* confirmed gone */
-        }
-
-        /* rc == 0 (alive) or rc == -1 with EPERM (still exists) */
-        PRINT_ERROR("Error: %s (PID %d) still"
-                    " running after SIGKILL.",
-                    label, (int) pid);
-        return 1;
-    }
+    PRINT_ERROR("%s (PID %d) still running 300 ms after SIGTERM.", label, (int) pid);
+    return 1;
 }
 
 /**

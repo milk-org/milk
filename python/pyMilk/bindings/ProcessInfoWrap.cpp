@@ -87,19 +87,22 @@ Return:
 )pbdoc",
              nb::arg("name"))
         .def("clean_exit", &pyProcessInfo::clean_exit,
-             R"pbdoc(Send CTRLval signal to tell process to exit gracefully.
+             R"pbdoc(Close out this process's own Process Info: write the exit status message,
+set loopstat to stopped and remove its shm file. To ask another process to exit, set CTRLval = 3
+or use send_signal.
 
 Return:
     ret: error code
 )pbdoc")
-        .def("sigexit", &pyProcessInfo::sigexit,
-             R"pbdoc(Send a signal to a Process Info object
+        .def("send_signal", &pyProcessInfo::send_signal,
+             R"pbdoc(Send a signal to the process registered in this Process Info (its PID)
 
 Parameters:
-    sig : signal to send
+    sig : signal to send (default SIGINT)
+Return:
+    ret : error code
 )pbdoc",
-             nb::arg("sig"))
-
+             nb::arg("sig") = SIGINT)
         .def("writeMessage", &pyProcessInfo::writeMessage,
              R"pbdoc(Write a message into a Process Info object
 

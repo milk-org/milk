@@ -72,9 +72,6 @@ imageID COREMOD_MEMORY_image_NETWORKreceive(int port, __attribute__((unused)) in
         PROCESSINFO_AUX_SETUP(processinfo, pinfoname, "", msgstring);
     }
 
-    // CATCH SIGNALS
-    stream_net_signal_catch();
-
 
     // create TCP socket
     {
@@ -513,14 +510,10 @@ imageID COREMOD_MEMORY_image_NETWORKreceive(int port, __attribute__((unused)) in
                 processinfo_exec_end(processinfo);
             }
 
-            // process signals
-            if (DCSIG_ANY_SET())
+            // stop signal (fpsexec: processinfo_CatchSignals in fps_generic_run)
+            if (processinfo_stop_signal() != 0)
             {
                 loopOK = 0;
-                if (dcprocinfo == 1)
-                {
-                    DCSIG_PROCESS_EXIT(processinfo);
-                }
             }
 
             loopcnt++;
