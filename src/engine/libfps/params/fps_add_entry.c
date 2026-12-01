@@ -299,7 +299,7 @@ errno_t function_parameter_add_entry(FPS        *fps,
                 break;
 
             case FPTYPE_ONOFF:
-                funcparamarray[pindex].val.ui64[0] = *((uint64_t *) valueptr);
+                funcparamarray[pindex].val.i64[0] = *((int64_t *) valueptr);
                 break;
 
             case FPTYPE_FILENAME:

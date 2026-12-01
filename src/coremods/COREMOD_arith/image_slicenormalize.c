@@ -22,8 +22,8 @@ static char     outimname[FUNCTION_PARAMETER_STRMAXLEN];
 static uint32_t sliceaxis = 0;
 static char     auxin[FUNCTION_PARAMETER_STRMAXLEN];
 
-// changed from uint64_t* to int32_t for V2
-static int32_t modeRMS = 0;
+// changed from uint64_t* to int64_t for V2
+static int64_t modeRMS = 0;
 
 #define FPS_PARAMS(X)                                                                        \
     X(".in0name", inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image 0")     \
