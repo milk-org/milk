@@ -7,8 +7,7 @@ import numpy as np
 from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task
 
-# module, not names: linresp may be mid-import (cycle via plans)
-from . import linresp as _lr
+from . import rmfiles as _rm
 
 CM_FLAVORS = ("tsvd", "tikhonov", "pinv")
 DEFAULT_RCOND = 1e-6
@@ -29,10 +28,10 @@ class MakeCM(Task):
         flavor, nmodes, reg = self._args
         if flavor not in CM_FLAVORS:
             return f"unknown CM flavor {flavor!r}; known: {', '.join(CM_FLAVORS)}."
-        refusal = _lr._rm_refusal(self)
+        refusal = _rm._rm_refusal(self)
         if refusal is not None:
             return refusal
-        n = fits.getheader(_lr._calib(self, _lr.POKES))["NAXIS3"]
+        n = fits.getheader(_rm._calib(self, _rm.POKES))["NAXIS3"]
         if flavor == "tikhonov" and "reg" not in self.params:
             return "tikhonov needs -r REG."
         if reg < 0:
@@ -46,7 +45,7 @@ class MakeCM(Task):
         from ..aoalg import recon
 
         flavor, nmodes, reg = self._args
-        rm = [fits.getdata(_lr._calib(self, f)) for f in (_lr.POKES, _lr.DONE)]
+        rm = [fits.getdata(_rm._calib(self, f)) for f in (_rm.POKES, _rm.DONE)]
         try:
             if flavor == "tikhonov":
                 cm_wfs, cm_dm, sv = recon.cm_tikhonov(*rm, reg, nmodes)
@@ -63,10 +62,10 @@ class MakeCM(Task):
             header["CMNCUT"] = nmodes
         primary = fits.PrimaryHDU(cm_wfs.astype(np.float32), header.copy())
         fits.HDUList([primary, fits.ImageHDU(sv, name="SINGVALS")]).writeto(
-            _lr._calib(self, CM_WFS), overwrite=True
+            _rm._calib(self, CM_WFS), overwrite=True
         )
         fits.PrimaryHDU(cm_dm.astype(np.float32), header).writeto(
-            _lr._calib(self, CM_DM), overwrite=True
+            _rm._calib(self, CM_DM), overwrite=True
         )
 
     def success(self) -> bool:
@@ -74,12 +73,12 @@ class MakeCM(Task):
         from astropy.io import fits
 
         flavor, nmodes, reg = self._args
-        if not _lr._newer_than_rm(self, (CM_WFS, CM_DM)):
+        if not _rm._newer_than_rm(self, (CM_WFS, CM_DM)):
             return False
         return all(
             (h.get("CMFLAVOR"), h.get("CMNCUT")) == (flavor, nmodes)
             and np.isclose(h.get("CMREG", np.nan), reg, rtol=1e-6, atol=0)
-            for h in (fits.getheader(_lr._calib(self, f)) for f in (CM_WFS, CM_DM))
+            for h in (fits.getheader(_rm._calib(self, f)) for f in (CM_WFS, CM_DM))
         )
 
 

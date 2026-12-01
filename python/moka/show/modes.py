@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from ..calibs.cm import CM_DM, CM_WFS
-from ..calibs.linresp import DONE, POKES
+from ..calibs.rmfiles import DONE, POKES
 
 # kind -> (WFS cube, DM cube), in rootdir/calib
 CUBES = {"rm": (DONE, POKES), "cm": (CM_WFS, CM_DM)}

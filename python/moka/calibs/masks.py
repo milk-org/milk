@@ -8,8 +8,7 @@ import numpy as np
 from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task
 
-# module, not names: linresp may be mid-import (cycle via plans)
-from . import linresp as _lr
+from . import rmfiles as _rm
 
 # p0,c0,p1,c1. WFS: cacao's, for a mostly dark frame. DM: over the hinted actuators, mostly lit,
 # cacao's would cut about 40% of them; 0.1 x the median instead.
@@ -41,15 +40,15 @@ class MakeMasks(Task):
                 _rule(self._text(key))
             except ValueError:
                 return f"--{key} {self._text(key)!r} is not P0,C0,P1,C1 with P0, P1 in [0, 1]."
-        refusal = _lr._rm_refusal(self)
+        refusal = _rm._rm_refusal(self)
         if refusal is not None:
             return refusal
-        h = fits.getheader(_lr._calib(self, _lr.POKES))
+        h = fits.getheader(_rm._calib(self, _rm.POKES))
         # () without a [dmhint]: the shapeless all-true mask, which fits any cube
         hinted = np.shape(self.pipeline.dm_mask(measured=False))
         if hinted and hinted != (h["NAXIS2"], h["NAXIS1"]):
             return (
-                f"{_lr.POKES} is {h['NAXIS1']} x {h['NAXIS2']}, "
+                f"{_rm.POKES} is {h['NAXIS1']} x {h['NAXIS2']}, "
                 f"the hinted DM mask {hinted[1]} x {hinted[0]}."
             )
         return None
@@ -59,7 +58,7 @@ class MakeMasks(Task):
 
         from ..aoalg import bases
 
-        pokes, wfs = (fits.getdata(_lr._calib(self, f)) for f in (_lr.POKES, _lr.DONE))
+        pokes, wfs = (fits.getdata(_rm._calib(self, f)) for f in (_rm.POKES, _rm.DONE))
         maps = dict(zip(DEFAULT_RULES, bases.zonal_rms(pokes, wfs)))
         # DM: percentiles over, and mask within, the hinted actuators
         hinted = np.broadcast_to(self.pipeline.dm_mask(measured=False), pokes.shape[1:])
@@ -68,12 +67,12 @@ class MakeMasks(Task):
                 rms, _rule(self._text(key)), hinted if key == "dm" else None
             )
             fits.writeto(
-                _lr._calib(self, MAP.format(key)),
+                _rm._calib(self, MAP.format(key)),
                 rms.astype(np.float32),
                 overwrite=True,
             )
             fits.writeto(
-                _lr._calib(self, MASK.format(key)),
+                _rm._calib(self, MASK.format(key)),
                 mask.astype(np.uint8),
                 fits.Header({"MASKRULE": self._text(key)}),
                 overwrite=True,
@@ -84,8 +83,8 @@ class MakeMasks(Task):
         from astropy.io import fits
 
         names = [f.format(key) for key in DEFAULT_RULES for f in (MAP, MASK)]
-        return _lr._newer_than_rm(self, names) and all(
-            fits.getheader(_lr._calib(self, MASK.format(key))).get("MASKRULE")
+        return _rm._newer_than_rm(self, names) and all(
+            fits.getheader(_rm._calib(self, MASK.format(key))).get("MASKRULE")
             == self._text(key)
             for key in DEFAULT_RULES
         )

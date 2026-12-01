@@ -11,8 +11,7 @@ import numpy as np
 from ..operate.plans import PLANS, Param, Plan, steps_from_list
 from ..operate.tasks import TASKS, Task, stream_shape
 
-# module, not name: linresp.py imports operate.plans, which imports us
-from . import linresp as _lr
+from . import rmfiles as _rm
 
 DEFAULT_SECONDS = 5.0
 FRAME_TIMEOUT = 5.0  # [s] without a new imWFS1 frame, the task fails
@@ -109,8 +108,8 @@ class TakeAverage(Task):
         # stream (x, y) -> numpy (y, x) = FITS (NAXIS1, NAXIS2) = (x, y)
         hdu = fits.PrimaryHDU(ref.T)
         hdu.header["NFRAMES"] = n
-        _lr._calib(self, self.FITS).parent.mkdir(exist_ok=True)
-        hdu.writeto(_lr._calib(self, self.FITS), overwrite=True)
+        _rm._calib(self, self.FITS).parent.mkdir(exist_ok=True)
+        hdu.writeto(_rm._calib(self, self.FITS), overwrite=True)
         self._done = True
 
     def success(self) -> bool:

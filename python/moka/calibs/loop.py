@@ -6,7 +6,8 @@ import numpy as np
 
 from ..operate.plans import PLANS, Plan, steps_from_list
 from ..operate.tasks import TASKS, TaskOnCompuSet, TaskOnOneCompu, stream_shape
-from . import cm as _cm, linresp as _lr  # modules: may be mid-import (cycle via plans)
+from . import cm as _cm  # module: may be mid-import (cycle via plans)
+from .rmfiles import _calib
 
 
 class SetLoopOff(TaskOnOneCompu):
@@ -30,7 +31,7 @@ class LoadCM(TaskOnCompuSet):
     COUNT = 2  # in the step's order: WFS side first
 
     def _files(self):
-        return [_lr._calib(self, f) for f in (_cm.CM_WFS, _cm.CM_DM)]
+        return [_calib(self, f) for f in (_cm.CM_WFS, _cm.CM_DM)]
 
     def _targets(self) -> list[tuple[str, np.ndarray]]:
         """(stream, cube); FITS (NAXIS1, NAXIS2, NAXIS3) = numpy (n, y, x) -> stream (x, y, n)."""

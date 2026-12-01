@@ -98,7 +98,8 @@ class _PlansGroup(ErrstackGroup):
             signature = ui.style("dim", _signature(ctx, cmd), color)
             rows += [
                 (name, cmd.get_short_help_str(limit)),
-                ("", f"     {signature}"),
+                # \b: click does not rewrap it (it would count the color codes)
+                ("", f"\b\n     {signature}"),
             ]
         with formatter.section("Commands"):
             formatter.write_dl(rows)
