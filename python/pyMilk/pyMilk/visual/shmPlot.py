@@ -101,7 +101,9 @@ class ShmPlotClass:
 
         # Create and bind the shorcuts
         for key, func in shortcut_descr:
-            tmp = QW.QShortcut(QG.QKeySequence(key), self.plot)
+            tmp = (getattr(QG, "QShortcut", None) or QW.QShortcut)(
+                QG.QKeySequence(key), self.plot
+            )
             tmp.activated.connect(func)
 
     def _printHelp(self) -> None:
