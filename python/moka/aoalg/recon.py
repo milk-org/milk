@@ -8,6 +8,7 @@ modes_dm (n, DMy, DMx) are the poke modes, modes_wfs (n, WFSy, WFSx) their WFS r
 With W = V diag(sv) U^T (rows: poke modes), each function returns (cm_wfs, cm_dm, sv):
 the loop computes a = cm_wfs . wfs and dm = cm_dm^T . a. sv holds all singular values.
 nmodes keeps the singular modes k < nmodes; rcond keeps those with sv_k > rcond * sv_0.
+cm_pinv differs: its nmodes keeps the first nmodes poke modes, and W is the response to those.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ def _svd(
     keep = np.arange(sv.size) < (sv.size if nmodes is None else nmodes)
     if rcond is not None:
         keep &= sv > rcond * sv[0]
-    if sv[0] == 0 or not keep.any():
+    if not keep.any() or sv[0] == 0:
         raise ValueError("no singular mode kept")
     dtype = np.result_type(modes_dm.dtype, modes_wfs.dtype, np.float32)
     return D, v[:, keep], sv[keep], ut[keep], sv, dtype
@@ -74,6 +75,9 @@ def cm_tikhonov(
 def cm_pinv(
     modes_dm: Array, modes_wfs: Array, nmodes: int | None = None, rcond: float = 1e-6
 ) -> CM:
-    """Pseudo-inverse restricted to K, the poke modes as loop modes: n slices, cm_dm = D."""
-    D, vk, sk, utk, sv, dt = _svd(modes_dm, modes_wfs, nmodes, rcond)
+    """Pseudo-inverse of the response to the first nmodes poke modes (all if None), which are
+    the loop modes, in their order: that many slices, cm_dm their D. rcond restricts the
+    pseudo-inverse to K; sv are the singular values of that response."""
+    modes_dm, modes_wfs = modes_dm[:nmodes], modes_wfs[:nmodes]
+    D, vk, sk, utk, sv, dt = _svd(modes_dm, modes_wfs, None, rcond)
     return _out(vk @ (utk / sk[:, None]), D, sv, modes_dm, modes_wfs, dt)

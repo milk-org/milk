@@ -47,28 +47,33 @@ def test_tsvd_rank5_default_drops_the_null_mode() -> None:
     )
 
 
-@pytest.mark.parametrize("fn", [cm_tsvd, cm_pinv])
-@pytest.mark.parametrize("nmodes, rcond", [(3, 1e-6), (None, 0.5), (2, 0.5), (5, 0.5)])
-def test_n_and_r_combine(
-    fn: Callable[..., CM], nmodes: int | None, rcond: float
-) -> None:
+N_AND_R = [(3, 1e-6), (None, 0.5), (2, 0.5), (5, 0.5)]
+
+
+@pytest.mark.parametrize("nmodes, rcond", N_AND_R)
+def test_tsvd_n_and_r_combine(nmodes: int | None, rcond: float) -> None:
     v, sv, _ = svd(W)
     k = [
         i for i in range(N) if (nmodes is None or i < nmodes) and sv[i] > rcond * sv[0]
     ]
     assert k and k == list(range(len(k)))  # the kept modes are the largest ones
-    cm_wfs, cm_dm, _ = fn(D, W, nmodes=nmodes, rcond=rcond)
-    if fn is cm_tsvd:
-        assert cm_wfs.shape[0] == len(k)
-        np.testing.assert_allclose(
-            flat(cm_wfs) @ flat(W).T @ v[:, k], np.eye(len(k)), atol=1e-12
-        )
-    else:
-        assert cm_wfs.shape[0] == N
-        vk = v[:, k]
-        np.testing.assert_allclose(
-            loop(cm_wfs, cm_dm, W), flat(D).T @ vk @ vk.T @ C, atol=1e-12
-        )
+    cm_wfs, _, _ = cm_tsvd(D, W, nmodes=nmodes, rcond=rcond)
+    assert cm_wfs.shape[0] == len(k)
+    np.testing.assert_allclose(
+        flat(cm_wfs) @ flat(W).T @ v[:, k], np.eye(len(k)), atol=1e-12
+    )
+
+
+@pytest.mark.parametrize("nmodes, rcond", N_AND_R)
+def test_pinv_n_cuts_the_poke_modes_and_r_their_singular_modes(
+    nmodes: int | None, rcond: float
+) -> None:
+    """-n: the first nmodes poke modes, in their order; -r: the rcond of their pseudo-inverse."""
+    cm_wfs, cm_dm, sv = cm_pinv(D, W, nmodes=nmodes, rcond=rcond)
+    np.testing.assert_array_equal(cm_dm, D[:nmodes])
+    first = flat(W[:nmodes]).T
+    np.testing.assert_allclose(flat(cm_wfs), np.linalg.pinv(first, rcond=rcond))
+    np.testing.assert_allclose(sv, np.linalg.svd(first, compute_uv=False))
 
 
 def test_tikhonov_gains_and_cut() -> None:
@@ -98,10 +103,9 @@ def test_pinv_defaults_and_cut() -> None:
     np.testing.assert_allclose(flat(cm_wfs), np.linalg.pinv(flat(W).T, rcond=1e-6))
     np.testing.assert_array_equal(cm_dm, D)
     cm_wfs, cm_dm, _ = cm_pinv(D, W, nmodes=2)
-    assert cm_wfs.shape[0] == cm_dm.shape[0] == N
-    v2 = svd(W)[0][:, :2]
-    np.testing.assert_allclose(
-        loop(cm_wfs, cm_dm, W), flat(D).T @ v2 @ v2.T @ C, atol=1e-12
+    assert cm_wfs.shape[0] == cm_dm.shape[0] == 2
+    np.testing.assert_allclose(  # the loop on the first two poke modes is the identity
+        loop(cm_wfs, cm_dm, W[:2], C[:2]), flat(D[:2]).T @ C[:2], atol=1e-12
     )
 
 
@@ -115,9 +119,12 @@ def test_pinv_defaults_and_cut() -> None:
 )
 def test_shapes_and_sv(call: Callable[[], CM]) -> None:
     cm_wfs, cm_dm, sv = call()
-    assert cm_wfs.shape[1:] == (3, 4) and cm_dm.shape[1:] == (2, 3)
-    assert sv.shape == (min(N, 12),) and np.all(np.diff(sv) <= 0)
-    np.testing.assert_allclose(sv, svd(W)[1])
+    assert cm_wfs.shape == (4, 3, 4) and cm_dm.shape == (4, 2, 3)
+    assert np.all(np.diff(sv) <= 0)
+    if sv.size == N:  # pinv: of the response to its 4 poke modes
+        np.testing.assert_allclose(sv, svd(W)[1])
+    else:
+        np.testing.assert_allclose(sv, svd(W[:4])[1])
 
 
 def test_dtype_follows_input() -> None:

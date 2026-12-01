@@ -69,7 +69,7 @@ from the `measlinresp` FPS conf; `-a` sets `ampl` until the next deploy. All fil
 Every `moka measlinresp` measures again. Nothing checks that other writers leave the DM alone:
 run it before `moka runstart`.
 
-`moka mkcm [FLAVOR] [-n NMODES] [-r REG]` computes the control matrix pair from whatever
+`moka mkcm [FLAVOR] [-n NMODES] [-r REG] [--no-wmask] [--no-dmask]` computes the control matrix pair from whatever
 response matrix pair is in `<rootdir>/calib/` (`RMmodesDM.fits`, `RMmodesWFS.fits`: measured or
 dropped there by hand) and writes `CMmodesWFS.fits` and `CMmodesDM.fits` there, float32. It
 touches no stream, so it also runs on a pipeline that is not deployed. The loop computes the mode
@@ -79,16 +79,27 @@ the same number of slices. With the response `W` (one row per poke mode) decompo
 
 - `tsvd` (default): one slice per kept singular mode, `u_k / σ_k` and the DM shape `v_kᵀ · D`.
 - `tikhonov`: the same slices with gain `σ_k / (σ_k² + λ²)`, `λ = REG · σ_0`. It needs `-r`.
-- `pinv`: the pseudo-inverse restricted to the kept modes; the slices are the poke modes
-  themselves (`CMmodesDM` is `RMmodesDM`).
+- `pinv`: the pseudo-inverse of the response to the poke modes; the slices are the poke modes
+  themselves, in their order (`CMmodesDM` is `RMmodesDM`).
 
-`-n` keeps the singular modes of index below `NMODES` (1 to the number of poke modes); `-r` keeps,
-for `tsvd` and `pinv`, those with `σ_k > REG · σ_0` (default `1e-6`: only null modes go). They
-combine. If no mode is kept, `mkcm` fails and writes nothing. Both headers hold `CMFLAVOR`,
-`CMNCUT` (the `-n` given; absent without `-n`), `CMREG` (the effective `-r`) and `CMNKEPT` (the
+For `tsvd` and `tikhonov`, `-n` keeps the singular modes of index below `NMODES` (1 to the number
+of poke modes). For `pinv`, `-n` keeps the first `NMODES` poke modes and ignores the others: both
+cubes have `NMODES` slices, and `W` is the response to those modes only. `-r` keeps, for `tsvd`
+and `pinv`, the singular modes with `σ_k > REG · σ_0` (default `1e-6`: only null modes go). They
+combine. If no mode is kept, `mkcm` fails and writes nothing.
+
+`mkcm` honours the masks of `mkmasks` when they are in `calib/`. With `wfsmask.fits`, the pixels
+outside it are zeroed in the response before the inversion, so they do not enter it and
+`CMmodesWFS` is zero there. With `dmmask.fits`, the loop modes of `CMmodesDM` are kept on its
+actuators and extended from them to the rest of the hinted mask (the whole DM without
+`[dmhint]`) by the minimum mean square error estimate of `mkpokes -m`: the actuators outside the
+mask follow their neighbours, whatever the pokes were. `--no-wmask` and `--no-dmask` turn each
+off. A mask of another size than the RM cube is refused. Both headers hold `CMFLAVOR`,
+`CMNCUT` (the `-n` given; absent without `-n`), `CMREG` (the effective `-r`), `CMNKEPT` (the
 number of singular modes kept); `CMmodesWFS.fits` also has an HDU `SINGVALS` with all singular
-values, to choose `-n` and `-r` from. A pair of the same parameters, newer than both RM files, is
-left alone; a hand-made pair (no `CMFLAVOR`) is replaced.
+values, to choose `-n` and `-r` from, and `CMWMASK`, `CMDMASK` (whether each mask was honoured).
+A pair of the same parameters and mask choices, newer than both RM files and the masks it
+honours, is left alone; a hand-made pair (no `CMFLAVOR`) is replaced.
 
 `moka mkmasks [-d RULE] [-w RULE]` (cacao's `RMmkmask`) makes the DM and WFS masks from the
 response matrix pair in `<rootdir>/calib/`. Like `mkcm`, it touches no stream. It decodes the zonal

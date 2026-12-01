@@ -8,10 +8,10 @@ import os
 import numpy as np
 import pytest
 from astropy.io import fits
-from click.testing import CliRunner
 
+from moka.aoalg.bases import mmse_extend
+from moka.aoalg.recon import cm_tsvd
 from moka.errors import TaskCannotRunError, TaskDidNotSucceedError
-from moka.operate.cli import moka
 from moka.operate.plans import PLANS, Step, run_plan
 from moka.operate.tasks import TASKS
 
@@ -42,12 +42,11 @@ def cm(make_tmp_pipeline, pp_env):
 def test_plan_has_one_step_a_positional_flavor_and_n_r():
     plan = PLANS["mkcm"]
     assert plan.steps == (Step("MakeCM"),)
-    flavor, nmodes, reg = plan.params
+    flavor, nmodes, reg, *masks = plan.params
+    assert [(p.name, p.type) for p in masks] == [("no-wmask", bool), ("no-dmask", bool)]
     assert (flavor.name, flavor.positional, flavor.default) == ("flavor", True, "tsvd")
     assert (nmodes.name, nmodes.type, nmodes.short) == ("nmodes", int, "n")
     assert (reg.name, reg.type, reg.short) == ("reg", float, "r")
-    help = CliRunner().invoke(moka, ["-h"]).output
-    assert "mkcm [-p PIPE] [FLAVOR] [-n NMODES] [-r REG]" in help
 
 
 @pytest.mark.parametrize(
@@ -87,23 +86,23 @@ def test_rm_files_of_different_mode_counts_are_refused(cm):
 
 
 @pytest.mark.parametrize(
-    "params, slices, kept",
+    "params, slices, kept, nsv",
     [
-        ({}, N, N),
-        ({"flavor": "tsvd", "nmodes": 4}, 4, 4),
-        ({"flavor": "tikhonov", "reg": 0.01, "nmodes": 3}, 3, 3),
-        ({"flavor": "pinv", "nmodes": 2}, N, 2),
-        ({"flavor": "pinv", "reg": 0.5}, N, 4),
+        ({}, N, N, N),
+        ({"flavor": "tsvd", "nmodes": 4}, 4, 4, N),
+        ({"flavor": "tikhonov", "reg": 0.01, "nmodes": 3}, 3, 3, N),
+        ({"flavor": "pinv", "nmodes": 2}, 2, 2, 2),  # the first 2 poke modes
+        ({"flavor": "pinv", "reg": 0.5}, N, 4, N),
     ],
 )
-def test_each_flavor_writes_both_files(cm, params, slices, kept):
+def test_each_flavor_writes_both_files(cm, params, slices, kept, nsv):
     h_wfs, h_dm = cm.do(**params)
     with fits.open(cm.cm_wfs) as hdus:
         assert hdus[0].data.shape == (slices, *WFS) and hdus[0].data.dtype == np.dtype(
             ">f4"
         )
         sv = hdus["SINGVALS"].data
-        assert sv.shape == (N,) and (np.diff(sv) <= 0).all()
+        assert sv.shape == (nsv,) and (np.diff(sv) <= 0).all()
     dm = fits.getdata(cm.cm_dm)
     assert dm.shape == (slices, *DM) and dm.dtype == np.dtype(">f4")
     for h in (h_wfs, h_dm):
@@ -113,6 +112,95 @@ def test_each_flavor_writes_both_files(cm, params, slices, kept):
         assert h["CMNKEPT"] == kept
     if "nmodes" not in params:
         assert "CMNCUT" not in h_wfs and "CMNCUT" not in h_dm
+
+
+def put_mask(cm, name, shape, lit):
+    """Write calib/<name>: a uint8 mask of this (y, x) shape, lit on the (ys, xs) given."""
+    mask = np.zeros(shape, np.uint8)
+    mask[lit] = 1
+    fits.writeto(cm.root_folder / "calib" / name, mask, overwrite=True)
+    return mask.astype(bool)
+
+
+def test_without_mask_files_no_mask_is_recorded(cm):
+    h_wfs, h_dm = cm.do()
+    assert [h[k] for h in (h_wfs, h_dm) for k in ("CMWMASK", "CMDMASK")] == [False] * 4
+
+
+def test_the_wfs_mask_is_honoured_unless_no_wmask(cm):
+    cm.do()
+    plain = fits.getdata(cm.cm_wfs)
+    lit = ([0, 0, 1, 1, 2, 2, 2], [0, 1, 1, 2, 0, 2, 3])
+    mask = put_mask(cm, "wfsmask.fits", WFS, lit)
+    h_wfs, h_dm = cm.do()  # recomputed: the choice changed
+    assert h_wfs["CMWMASK"] is True and h_dm["CMWMASK"] is True
+    masked = fits.getdata(cm.cm_wfs)
+    assert (masked[:, ~mask] == 0).all()
+    # it is the CM of the response zeroed outside the mask
+    expected = cm_tsvd(fits.getdata(cm.rm_dm), fits.getdata(cm.rm_wfs) * mask)
+    assert np.allclose(masked, expected[0], rtol=1e-4, atol=1e-6)
+    assert np.allclose(fits.getdata(cm.cm_dm), expected[1], rtol=1e-4, atol=1e-6)
+    before = cm.mtimes()
+    cm.do()
+    assert cm.mtimes() == before
+    h_wfs, _ = cm.do(no_wmask=True)
+    assert h_wfs["CMWMASK"] is False
+    assert np.allclose(fits.getdata(cm.cm_wfs), plain)
+
+
+def test_the_dm_mask_is_honoured_and_extended_unless_no_dmask(cm):
+    cm.do()
+    plain, plain_wfs = fits.getdata(cm.cm_dm), fits.getdata(cm.cm_wfs)
+    mask = put_mask(cm, "dmmask.fits", DM, ([0, 0, 1, 1], [0, 1, 0, 2]))
+    _, h_dm = cm.do()
+    assert h_dm["CMDMASK"] is True and h_dm["CMWMASK"] is False
+    masked = fits.getdata(cm.cm_dm)
+    assert np.allclose(masked[:, mask], plain[:, mask])
+    # outside it: the extension of the shapes within (no [dmhint]: to the whole DM)
+    assert not np.allclose(masked[:, ~mask], plain[:, ~mask])
+    assert np.allclose(masked, mmse_extend(plain * mask, mask, np.True_), atol=1e-6)
+    assert (fits.getdata(cm.cm_wfs) == plain_wfs).all()
+    _, h_dm = cm.do(no_dmask=True)
+    assert h_dm["CMDMASK"] is False
+    assert np.allclose(fits.getdata(cm.cm_dm), plain)
+
+
+def test_a_newer_mask_rewrites(cm):
+    put_mask(cm, "wfsmask.fits", WFS, ([0, 1, 2, 2, 1, 0, 1], [0, 1, 2, 3, 3, 2, 0]))
+    cm.do()
+    earlier = (cm.root_folder / "calib" / "wfsmask.fits").stat().st_mtime_ns - 10**9
+    for path in (cm.cm_wfs, cm.cm_dm, cm.rm_dm, cm.rm_wfs):
+        os.utime(path, ns=(earlier, earlier))
+    cm.do()
+    assert min(cm.mtimes()) > earlier
+
+
+@pytest.mark.parametrize(
+    "name, shape, reason, off",
+    [
+        (
+            "wfsmask.fits",
+            (4, 3),
+            "wfsmask.fits is 3 x 4, RMmodesWFS.fits is 4 x 3.*--no-wmask",
+            "no_wmask",
+        ),
+        (
+            "dmmask.fits",
+            (3, 2),
+            "dmmask.fits is 2 x 3, RMmodesDM.fits is 3 x 2.*--no-dmask",
+            "no_dmask",
+        ),
+    ],
+)
+def test_a_mask_of_another_size_is_refused_unless_turned_off(
+    cm, name, shape, reason, off
+):
+    put_mask(cm, name, shape, ([0], [0]))
+    with pytest.raises(TaskCannotRunError, match=reason):
+        cm.do()
+    assert not cm.cm_wfs.exists()
+    h_wfs, _ = cm.do(**{off: True})
+    assert h_wfs["CMWMASK"] is False and h_wfs["CMDMASK"] is False
 
 
 def test_a_repeat_is_a_no_op_and_a_parameter_change_rewrites(cm):

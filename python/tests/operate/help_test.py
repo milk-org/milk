@@ -25,7 +25,7 @@ def test_mkcm_help_says_what_the_plan_takes_and_does():
     out = result.output
     assert PLANS["mkcm"].help in out
     assert "FLAVOR is one of tsvd, tikhonov, pinv (default: tsvd)." in out
-    assert "Keep at most NMODES modes." in out
+    assert "Keep the first NMODES modes" in out  # the rest wraps
     assert "required for tikhonov" in out
     lines = [line.strip() for line in out.splitlines()]
     assert "Steps:" in lines
@@ -51,7 +51,8 @@ def test_choices_leave_the_signature_and_the_defaults_alone():
         if isinstance(o, click.Option) and "-r" in o.opts
     ]
     assert option.default is None
-    assert "mkcm [-p PIPE] [FLAVOR] [-n NMODES] [-r REG]" in _invoke("-h").output
+    signature = "mkcm [-p PIPE] [FLAVOR] [-n NMODES] [-r REG] [--no-wmask] [--no-dmask]"
+    assert signature in _invoke("-h").output
 
 
 def test_every_builtin_is_described():
