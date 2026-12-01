@@ -77,3 +77,70 @@ def percentile_mask(
         within = np.ones(values.shape, bool)
     q0, q1 = np.quantile(values[within], (p0, p1))
     return (values > c0 * q0 + c1 * q1) & within
+
+
+def _dist53(a: Array, b: Array) -> Array:
+    """(n_a, n_b): distance^(5/3) between the actuators of masks a and b (the Kolmogorov
+    structure function, up to a constant)."""
+    ya, xa = np.where(a)
+    yb, xb = np.where(b)
+    return ((ya[:, None] - yb) ** 2 + (xa[:, None] - xb) ** 2) ** (5 / 6)
+
+
+def _kl_operator(mask: Array) -> Array:
+    """-P D P / 2 on the actuators of mask (D: _dist53, P removes the mean)."""
+    centred = _dist53(mask, mask)
+    centred -= centred.mean(axis=0)
+    centred -= centred.mean(axis=1, keepdims=True)
+    return -centred / 2
+
+
+def kl(mask: Array) -> Array:
+    """Float32 cube of n_act - 1 slices, zero outside mask: the Karhunen-Loeve modes of
+    Kolmogorov turbulence on the actuators of mask, without piston, from low to high spatial
+    frequency. Each has zero mean and RMS 1 over the mask, and its largest value is positive.
+
+    They are the eigenvectors of -P D P / 2 by descending eigenvalue, less the null one
+    (piston); D is _dist53 and P = I - 1 1^T / n removes the mean."""
+    n_act = int(np.sum(mask))
+    op = _kl_operator(mask)
+    modes = np.linalg.eigh(op)[1][:, :0:-1].T  # ascending: [0] is piston
+    modes *= np.sign(modes[np.arange(len(modes)), np.abs(modes).argmax(axis=1)])[
+        :, None
+    ]
+    cube = np.zeros((n_act - 1, *mask.shape), dtype=np.float32)
+    cube[:, mask] = modes * np.sqrt(n_act)
+    return cube
+
+
+def mmse_extend(cube: Array, core: Array, full: Array) -> Array:
+    """The cube, with each slice extended from the actuators of core to those of full outside
+    core: their minimum mean square error estimate under Kolmogorov statistics (ordinary
+    kriging on _dist53: the weights of an actuator sum to 1, so a piston extends to itself).
+    Values on core, and outside both masks, are untouched."""
+    slaved = full & ~core
+    if not slaved.any():
+        return cube
+    n = int(np.sum(core))
+    system = np.ones((n + 1, n + 1))
+    system[:n, :n] = _dist53(core, core)
+    system[n, n] = 0
+    target = np.ones((n + 1, int(np.sum(slaved))))
+    target[:n] = _dist53(core, slaved)
+    weights = np.linalg.solve(system, target)[:n]
+    out = cube.copy()
+    out[:, slaved] = cube[:, core] @ weights
+    return out
+
+
+def slope_scale(cube: Array, mask: Array, threshold: float) -> Array:
+    """(n,) factors, all >= 1, that raise the slices smoother than threshold to it:
+    max(1, threshold / g_k). g_k is the RMS gradient of slice k in units per diameter:
+    sqrt(<dx^2> + <dy^2>) * 2 sqrt(n_act / pi), the means taken over the x and the y neighbour
+    pairs within mask, the diameter that of the disk of n_act actuators. A tilt of RMS 1 over a
+    disk has g = 4. A slice without gradient gets 1."""
+    dy = np.diff(cube, axis=1)[:, mask[1:] & mask[:-1]].astype(float)
+    dx = np.diff(cube, axis=2)[:, mask[:, 1:] & mask[:, :-1]].astype(float)
+    square = sum((d**2).mean(axis=1) for d in (dx, dy) if d.shape[1])
+    g = np.sqrt(square) * 2 * np.sqrt(mask.sum() / np.pi) * np.ones(len(cube))
+    return np.where(g > 0, np.maximum(1, threshold / np.where(g > 0, g, 1)), 1)

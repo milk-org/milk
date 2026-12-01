@@ -17,12 +17,14 @@ from .rmfiles import DONE, INPROGRESS, POKES, PREV, _calib
 if TYPE_CHECKING:
     from pyMilk.interfacing.fps import FPS
 
-POKE_TYPES = ("had", "randhad", "zonal")
+POKE_TYPES = ("had", "randhad", "zonal", "kl")
 
 
 class MakePokes(Task):
     """Writes calib/RMmodesDM.fits over the hinted DM mask, or calib/dmmask.fits if
-    params["measured"]; params["type"]; params["force"] rewrites an up-to-date cube."""
+    params["measured"], then extended to the hinted mask; params["type"]; params["scale"]
+    raises the modes smoother than that gradient to it; params["force"] rewrites an up-to-date cube.
+    """
 
     @property
     def _type(self) -> str:
@@ -53,12 +55,20 @@ class MakePokes(Task):
         seed = int(np.random.default_rng().integers(2**31))
         if self._type == "zonal":
             cube = bases.zonal(mask)
+        elif self._type == "kl":
+            cube = bases.kl(mask)
         else:
             rng = np.random.default_rng(seed) if self._type == "randhad" else None
             cube = bases.hadamard(mask, rng)
+        if "scale" in self.params:
+            scale = bases.slope_scale(cube, mask, self.params["scale"])
+            cube = cube * scale.astype(np.float32)[:, None, None]
+        cube = bases.mmse_extend(cube, mask, self.pipeline.dm_mask(measured=False))
         hdu = fits.PrimaryHDU(cube)
         hdu.header["POKETYPE"] = self._type
         hdu.header["POKEMASK"] = self._mask
+        if "scale" in self.params:
+            hdu.header["POKESCAL"] = self.params["scale"]
         if self._type == "randhad":
             hdu.header["POKESEED"] = seed
         _calib(self, POKES).parent.mkdir(exist_ok=True)
@@ -75,6 +85,8 @@ class MakePokes(Task):
             return False
         h = fits.getheader(_calib(self, POKES))
         # the mask itself is not compared: a new calib/dmmask.fits needs -f
+        if h.get("POKESCAL") != self.params.get("scale"):
+            return False
         return (h.get("POKETYPE"), h.get("POKEMASK"), h["NAXIS1"], h["NAXIS2"]) == (
             self._type,
             self._mask,
@@ -201,6 +213,12 @@ for _plan in (
                 bool,
                 short="m",
                 help="Poke over calib/dmmask.fits (from mkmasks), not the hinted mask.",
+            ),
+            Param(
+                "scale",
+                float,
+                short="s",
+                help="Scale up the modes of RMS gradient below SCALE units per diameter, to it.",
             ),
             Param("force", bool, short="f", help="Rewrite an up-to-date cube."),
         ),

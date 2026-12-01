@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from astropy.io import fits
 
-from moka.aoalg.bases import hadamard
+from moka.aoalg.bases import hadamard, kl, slope_scale
 from moka.errors import TaskCannotRunError
 from moka.operate.plans import PLANS, Step
 from moka.operate.tasks import TASKS
@@ -39,10 +39,11 @@ def pokes(make_tmp_pipeline, pp_env):
 def test_plan_has_one_step_and_a_positional_type_defaulting_to_had():
     plan = PLANS["mkpokes"]
     assert plan.steps == (Step("MakePokes"),)
-    param, measured, force = plan.params
+    param, *flags = plan.params
     assert (param.name, param.positional, param.default) == ("type", True, "had")
-    assert [(p.name, p.type, p.short) for p in (measured, force)] == [
+    assert [(p.name, p.type, p.short) for p in flags] == [
         ("measured", bool, "m"),
+        ("scale", float, "s"),
         ("force", bool, "f"),
     ]
 
@@ -73,7 +74,8 @@ def test_pokes_follow_calib_dmmask_only_with_measured_and_force_rewrites(pokes):
     (pp.root_folder / "calib").mkdir(exist_ok=True)
     fits.writeto(pp.root_folder / "calib" / "dmmask.fits", calib)
     assert pp.do("zonal").shape[0] == 12
-    assert pp.do("zonal", measured=True).shape[0] == 1
+    cube = pp.do("zonal", measured=True)
+    assert cube.shape[0] == 1 and (cube == 1).all()  # the one actuator, extended to all
     before = pp.path.stat().st_mtime_ns
     pp.do("zonal", measured=True)
     assert pp.path.stat().st_mtime_ns == before
@@ -134,10 +136,72 @@ def test_randhad_is_the_hadamard_of_its_recorded_seed(pokes):
     assert pp.path.stat().st_mtime_ns == before
 
 
+def test_kl_over_the_hinted_mask_is_the_kl_cube(pokes):
+    pp = pokes(DMHINT + BEAM)
+    cube = pp.do("kl")
+    assert cube.shape == (7, 3, 4)  # 8 actuators in the beam, no piston
+    assert (cube == kl(pp.dm_mask())).all()
+    header = fits.getheader(pp.path)
+    assert (header["POKETYPE"], header["POKEMASK"]) == ("kl", "hinted")
+    before = pp.path.stat().st_mtime_ns
+    pp.do("kl")
+    assert pp.path.stat().st_mtime_ns == before
+
+
+def test_kl_over_the_measured_mask_is_extended_to_the_hinted_mask(pokes):
+    pp = pokes(DMHINT + BEAM)
+    hinted = pp.dm_mask()
+    core = hinted.copy()
+    core[[0, 1], [1, 3]] = False  # 6 of the 8 actuators measured
+    (pp.root_folder / "calib").mkdir(exist_ok=True)
+    fits.writeto(pp.root_folder / "calib" / "dmmask.fits", core.astype(np.uint8))
+    cube = pp.do("kl", measured=True)
+    assert cube.shape == (5, 3, 4)
+    assert fits.getheader(pp.path)["POKEMASK"] == "measured"
+    assert (cube[:, core] == kl(core)[:, core]).all()
+    assert (cube[:, hinted & ~core] != 0).any(axis=1).all()  # every mode reaches them
+    assert (cube[:, ~hinted] == 0).all()
+    assert np.abs(cube[:, hinted & ~core]).max() < 2 * np.abs(cube[:, core]).max()
+
+
+def test_every_type_over_the_measured_mask_is_extended_to_the_hinted_mask(pokes):
+    pp = pokes(DMHINT + BEAM)
+    hinted = pp.dm_mask()
+    core = hinted.copy()
+    core[[0, 1], [1, 3]] = False
+    (pp.root_folder / "calib").mkdir(exist_ok=True)
+    fits.writeto(pp.root_folder / "calib" / "dmmask.fits", core.astype(np.uint8))
+    for kind, slices in (("zonal", 6), ("had", 8), ("randhad", 8)):
+        cube = pp.do(kind, measured=True)
+        assert cube.shape == (slices, 3, 4)
+        assert set(np.unique(cube[:, core])) <= {-1, 0, 1}  # the plain cube on the core
+        assert (cube[:, hinted & ~core] != 0).any()
+        assert (cube[:, ~hinted] == 0).all()
+
+
+def test_scale_raises_the_smooth_kl_modes_and_the_threshold_is_recorded(pokes):
+    pp = pokes(DMHINT + BEAM)
+    mask = pp.dm_mask()
+    plain = pp.do("kl")
+    assert "POKESCAL" not in fits.getheader(pp.path)
+    cube = pp.do("kl", scale=8.0)  # the choice changed: rewritten
+    assert fits.getheader(pp.path)["POKESCAL"] == 8.0
+    scale = slope_scale(plain, mask, 8.0)
+    assert scale.min() == 1 and scale.max() > 1.1
+    assert np.allclose(cube, plain * scale[:, None, None], atol=1e-6)
+    assert np.allclose(slope_scale(cube, mask, 8.0), 1, atol=1e-5)
+    before = pp.path.stat().st_mtime_ns
+    pp.do("kl", scale=8.0)
+    assert pp.path.stat().st_mtime_ns == before
+    pp.do("kl", scale=9.0)
+    assert pp.path.stat().st_mtime_ns > before
+    assert (pp.do("kl") == plain).all()
+
+
 def test_unknown_type_is_refused_listing_the_types(pokes):
     pp = pokes()
     with pytest.raises(
-        TaskCannotRunError, match="unknown poke type.*had, randhad, zonal"
+        TaskCannotRunError, match="unknown poke type.*had, randhad, zonal, kl"
     ):
         pp.do("fourier")
     assert not pp.path.exists()

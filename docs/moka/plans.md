@@ -34,13 +34,23 @@ failure policy and the states it accepts to start from. Registries: `PLANS` in
 
 `mlat` needs CompUs named `acquWFS` and `mlat`. It leaves `acquWFS` running.
 
-`moka mkpokes [TYPE] [-m] [-f]` writes the poke cube `<rootdir>/calib/RMmodesDM.fits` (float32,
-headers `POKETYPE`, `POKEMASK`) over the actuators of the hinted mask of
+`moka mkpokes [TYPE] [-m] [-s SCALE] [-f]` writes the poke cube `<rootdir>/calib/RMmodesDM.fits` (float32,
+headers `POKETYPE`, `POKEMASK`, `POKESCAL`) over the actuators of the hinted mask of
 [`[dmhint]`](conf.md#3-conftoml-keys), which it needs, or with `-m` of `calib/dmmask.fits` (made
 by `mkmasks`; the hinted mask if there is none). `TYPE` is `had` (Hadamard, default:
 `next_pow2(Nact)` slices), `randhad` (the same, with the Hadamard columns randomly assigned to the
-actuators; the seed is in header `POKESEED`) or `zonal` (one actuator per slice). A cube already
-of that type, mask choice and DM size is left alone (a new `randhad` draw, or a new
+actuators; the seed is in header `POKESEED`), `zonal` (one actuator per slice) or `kl` (the
+Karhunen-Loève modes of Kolmogorov turbulence on those actuators, without piston, from low to high
+spatial frequency: `Nact - 1` slices of zero mean and RMS 1). With `-s SCALE`, each slice whose RMS
+gradient is below `SCALE` is multiplied by the factor (above 1) that raises it to `SCALE`; the
+rougher slices are untouched. The gradient is in units per diameter of the poked mask: a tilt of
+RMS 1 has 4. The smooth modes are then poked harder than `measlinresp -a`, and the response
+matrix, the control matrix and the loop's mode coefficients are per unit of the scaled modes.
+`POKESCAL` holds `SCALE` (absent without `-s`). With `-m`, every slice of any type
+is then extended from `calib/dmmask.fits` to the rest of the hinted mask by its minimum mean
+square error estimate under Kolmogorov statistics, so the actuators outside the measured mask
+follow their neighbours. A cube already
+of that type, mask choice, `-s` choice and DM size is left alone (a new `randhad` draw, or a new
 `calib/dmmask.fits`, needs `-f`); a hand-made one (no `POKETYPE`) is replaced. The cube is FITS (NAXIS1, NAXIS2, NAXIS3) = (`xsize`, `ysize`, modes).
 
 `moka measlinresp [-a AMPL]` measures the response to the cube in `calib/RMmodesDM.fits` (made by
