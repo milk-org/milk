@@ -13,7 +13,6 @@ set(SOURCEFILES
     processinfo_shm_create.c
     processinfo_shm_link.c
     processinfo_shm_list_create.c
-    processinfo_SIGexit.c
     processinfo_signals.c
     processinfo_update_output_stream.c
     processinfo_WriteMessage.c
@@ -97,7 +96,6 @@ install(
         processinfo_shm_create.h
         processinfo_shm_link.h
         processinfo_shm_list_create.h
-        processinfo_SIGexit.h
         processinfo_signals.h
         processinfo_update_output_stream.h
         processinfo_WriteMessage.h

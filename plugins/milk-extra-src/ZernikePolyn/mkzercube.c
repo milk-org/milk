@@ -28,15 +28,15 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *outzcubename     = NULL;
-static uint32_t *xsize            = NULL;
-static uint32_t *ysize            = NULL;
-static float    *xcent            = NULL;
-static float    *ycent            = NULL;
-static float    *radius           = NULL;
-static float    *radiusmaskfactor = NULL;
-static float    *TTfactor         = NULL;
-static uint32_t *NBzermode        = NULL;
+static char     outzcubename[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
+static uint32_t xsize  = 0;
+static uint32_t ysize  = 0;
+static float    xcent  = 0;
+static float    ycent  = 0;
+static float    radius = 0;
+static float    radiusmaskfactor; // not in FPS_PARAMS: never set
+static float    TTfactor;         // not in FPS_PARAMS: never set
+static uint32_t NBzermode = 0;
 
 
 /* ================================================================
@@ -64,11 +64,11 @@ static MILK_HOT errno_t mkzercube_compute(const MILK_RUNNABLE *self)
 
     zernike_init();
 
-    IMGID imgout = imgid_make_from_name_3D(outzcubename, *xsize, *ysize, *NBzermode);
+    IMGID imgout = imgid_make_from_name_3D(outzcubename, xsize, ysize, NBzermode);
     createimagefromIMGID(&imgout);
 
-    uint64_t xysize = *xsize;
-    xysize *= *ysize;
+    uint64_t xysize = xsize;
+    xysize *= ysize;
 
     double *polar_r;
     double *polar_theta;
@@ -98,27 +98,27 @@ static MILK_HOT errno_t mkzercube_compute(const MILK_RUNNABLE *self)
 
         // polar coordinates
         //
-        for (uint32_t ii = 0; ii < *xsize; ii++)
+        for (uint32_t ii = 0; ii < xsize; ii++)
         {
-            float x = (*xcent) - ii;
-            for (uint32_t jj = 0; jj < *ysize; jj++)
+            float x = xcent - ii;
+            for (uint32_t jj = 0; jj < ysize; jj++)
             {
-                float y                     = (*ycent) - jj;
-                polar_r[jj * (*xsize) + ii] = sqrt(x * x + y * y) / (*radius);
+                float y                  = ycent - jj;
+                polar_r[jj * xsize + ii] = sqrt(x * x + y * y) / radius;
 
-                polar_theta[jj * (*xsize) + ii] = atan2(y, x);
+                polar_theta[jj * xsize + ii] = atan2(y, x);
             }
         }
 
 
         // Make Zernikes
         //
-        for (uint32_t zi = 0; zi < (*NBzermode); zi++)
+        for (uint32_t zi = 0; zi < NBzermode; zi++)
         {
             float ampl = 1.0;
             if ((zi == 0) || (zi == 1))
             {
-                ampl = *TTfactor;
+                ampl = TTfactor;
             }
             else
             {
@@ -127,7 +127,7 @@ static MILK_HOT errno_t mkzercube_compute(const MILK_RUNNABLE *self)
             for (uint32_t ii = 0; ii < xysize; ii++)
             {
                 float r = polar_r[ii];
-                if (r < (*radiusmaskfactor))
+                if (r < radiusmaskfactor)
                 {
                     imgout.im->array.F[zi * xysize + ii] =
                         ampl * Zernike_value(zi + 1, r, polar_theta[ii]);

@@ -326,6 +326,12 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
                     processinfo->trigggertimeoutcnt++;
                     tmpstatus = PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
                 }
+                else if (errno == EINTR)
+                {
+                    // interrupted by a signal: like a timeout, so no compute iteration runs,
+                    // but not counted as one. processinfo_loopstep() sees the stop signal.
+                    tmpstatus = PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+                }
             }
             else
             {

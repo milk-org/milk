@@ -399,13 +399,8 @@ imageID COREMOD_MEMORY_image_NETWORKtransmit(const char *IDname,
                 cnt0previous = img_p->md->cnt0;
             }
         }
-        // process signals, increment loop counter
+        // increment loop counter (stop signals are handled by processinfo_loopstep)
         processinfo_exec_end(processinfo);
-
-        if (DCSIG_ANY_SET())
-        {
-            loopOK = 0;
-        }
     }
     // ==================================
     // ENDING LOOP

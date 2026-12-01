@@ -529,7 +529,7 @@ static errno_t stream_monitor_loop(const MILK_RUNNABLE *self,
         }
         else
         {
-            if (dcsigINT)
+            if (processinfo_stop_signal() != 0)
             {
                 processloopOK = 0;
             }

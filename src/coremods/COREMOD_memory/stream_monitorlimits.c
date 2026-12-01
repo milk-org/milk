@@ -26,9 +26,9 @@
 
 static char    inimname[FUNCTION_PARAMETER_STRMAXLEN] = "stream";
 static int64_t dtus                                   = 100000;
-static int32_t minON                                  = 0;
+static int64_t minON                                  = 0;
 static float   minVal                                 = 0.0;
-static int32_t maxON                                  = 0;
+static int64_t maxON                                  = 0;
 static float   maxVal                                 = 1000.0;
 
 

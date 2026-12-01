@@ -114,7 +114,7 @@ For complete keyboard shortcuts and display modes, see [fpsCTRL Reference](fpsCT
     | `FPTYPE_UINT64`            | `uint64_t`                           | 64-bit unsigned integer     |
     | `FPTYPE_FLOAT32`           | `float`                              | 32-bit float                |
     | `FPTYPE_FLOAT64`           | `double`                             | 64-bit double               |
-    | `FPTYPE_ONOFF`             | `int32_t`                            | Boolean (0=OFF, nonzero=ON) |
+    | `FPTYPE_ONOFF`             | `int64_t`                            | Boolean (0=OFF, nonzero=ON) |
     | `FPTYPE_STRING`            | `char[FUNCTION_PARAMETER_STRMAXLEN]` | Generic text string         |
     | `FPTYPE_STREAMNAME`        | `char[FUNCTION_PARAMETER_STRMAXLEN]` | SHM stream name             |
     | `FPTYPE_FILENAME`          | `char[FUNCTION_PARAMETER_STRMAXLEN]` | File path                   |

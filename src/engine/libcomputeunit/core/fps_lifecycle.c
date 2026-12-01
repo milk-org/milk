@@ -122,10 +122,12 @@ int fps_generic_init(const char      *fps_name,
     }
 
     /* Shared-memory mode */
-    FPS fps;
-    // So the FPS v2 init macro inject code that calls this function that injects more macro code ?
-    // As I was saying, WTF?
-    FPS_INIT_STD_PREAMBLE(fps, fps_name, "", app_info->description, app_info->description);
+    FPS fps = function_parameter_FPCONFsetup(fps_name, FPSCMDCODE_FPSINIT);
+    strncpy(fps.md->sourcefname, __FILE__, FPS_SRCDIR_STRLENMAX - 1);
+    fps.md->sourceline      = __LINE__;
+    fps.md->keywordarray[0] = '\0';
+    strncpy(fps.md->description, app_info->description, FPS_DESCR_STRMAXLEN - 1);
+    strncpy(fps.md->helptext, app_info->description, FPS_HELPTEXT_STRMAXLEN - 1);
 
     if (procinfo)
     {
@@ -487,7 +489,11 @@ int fps_generic_run(const char      *fps_name,
 
         /* Phase 2: reconnect as RUN -- streams
          * now load with CLI-updated values. */
-        FPS_RUN_STD_PREAMBLE(fps_name, fps, {});
+        if (fps_connect(fps_name, &fps, FPSCONNECT_RUN) == -1)
+        {
+            PRINT_ERROR("Error: FPS '%s' not found. Run 'fpsinit' first.", fps_name);
+            return 1;
+        }
     }
 
     fflush(stdout);
@@ -509,10 +515,6 @@ int fps_generic_run(const char      *fps_name,
      * to pick up all FPS-derived settings
      * (triggermode, loopcntMax, MeasureTiming...)
      * at its own processinfo_setup time.
-     *
-     * Do NOT wrap compute_fn() in a second
-     * FPS_RUN_PROCESSINFO_LOOP: that would
-     * multiply iterations by loopcntMax^2.
      */
     /*
      * Set FPS_name (the global that dcfpsname
@@ -525,6 +527,11 @@ int fps_generic_run(const char      *fps_name,
     dcfpsptr       = &fps;
     dcfpsbindings  = bindings;
     dcfpsnbindings = nb_b;
+
+    /* fpsexec only (the milk CLI keeps its own handlers): SIGINT/SIGTERM/SIGHUP make
+     * processinfo_loopstep() end the loop, then MILK_PROCINFO_END cleans up processinfo.
+     * A stuck process is SIGKILLed 200 ms after the first signal; a second signal kills at once. */
+    processinfo_CatchSignals();
 
     compute_fn();
 

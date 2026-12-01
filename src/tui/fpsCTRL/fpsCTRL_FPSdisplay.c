@@ -1000,7 +1000,7 @@ static void fpsCTRL__render_parameter_rows(KEYWORD_TREE_NODE    *keywnode,
                 /* Highlight ONOFF ON state */
                 int onoff_on = 0;
                 if (isVISIBLE == 1 && fpsarray[fpsindex].parray[pindex].type == FPTYPE_ONOFF &&
-                    fpsarray[fpsindex].parray[pindex].val.i32[0])
+                    fpsarray[fpsindex].parray[pindex].val.i64[0])
                 {
                     onoff_on = 1;
                     screenprint_setbgcolor_highlight();

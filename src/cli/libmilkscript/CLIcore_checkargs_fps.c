@@ -173,8 +173,6 @@ int CMDargs_to_FPSparams_create(FPS *fps)
     for (int argi = 0; argi < data.cmd[data.cmdindex].nbparam; argi++)
     {
         // if argument is part of FPS
-        long tmpvall = 0;
-
         switch (data.cmd[data.cmdindex].argdata[argi].type)
         {
             // float point types
@@ -203,12 +201,12 @@ int CMDargs_to_FPSparams_create(FPS *fps)
 
             // integer typtes
 
-        case FPTYPE_ONOFF: // default to INT64
+        case FPTYPE_ONOFF:
         {
-            tmpvall = data.cmd[data.cmdindex].argdata[argi].val.ui64;
+            int64_t tmponoff = (data.cmd[data.cmdindex].argdata[argi].val.i64 != 0);
             function_parameter_add_entry(fps, data.cmd[data.cmdindex].argdata[argi].fpstag,
                                          data.cmd[data.cmdindex].argdata[argi].descr, FPTYPE_ONOFF,
-                                         data.cmd[data.cmdindex].argdata[argi].fpflag, &tmpvall,
+                                         data.cmd[data.cmdindex].argdata[argi].fpflag, &tmponoff,
                                          NULL);
             NBarg_processed++;
         }

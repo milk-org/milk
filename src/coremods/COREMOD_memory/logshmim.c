@@ -54,9 +54,9 @@
  * ============================================================= */
 
 static char     streamname[FUNCTION_PARAMETER_STRMAXLEN]  = "stream";
-static int32_t  saveON                                    = 0;
-static int32_t  lastcubeON                                = 0;
-static int32_t  nextcube                                  = 0;
+static int64_t  saveON                                    = 0;
+static int64_t  lastcubeON                                = 0;
+static int64_t  nextcube                                  = 0;
 static uint32_t cubesize                                  = 10000;
 static char     savedirname[FUNCTION_PARAMETER_STRMAXLEN] = ".";
 static uint64_t frameindex                                = 0;
@@ -65,7 +65,7 @@ static uint64_t maxframecnt                               = 0;
 static uint64_t filecnt                                   = 0;
 static uint64_t maxfilecnt                                = 0;
 static char     outfname[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static int32_t  compressON                                = 0;
+static int64_t  compressON                                = 0;
 static float    savetime                                  = 0.0;
 static uint32_t writerRTprio                              = 0;
 

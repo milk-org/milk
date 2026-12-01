@@ -26,15 +26,15 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *inM       = NULL;
-static char     *outU      = NULL;
-static char     *outS      = NULL;
-static char     *outV      = NULL;
-static uint32_t *Vdim0     = NULL;
-static float    *svdlim    = NULL;
-static uint32_t *maxNBmode = NULL;
-static int32_t  *GPUdevice = NULL;
-static uint64_t *compmode  = NULL;
+static char     inM[FUNCTION_PARAMETER_STRMAXLEN];  // not in FPS_PARAMS: never set
+static char     outU[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
+static char     outS[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static char     outV[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
+static uint32_t Vdim0;                              // not in FPS_PARAMS: never set
+static float    svdlim;                             // not in FPS_PARAMS: never set
+static uint32_t maxNBmode;                          // not in FPS_PARAMS: never set
+static int32_t  GPUdevice;                          // not in FPS_PARAMS: never set
+static uint64_t compmode;                           // not in FPS_PARAMS: never set
 
 
 /* ================================================================
@@ -42,7 +42,7 @@ static uint64_t *compmode  = NULL;
  * ============================================================= */
 
 #define FPS_PARAMS(X) \
-    X(".outS", &outS, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output ingular values")
+    X(".outS", outS, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output ingular values")
 
 
 /* ================================================================
@@ -588,7 +588,7 @@ static MILK_HOT errno_t compSVD_compute(const MILK_RUNNABLE *self)
 
     MILK_PROCINFO_LOOPSTART(self)
     {
-        compute_SVD(imginM, &imgU, &imgS, &imgV, *Vdim0, *svdlim, *maxNBmode, *GPUdevice, *compmode,
+        compute_SVD(imginM, &imgU, &imgS, &imgV, Vdim0, svdlim, maxNBmode, GPUdevice, compmode,
                     "SVDunmodes", "SVDvnmodes");
     }
     MILK_PROCINFO_END(self)

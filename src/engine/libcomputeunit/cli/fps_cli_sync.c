@@ -68,9 +68,13 @@ static void set_fps_value_from_string(FPS *fps, long pindex, uint64_t type, cons
     {
         fps->parray[pindex].val.ui64[0] = (uint64_t) atoll(str);
     }
-    else if (type == FPTYPE_INT32 || type == FPTYPE_ONOFF)
+    else if (type == FPTYPE_INT32)
     {
         fps->parray[pindex].val.i32[0] = atoi(str);
+    }
+    else if (type == FPTYPE_ONOFF)
+    {
+        fps->parray[pindex].val.i64[0] = atoll(str);
     }
     else if (type == FPTYPE_UINT32)
     {

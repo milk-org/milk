@@ -20,20 +20,20 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *setpix1d_inimname = NULL;
-static float    *setpix1d_pixval   = NULL;
-static uint32_t *setpix1d_minindex = NULL;
-static uint32_t *setpix1d_maxindex = NULL;
+static char     setpix1d_inimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static float    setpix1d_pixval                                 = 0;
+static uint32_t setpix1d_minindex                               = 0;
+static uint32_t setpix1d_maxindex                               = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                           \
-    X(".imname", &setpix1d_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
-    X(".pixval", &setpix1d_pixval, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "pixel value")      \
-    X(".mini", &setpix1d_minindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "min index")         \
+#define FPS_PARAMS(X)                                                                          \
+    X(".imname", setpix1d_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
+    X(".pixval", &setpix1d_pixval, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "pixel value")     \
+    X(".mini", &setpix1d_minindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "min index")        \
     X(".maxi", &setpix1d_maxindex, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "max index")
 
 
@@ -43,13 +43,9 @@ static uint32_t *setpix1d_maxindex = NULL;
 
 static MILK_HOT errno_t fpsexec(IMAGE *inimg)
 {
-    if (!setpix1d_pixval || !setpix1d_minindex || !setpix1d_maxindex)
-    {
-        return RETURN_FAILURE;
-    }
-    float    val = *setpix1d_pixval;
-    uint32_t mi  = *setpix1d_minindex;
-    uint32_t ma  = *setpix1d_maxindex;
+    float    val = setpix1d_pixval;
+    uint32_t mi  = setpix1d_minindex;
+    uint32_t ma  = setpix1d_maxindex;
 
     if (ma > inimg->md[0].nelement)
     {

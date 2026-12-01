@@ -31,6 +31,7 @@
 #endif
 #include "milk_runnable.h"
 #include "COREMOD_memory/COREMOD_memory.h"
+#include "processinfo_signals.h"
 
 extern int cuda_deviceCount;
 
@@ -291,47 +292,6 @@ errno_t LINALGEBRA_Coeff2Map_Loop(const char *IDmodes_name,
         exit(EXIT_FAILURE);
     }
 
-    if (sigaction(SIGINT, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGTERM, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGBUS, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGSEGV, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGABRT, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGHUP, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGPIPE, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-    if (sigaction(SIGSEGV, &dcsigact, NULL) == -1)
-    {
-        perror("sigaction");
-        exit(EXIT_FAILURE);
-    }
-
     loopOK = 1;
     iter   = 0;
 
@@ -456,8 +416,7 @@ errno_t LINALGEBRA_Coeff2Map_Loop(const char *IDmodes_name,
             dcimg[IDoutmap].md[0].write = 0;
         }
 
-        if ((dcsigINT == 1) || (dcsigTERM == 1) || (dcsigABRT == 1) || (dcsigBUS == 1) ||
-            (dcsigSEGV == 1) || (dcsigHUP == 1) || (dcsigPIPE == 1))
+        if (processinfo_stop_signal() != 0)
         {
             loopOK = 0;
         }

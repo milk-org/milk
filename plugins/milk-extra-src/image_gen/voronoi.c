@@ -26,19 +26,19 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char           *inpos = NULL;
+static char            inpos[FUNCTION_PARAMETER_STRMAXLEN] = "";
 static LOCVAR_OUTIMG2D outim;
-static float          *radius  = NULL;
-static float          *gapsize = NULL;
+static float           radius  = 0;
+static float           gapsize = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                             \
-    X(".inpos", &inpos, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "points positions, filename") \
-    X(".radius", &radius, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "radius")                      \
+#define FPS_PARAMS(X)                                                                            \
+    X(".inpos", inpos, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "points positions, filename") \
+    X(".radius", &radius, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "radius")                     \
     X(".gapsize", &gapsize, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "gap size")
 
 
@@ -265,8 +265,8 @@ static MILK_HOT errno_t voronoi_compute(const MILK_RUNNABLE *self)
 
     {
         image_gen_make_voronoi_map(&imgpos, &imgout,
-                                   *radius, // maximum radius of each Voronoi zone
-                                   *gapsize // gap between Voronoi zones
+                                   radius, // maximum radius of each Voronoi zone
+                                   gapsize // gap between Voronoi zones
         );
 
 

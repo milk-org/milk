@@ -29,8 +29,8 @@ static uint32_t streamave_outimshared                            = 0;
 static char     streamave_outimrms[FUNCTION_PARAMETER_STRMAXLEN] = "outrms";
 static uint64_t streamave_NBcoadd                                = 100;
 static uint64_t streamave_cntindex                               = 0;
-static uint64_t streamave_compave                                = 1;
-static uint64_t streamave_comprms                                = 0;
+static int64_t  streamave_compave                                = 1;
+static int64_t  streamave_comprms                                = 0;
 
 
 /* ================================================================

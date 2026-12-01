@@ -22,18 +22,18 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     *norm_inimname  = NULL;
-static char     *norm_outimname = NULL;
-static uint32_t *norm_sliceaxis = NULL;
+static char     norm_inimname[FUNCTION_PARAMETER_STRMAXLEN]  = "";
+static char     norm_outimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static uint32_t norm_sliceaxis                               = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                          \
-    X(".in0name", &norm_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image 0") \
-    X(".outname", &norm_outimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "output image") \
+#define FPS_PARAMS(X)                                                                         \
+    X(".in0name", norm_inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image 0") \
+    X(".outname", norm_outimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "output image") \
     X(".axis", &norm_sliceaxis, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "norm axis")
 
 
@@ -122,17 +122,13 @@ MILK_PARAMS_DEFINE(image_norm, FPS_PARAMS);
 
 static MILK_HOT errno_t image_norm_compute(const MILK_RUNNABLE *self)
 {
-    if (!norm_sliceaxis)
-    {
-        return RETURN_FAILURE;
-    }
     IMGID idin = imgid_make_from_name(norm_inimname);
     resolveIMGID(&idin, ERRMODE_ABORT, dcimg, dcnimg);
     IMGID idout = imgid_make_from_name(norm_outimname);
 
     MILK_PROCINFO_INIT(self)
     MILK_PROCINFO_LOOPSTART(self)
-    image_slicenorm_IMGID(&idin, &idout, *norm_sliceaxis);
+    image_slicenorm_IMGID(&idin, &idout, norm_sliceaxis);
     processinfo_update_output_stream(processinfo, idout.im, idin.im);
 
     MILK_PROCINFO_END(self)

@@ -23,7 +23,7 @@ static char mapsname[FUNCTION_PARAMETER_STRMAXLEN];
 
 // output image
 static char    outimname[FUNCTION_PARAMETER_STRMAXLEN];
-static int32_t outshared = 0;
+static int64_t outshared = 0;
 
 #define FPS_PARAMS(X)                                                                      \
     X(".insname", insname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image name") \
