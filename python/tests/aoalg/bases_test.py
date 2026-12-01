@@ -6,11 +6,14 @@ import numpy as np
 import pytest
 
 from moka.aoalg.bases import (
+    _kl_operator,
     hadamard,
     kl,
+    kl_variances,
     make_disk,
     mmse_extend,
     slope_scale,
+    synthesize,
     zonal,
 )
 
@@ -159,3 +162,78 @@ def test_slope_scale_without_any_gradient_is_one():
     one = np.zeros((2, 2), bool)
     one[0, 0] = True
     assert slope_scale(zonal(one), one, 4.0).tolist() == [1]
+
+
+DISK = make_disk((2.5, 2.5, 2.8), (6, 6))
+
+
+def _pair(pokes, g):
+    return pokes, (pokes[:, DISK] @ g).reshape(len(pokes), 3, 4)
+
+
+def _target(mask, rng, m=3):
+    out = np.zeros((m, *mask.shape))
+    out[:, mask] = rng.normal(size=(m, int(mask.sum())))
+    return out
+
+
+def test_kl_variances_are_positive_descending_and_the_modes_quadratic_form():
+    var = kl_variances(DISK)
+    n_act = int(DISK.sum())
+    assert var.shape == (n_act - 1,) and (var > 0).all() and (np.diff(var) <= 0).all()
+    op = _kl_operator(DISK)
+    modes = kl(DISK)[:, DISK].astype(float)
+    quad = np.einsum("ki,ij,kj->k", modes, op, modes)
+    assert np.allclose(var / quad, (var / quad)[0], rtol=1e-8)
+
+
+def test_synthesize_zonal_pokes_is_target_times_wfs():
+    rng = np.random.default_rng(1)
+    pokes = zonal(MASK)
+    wfs = rng.normal(size=(5, 3, 4))
+    target = _target(MASK, rng)
+    out = synthesize(pokes, wfs, target)
+    assert np.allclose(out, np.tensordot(target[:, MASK], wfs, 1), rtol=0, atol=1e-10)
+
+
+@pytest.mark.parametrize("seed", [None, 3])
+def test_synthesize_hadamard_pokes_adds_no_piston_row(seed):
+    rng = np.random.default_rng(2)
+    g = rng.normal(size=(int(DISK.sum()), 12))  # sees piston
+    pokes = hadamard(DISK, None if seed is None else np.random.default_rng(seed))
+    pokes, wfs = _pair(pokes, g)
+    target = _target(DISK, rng)
+    out = synthesize(pokes, wfs, target)
+    assert np.allclose(out.reshape(3, 12), target[:, DISK] @ g, rtol=0, atol=1e-10)
+
+
+def test_synthesize_kl_pokes_takes_piston_as_unsensed():
+    rng = np.random.default_rng(4)
+    g = rng.normal(size=(int(DISK.sum()), 12))
+    g -= g.mean(axis=0)
+    pokes, wfs = _pair(kl(DISK), g)
+    target = _target(DISK, rng)
+    assert abs(target[:, DISK].mean()) > 1e-3
+    out = synthesize(pokes, wfs, target)
+    assert np.allclose(out.reshape(3, 12), target[:, DISK] @ g, rtol=0, atol=1e-10)
+
+
+def test_synthesize_refuses_a_target_outside_the_span_of_extended_pokes():
+    rng = np.random.default_rng(5)
+    core_a, core_b = DISK.copy(), DISK.copy()
+    core_a[2, 2] = core_b[3, 3] = False  # two different cores of the disk
+    core_a[2, 3] = core_b[2, 3] = False  # (extended to DISK below)
+    g = rng.normal(size=(int(DISK.sum()), 12))
+    pokes = mmse_extend(kl(core_a), core_a, DISK)
+    pokes, wfs = _pair(pokes, g)
+    synthesize(pokes, wfs, mmse_extend(kl(core_a), core_a, DISK)[:3])
+    with pytest.raises(ValueError, match="span"):
+        synthesize(pokes, wfs, mmse_extend(kl(core_b), core_b, DISK)[:3])
+
+
+def test_synthesize_refuses_a_target_on_an_unpoked_actuator():
+    pokes = zonal(MASK)
+    target = np.zeros((1, 3, 4))
+    target[0, 0, 0] = 1
+    with pytest.raises(ValueError, match="outside"):
+        synthesize(pokes, np.zeros((5, 3, 4)), target)

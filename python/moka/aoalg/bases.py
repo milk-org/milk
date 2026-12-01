@@ -113,6 +113,33 @@ def kl(mask: Array) -> Array:
     return cube
 
 
+def kl_variances(mask: Array) -> Array:
+    """(n_act - 1,): the eigenvalues of the slices of kl(mask), same order (descending): the
+    turbulence variance of each mode, up to a common constant."""
+    return np.linalg.eigvalsh(_kl_operator(mask))[:0:-1]
+
+
+def synthesize(pokes: Array, wfs: Array, target: Array, tol: float = 1e-6) -> Array:
+    """(m, WFSy, WFSx): the response to each slice of target (m, DMy, DMx), decoded from the
+    pair pokes (n, DMy, DMx), wfs (n, WFSy, WFSx), the WFS taken as linear. When the pokes do not
+    span piston, piston is taken as unsensed: a zero-response row joins them. ValueError if a
+    slice of target is nonzero outside the poked actuators, or is not in the span of the pokes
+    (plus piston) to tol, relative."""
+    poked = (pokes != 0).any(axis=0)
+    if target[:, ~poked].any():
+        raise ValueError("the target is nonzero outside the poked actuators")
+    a = pokes[:, poked].astype(float)
+    b = wfs.reshape(len(pokes), -1).astype(float)
+    ones = np.ones((1, a.shape[1]))
+    if np.linalg.norm(ones - ones @ np.linalg.pinv(a) @ a) / np.sqrt(a.shape[1]) > tol:
+        a, b = np.vstack([a, ones]), np.vstack([b, np.zeros((1, b.shape[1]))])
+    t = target[:, poked].astype(float)
+    miss = np.linalg.norm(t - t @ np.linalg.pinv(a) @ a, axis=1)
+    if (miss > tol * np.linalg.norm(t, axis=1)).any():
+        raise ValueError("the target is not in the span of the pokes")
+    return (t @ np.linalg.lstsq(a, b, rcond=None)[0]).reshape(len(t), *wfs.shape[1:])
+
+
 def mmse_extend(cube: Array, core: Array, full: Array) -> Array:
     """The cube, with each slice extended from the actuators of core to those of full outside
     core: their minimum mean square error estimate under Kolmogorov statistics (ordinary

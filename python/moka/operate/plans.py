@@ -207,4 +207,5 @@ from ..calibs import (  # noqa: E402,F401  register their plans and tasks
     loop as _loop,
     takeref as _takeref,
     masks as _masks,
+    synthrm as _synthrm,
 )

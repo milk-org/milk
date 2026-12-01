@@ -84,6 +84,8 @@ class MakePokes(Task):
         if self.params.get("force") and not self._written:
             return False
         h = fits.getheader(_calib(self, POKES))
+        if "RMSYNTH" in h:  # a synthesized cube is never up to date
+            return False
         # the mask itself is not compared: a new calib/dmmask.fits needs -f
         if h.get("POKESCAL") != self.params.get("scale"):
             return False

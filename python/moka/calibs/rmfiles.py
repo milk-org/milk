@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 # In rootdir/calib. The FPS gets them relative to the run's cwd, rootdir/work (63 chars max).
 POKES, DONE = "RMmodesDM.fits", "RMmodesWFS.fits"
+SRC_POKES, SRC_DONE = "RMmodesDM.src.fits", "RMmodesWFS.src.fits"
 INPROGRESS, PREV = "RMmodesWFS.inprogress.fits", "RMmodesWFS.prev.fits"
 
 

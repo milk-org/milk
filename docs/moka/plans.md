@@ -26,6 +26,7 @@ failure policy and the states it accepts to start from. Registries: `PLANS` in
 | `mlat`        | RunStart[acquWFS] → RunStart[mlat] → WaitRunEnd[mlat]                           | `abort`       | `consistent`         |
 | `mkpokes`     | MakePokes                                                                       | `abort`       | `consistent`         |
 | `measlinresp` | RunStart[acquWFS] → SetLinResp → RunStart[measlinresp] → WaitLinResp            | `abort`       | `consistent`         |
+| `synthrm`     | SynthRM                                                                         | `abort`       | `cold_or_consistent` |
 | `mkcm`        | MakeCM                                                                          | `abort`       | `cold_or_consistent` |
 | `mkmasks`     | MakeMasks                                                                       | `abort`       | `cold_or_consistent` |
 | `spool`       | SetLoopOff → RunStop → LoadCM → RunStart[acquWFS] → RunStart → SetLoopOff       | `abort`       | `consistent`         |
@@ -68,6 +69,24 @@ from the `measlinresp` FPS conf; `-a` sets `ampl` until the next deploy. All fil
 
 Every `moka measlinresp` measures again. Nothing checks that other writers leave the DM alone:
 run it before `moka runstart`.
+
+`moka synthrm [BASIS] [-n NMODES] [-e PRIOR]` re-targets the response matrix pair in `calib/` to
+another basis (`kl`, the only one): it decodes the measured pair to a zonal response, builds the
+KL modes, computes their response from the zonal one, and writes that pair as
+`RMmodesDM.fits`, `RMmodesWFS.fits`, float32. The pair it started from is kept as
+`RMmodesDM.src.fits`, `RMmodesWFS.src.fits`, and every run starts from it, so a rerun with other
+`-n` or `-e` never compounds. A pair in `calib/` without `RMSYNTH` in its header (made by `mkpokes`
+or dropped there) is the source, and replaces the `.src` pair. `-n` keeps the first NMODES modes
+(all if not given). `-e` scales mode k by `(variance_k / variance_0)^PRIOR`, the variances those of
+Kolmogorov turbulence on the modes; `-e 0.5` makes `mkcm tikhonov` the MMSE reconstructor. The
+modes are those `mkpokes kl` would poke on the mask choice of the source pokes (`POKEMASK`),
+extended to the hinted mask as `mkpokes -m` does. The DM header is the source's less `POKESEED` and
+`POKESCAL`, with `POKETYPE = kl`, `RMSYNTH`, `RMSRC` (the source `POKETYPE`, or `none`), `RMNCUT`
+(with `-n`) and `RMPRIOR` (with `-e`). It needs a `[dmhint]`. It fails, writing nothing, if a mode
+is not in the span of the source pokes (`-m` pokes over another `calib/dmmask.fits`: remake them
+with `mkpokes -m -f`). The WFS is taken as linear; when the pokes do not span piston, piston is
+taken as unsensed. It touches no stream, so it also runs on a pipeline that is not deployed. After
+`synthrm`, `calib/` holds the synthesized pair; a new measurement starts with `mkpokes`.
 
 `moka mkcm [FLAVOR] [-n NMODES] [-r REG] [--no-wmask] [--no-dmask]` computes the control matrix pair from whatever
 response matrix pair is in `<rootdir>/calib/` (`RMmodesDM.fits`, `RMmodesWFS.fits`: measured or
@@ -161,6 +180,7 @@ a pipeline-wide task (`deploy`, `teardown`) then raises `ConfigError`.
 | `WaitRunEnd`         | No run process is running. It waits up to 120 s for the runs to end by themselves and never stops anything                                                                                                 |
 | `SetLinResp`         | The `measlinresp` FPS holds the cube and output paths (relative to `work/`), mlat's frame rate and latency, and `-a`; no `RMmodesWFS.fits` nor in-progress file is left (the first is archived to `.prev`) |
 | `WaitLinResp`        | As `WaitRunEnd`, with a timeout of 2x expected +10 s; then a complete run's in-progress file is renamed `RMmodesWFS.fits`                                                                                  |
+| `SynthRM`            | Both `.src` files exist, `RMmodesDM.fits` has `RMSYNTH`, `RMNCUT` and `RMPRIOR` as given to `-n` and `-e` (absent if not given), and neither synthesized file is older than a `.src` file                  |
 | `SetLoopOff`         | `loopON` is false on the CompU (default: the `cacao-fpsexec-mfilt` one). It requires its conf process to run                                                                                               |
 | `LoadCM`             | The `immodes` streams of its two CompUs (named in the step, WFS side first) hold `calib/CMmodes{WFS,DM}.fits`. It refuses if a CompU runs                                                                  |
 | `TakeRef`            | Never before it runs; then `aol<N>_wfsref`, `aol<N>_wfsrefc` and `calib/wfsref.fits` hold the float32 average of `-n` new `aol<N>_imWFS1` frames, or of those that arrive within `-t` seconds              |
