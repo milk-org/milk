@@ -567,7 +567,14 @@ By changing ownership of that folder:
 sudo chown -R <user>:<user> /usr/local/milk-<version>
 ```
 
-you can now `make install`/`ninja install` milk without sudo permissions. The only bit that is missing and actually requires `sudo` is granting root capability to `milk-makecsetandrt`.
+you can now `make install`/`ninja install` milk without sudo permissions. The only bit that is missing and actually requires `sudo` is making `milk-makecsetandrt` SUID root:
+
+```bash
+sudo chown root /usr/local/milk-<version>/bin/milk-makecsetandrt
+sudo chmod u+s /usr/local/milk-<version>/bin/milk-makecsetandrt
+```
+
+`milk-makecsetandrt` is the helper that gives loop processes their `SCHED_FIFO` priority, cpuset and CPU affinity. The `fpsexec` executables themselves carry no file capabilities, so without the SUID bit they stay `SCHED_OTHER` (the helper reports a permission error).
 
 !!! warning
 
