@@ -397,7 +397,7 @@ add_compile_options(
   $<$<COMPILE_LANGUAGE:C>:-Wformat-overflow>
   $<$<COMPILE_LANGUAGE:C>:-Wformat-truncation>)
 # Some optims for faster compilation
-add_compile_options($<$<COMPILE_LANGUAGE:C>:-march=native>)
+add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-march=native>)
 add_compile_options($<$<COMPILE_LANGUAGE:C>:-pipe>)
 
 # =======================================

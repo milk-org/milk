@@ -15,12 +15,14 @@
  *   2. taskset (CPU affinity) — COREMOD_TOOLS_mvProcTset()
  *   3. cset (cgroup)          — COREMOD_TOOLS_mvProcCPUset()
  *   4. RT priority            — COREMOD_TOOLS_mvProcRTPrio()
+ *   5. memory locking         — mlockall(), RT processes only
  */
 
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 
 #include "milk_rt.h"
 #include "fps_apply_process_settings.h"
@@ -106,7 +108,7 @@ static void apply_cset(FPS *fps)
 
 
 /**
- * apply_rt_priority - Set RT scheduling from FPS
+ * apply_rt_priority - Set RT scheduling from FPS, then lock memory
  * @fps: Connected FPS
  */
 static void apply_rt_priority(FPS *fps)
@@ -124,6 +126,22 @@ static void apply_rt_priority(FPS *fps)
     }
 
     milkrt_RTPrio((int) rtprio);
+
+    /* milk-makecsetandrt lifts RLIMIT_MEMLOCK along with granting
+     * SCHED_FIFO, so we can now pin all current and future pages
+     * (code, libs, heap, stack) and keep page faults out of the loop.
+     * It has to be done here: mlockall only applies to the caller. */
+    if (mlockall(MCL_CURRENT | MCL_FUTURE) == 0)
+    {
+        printf("  mlockall: process memory locked\n");
+    }
+    else
+    {
+        fprintf(stderr,
+                "WARNING: mlockall failed: %s"
+                " (is milk-makecsetandrt SUID root?)\n",
+                strerror(errno));
+    }
 }
 
 

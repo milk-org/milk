@@ -3,18 +3,23 @@
 #
 # Capabilities applied:
 #   milk-CTRL:          CAP_PERFMON + CAP_SYS_ADMIN  (HW perf counters)
+#
+# RT scheduling is NOT granted here: fpsexec processes carry no file
+# capabilities. SCHED_FIFO, cpusets and affinity are applied by
+# milk-makecsetandrt, which is installed SUID root.
 
 # Early-exit for -h1 before sourcing
 case "${1-}" in
     -h1|--help-oneline)
-        echo "grant capabilities (perf counters, RT priority) to milk executables"
+        echo "grant capabilities (perf counters) to milk executables"
         exit 0 ;;
 esac
 
-MSdescr="grant capabilities (perf counters, RT priority) to milk executables"
+MSdescr="grant capabilities (perf counters) to milk executables"
 MSextdescr="Grant Linux capabilities to milk executables:
   - CAP_PERFMON + CAP_SYS_ADMIN on milk-CTRL for hardware performance counters
-  - CAP_SYS_NICE on all milk-fpsexec-* and cacao-fpsexec-* for RT scheduling
+RT scheduling is not handled here: milk-fpsexec-* and cacao-fpsexec-* get
+SCHED_FIFO, cpuset and affinity from milk-makecsetandrt, which is SUID root.
 You will be prompted for your sudo password if not running as root."
 
 source milk-script-std-config
