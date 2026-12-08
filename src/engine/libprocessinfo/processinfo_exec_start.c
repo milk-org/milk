@@ -10,6 +10,7 @@
 
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
+#include "processtools_trigger.h"
 #include "timeutils.h"
 
 #ifndef CLOCK_MILK
@@ -43,6 +44,10 @@ int processinfo_exec_start(PROCESSINFO *processinfo)
                 processinfo->trigger_image != NULL)
             {
                 tt = processinfo->trigger_image->md->writetime;
+            }
+            else if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_ON_CLOCK)
+            {
+                tt = ns_to_timespec(processinfo->trigger_t0_ns);
             }
             processinfo->ttrigger[processinfo->timerindex] = tt;
         }

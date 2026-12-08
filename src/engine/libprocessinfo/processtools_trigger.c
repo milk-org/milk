@@ -85,6 +85,61 @@ static int trig_wait_delay(PROCESSINFO *processinfo)
     return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
 }
 
+// ON_CLOCK: nanosleep wakes this long before the tick, then busy-waits on the clock
+#define TRIG_CLOCK_SPIN_NS 100000
+
+/** @brief Wait for the next tick of a clock grid of period processinfo->triggerdelay
+ *
+ * The grid is anchored on the last tick (trigger_t0_ns), so a period change applies
+ * from the last tick. Ticks already passed are skipped and counted as missed.
+ */
+static int trig_wait_on_clock(PROCESSINFO *processinfo)
+{
+    int64_t         period = timespec_to_ns(processinfo->triggerdelay);
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MILK, &ts);
+    int64_t now = timespec_to_ns(ts);
+
+    if (period <= 0)
+    {
+        processinfo->trigger_t0_ns = now;
+        processinfo->triggerstreamcnt++;
+        return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+    }
+
+    if (processinfo->trigger_t0_ns == 0)
+    {
+        processinfo->trigger_t0_ns = now;
+    }
+    int64_t t0 = processinfo->trigger_t0_ns;
+
+    // whole periods already passed since the last tick: skipped, no catch-up
+    int64_t n        = (now >= t0 + period) ? (now - t0) / period : 0;
+    int64_t t_target = t0 + (n + 1) * period;
+
+    if (t_target - TRIG_CLOCK_SPIN_NS > now)
+    {
+        struct timespec twake = ns_to_timespec(t_target - TRIG_CLOCK_SPIN_NS);
+        // clock_nanosleep returns the error number, it does not set errno
+        if (clock_nanosleep(CLOCK_MILK, TIMER_ABSTIME, &twake, NULL) == EINTR)
+        {
+            // like the semaphore EINTR path: no iteration, not counted as a timeout
+            return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+        }
+    }
+    do
+    {
+        clock_gettime(CLOCK_MILK, &ts);
+    } while (timespec_to_ns(ts) < t_target);
+
+    processinfo->trigger_t0_ns      = t_target;
+    processinfo->triggermissedframe = (int) n;
+    processinfo->triggerstreamcnt += n + 1;
+
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
 /** @brief Trigger timeout in ns (the 0 -> default rule is applied in setup) */
 static int64_t trig_timeout_ns(const PROCESSINFO *processinfo)
 {
@@ -262,6 +317,11 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
         processinfo->triggerstreamcnt = 0;
         break;
 
+    case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+        DEBUG_TRACEPOINT("trigger mode %d = on clock", PROCESSINFO_TRIGGERMODE_ON_CLOCK);
+        processinfo->triggerstreamcnt = 0;
+        break;
+
     case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
     case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
         DEBUG_TRACEPOINT("trigger mode %d = semaphore %d", triggermode, semindexrequested);
@@ -311,7 +371,8 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
             return RETURN_FAILURE;
         }
     }
-    else if (processinfo->triggermode != PROCESSINFO_TRIGGERMODE_DELAY)
+    else if (processinfo->triggermode != PROCESSINFO_TRIGGERMODE_DELAY &&
+             processinfo->triggermode != PROCESSINFO_TRIGGERMODE_ON_CLOCK)
     {
         return RETURN_FAILURE;
     }
@@ -331,6 +392,9 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
         break;
     case PROCESSINFO_TRIGGERMODE_DELAY:
         status = trig_wait_delay(processinfo);
+        break;
+    case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+        status = trig_wait_on_clock(processinfo);
         break;
     case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
     case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:

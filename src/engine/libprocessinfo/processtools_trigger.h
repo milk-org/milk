@@ -36,6 +36,9 @@
 // trigger when cnt0 < cnt2 (demand-driven / flow control)
 #define PROCESSINFO_TRIGGERMODE_CNT2 6
 
+// trigger on a fixed clock grid of period triggerdelay (missed ticks are skipped)
+#define PROCESSINFO_TRIGGERMODE_ON_CLOCK 7
+
 // trigger is currently waiting for input
 #define PROCESSINFO_TRIGGERSTATUS_WAITING 1
 // trigger has been received and we're executing the loop

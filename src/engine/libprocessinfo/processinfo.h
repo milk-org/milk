@@ -150,8 +150,10 @@ typedef struct PROCESSINFO
     //  2+ : frame(s) missed
     uint64_t triggermissedframe_cumul; // cumulative missed frames
     int      triggerstatus;            // see TRIGGERSTATUS codes
-    int64_t  trigger_t0_ns;     // ON_CLOCK: grid anchor; SEM_PREDICT: last sem arrival (0 = unset)
-    int64_t  trigger_period_ns; // SEM_PREDICT: estimated inter-arrival period (0 = unknown)
+    // ON_CLOCK: grid time of last tick; SEM_PREDICT: last sem arrival (0 = unset)
+    int64_t trigger_t0_ns;
+    // SEM_PREDICT: estimated inter-arrival period (0 = unknown)
+    int64_t trigger_period_ns;
 
     // Pointer to trigger image (process-local, not valid in SHM for other processes)
     // Used by libprocessinfo to wait on stream without depending on global data
