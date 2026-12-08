@@ -193,42 +193,42 @@ typedef struct
         dcfpsptr->md->status |= FUNCTION_PARAMETER_STRUCT_STATUS_RUNLOOP;                          \
     }
 
-#define _MILK_PROCINFO_LOOPSTART_IMPL(CLIcmddata)                                    \
-    while (processloopOK == 1)                                                       \
-    {                                                                                \
-        if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                     \
-        {                                                                            \
-            /* at loop top so the SEMAPHORE-timeout continue cannot skip it */       \
-            if (dcfpsptr != NULL)                                                    \
-            {                                                                        \
-                fpsresync_fps_to_processinfo(dcfpsptr, processinfo);                 \
-            }                                                                        \
-            DEBUG_TRACEPOINT("loopstep");                                            \
-            processloopOK = processinfo_loopstep(processinfo);                       \
-            DEBUG_TRACEPOINT("waitoninputstream");                                   \
-            processinfo_waitoninputstream(processinfo);                              \
-            if (processinfo->triggerstatus == PROCESSINFO_TRIGGERSTATUS_TIMEDOUT &&  \
-                processinfo->triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE)       \
-            {                                                                        \
-                continue;                                                            \
-            }                                                                        \
-            DEBUG_TRACEPOINT("exec_start");                                          \
-            processinfo_exec_start(processinfo);                                     \
-        }                                                                            \
-        else                                                                         \
-        {                                                                            \
-            processloopOK = 0;                                                       \
-        }                                                                            \
-        int processcompstatus = 1;                                                   \
-        if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                     \
-        {                                                                            \
-            processcompstatus = processinfo_compute_status(processinfo);             \
-        }                                                                            \
-        if (processcompstatus == 1)                                                  \
-        {                                                                            \
-            if (dcfpsptr != NULL)                                                    \
-            {                                                                        \
-                fpsresync_fps_to_modvar(dcfpsptr, dcfpsbindings, dcfpsnbindings, 0); \
+#define _MILK_PROCINFO_LOOPSTART_IMPL(CLIcmddata)                                            \
+    while (processloopOK == 1)                                                               \
+    {                                                                                        \
+        if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                             \
+        {                                                                                    \
+            /* at loop top so the SEMAPHORE-timeout continue cannot skip it */               \
+            if (dcfpsptr != NULL)                                                            \
+            {                                                                                \
+                fpsresync_fps_to_processinfo(dcfpsptr, processinfo);                         \
+            }                                                                                \
+            DEBUG_TRACEPOINT("loopstep");                                                    \
+            processloopOK = processinfo_loopstep(processinfo);                               \
+            DEBUG_TRACEPOINT("waitoninputstream");                                           \
+            processinfo_waitoninputstream(processinfo);                                      \
+            if (processinfo->triggerstatus == PROCESSINFO_TRIGGERSTATUS_TIMEDOUT &&          \
+                processinfo->triggermode != PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS) \
+            {                                                                                \
+                continue;                                                                    \
+            }                                                                                \
+            DEBUG_TRACEPOINT("exec_start");                                                  \
+            processinfo_exec_start(processinfo);                                             \
+        }                                                                                    \
+        else                                                                                 \
+        {                                                                                    \
+            processloopOK = 0;                                                               \
+        }                                                                                    \
+        int processcompstatus = 1;                                                           \
+        if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                             \
+        {                                                                                    \
+            processcompstatus = processinfo_compute_status(processinfo);                     \
+        }                                                                                    \
+        if (processcompstatus == 1)                                                          \
+        {                                                                                    \
+            if (dcfpsptr != NULL)                                                            \
+            {                                                                                \
+                fpsresync_fps_to_modvar(dcfpsptr, dcfpsbindings, dcfpsnbindings, 0);         \
             }
 
 

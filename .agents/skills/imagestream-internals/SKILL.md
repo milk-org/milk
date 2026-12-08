@@ -1,7 +1,6 @@
 ---
 name: imagestream-internals
-description: Deep reference for ImageStreamIO shared
-  memory streams, semaphore protocol, and data layout
+description: Deep reference for ImageStreamIO shared memory streams, semaphore protocol, and data layout
 ---
 
 # ImageStreamIO Internals
@@ -258,8 +257,7 @@ typedef struct {
 ### How Ancestry Propagates
 
 When a compute unit calls
-`processinfo_update_output_stream(processinfo,
-output_image, input_image)`, the function:
+`processinfo_update_output_stream(processinfo, output_image, input_image)`, the function:
 
 1. Writes `streamproctrace[0]` on the output
    with the current process's PID, trigger
@@ -288,14 +286,7 @@ Stream A (camera)         Stream B (processed)      Stream C (output)
 
 ### Trigger Modes
 
-| Constant                            | Value | Description |
-| ----------------------------------- | ----- | ----------- |
-| `PROCESSINFO_TRIGGERMODE_IMMEDIATE` | 0     | No wait     |
-| `PROCESSINFO_TRIGGERMODE_CNT0`      | 1     | Poll cnt0   |
-| `PROCESSINFO_TRIGGERMODE_CNT1`      | 2     | Poll cnt1   |
-| `PROCESSINFO_TRIGGERMODE_SEMAPHORE` | 3     | sem_wait    |
-| `PROCESSINFO_TRIGGERMODE_DELAY`     | 4     | Fixed delay |
-| `PROCESSINFO_TRIGGERMODE_CNT2`      | 6     | Poll cnt2   |
+See the trigger mode table in [docs/guide/procinfo.md](../../../docs/guide/procinfo.md#input-stream-triggers).
 
 ### Trigger Statuses
 
