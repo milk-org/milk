@@ -13,10 +13,6 @@
 #include "processtools_trigger.h"
 #include "ImageStreamIO/ImageStreamIO.h"
 
-#ifndef CLOCK_MILK
-#    define CLOCK_MILK CLOCK_REALTIME
-#endif
-
 /** @brief Set up input wait stream
  *
  * Specify stream on which the loop process will be triggering, and
@@ -309,13 +305,7 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
             {
                 timeout_sec = 2;
             }
-            ts.tv_sec += timeout_sec;
-            ts.tv_nsec += timeout_nsec;
-            while (ts.tv_nsec > 1000000000)
-            {
-                ts.tv_nsec -= 1000000000;
-                ts.tv_sec++;
-            }
+            ts = ns_to_timespec(timespec_to_ns(ts) + timeout_sec * 1000000000LL + timeout_nsec);
 
             semr = ImageStreamIO_semtimedwait(image, processinfo->triggersem, &ts);
             if (semr == -1)

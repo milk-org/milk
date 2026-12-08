@@ -10,6 +10,7 @@
 
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
+#include "timeutils.h"
 
 #ifndef CLOCK_MILK
 #    define CLOCK_MILK CLOCK_REALTIME
@@ -47,10 +48,8 @@ int processinfo_exec_start(PROCESSINFO *processinfo)
                 timerindexlast = processinfo->timerindex - 1;
             }
 
-            dtiter = processinfo->texecstart[processinfo->timerindex].tv_nsec -
-                     processinfo->texecstart[timerindexlast].tv_nsec;
-            dtiter += 1000000000 * (processinfo->texecstart[processinfo->timerindex].tv_sec -
-                                    processinfo->texecstart[timerindexlast].tv_sec);
+            dtiter = timespec_diff_ns(processinfo->texecstart[timerindexlast],
+                                      processinfo->texecstart[processinfo->timerindex]);
 
             if (dtiter > processinfo->dtiter_limit_value)
             {

@@ -44,6 +44,7 @@
 #define PROCESSINFO_TRIGGERSTATUS_TIMEDOUT 3
 
 #include "processinfo.h"
+#include "timeutils.h"
 #include "ImageStreamIO/ImageStruct.h"
 
 errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
@@ -57,13 +58,7 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo);
     do                                                                                            \
     {                                                                                             \
         processinfo_waitoninputstream_init(processinfo, NULL, PROCESSINFO_TRIGGERMODE_DELAY, -1); \
-        processinfo->triggerdelay.tv_sec  = 0;                                                    \
-        processinfo->triggerdelay.tv_nsec = (long) ((delayus) * 1000);                            \
-        while (processinfo->triggerdelay.tv_nsec > 1000000000)                                    \
-        {                                                                                         \
-            processinfo->triggerdelay.tv_nsec -= 1000000000;                                      \
-            processinfo->triggerdelay.tv_sec += 1;                                                \
-        }                                                                                         \
+        processinfo->triggerdelay = ns_to_timespec((int64_t) ((delayus) * 1000));                 \
     } while (0)
 
 #endif

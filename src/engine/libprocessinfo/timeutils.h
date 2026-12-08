@@ -14,6 +14,9 @@
 #ifndef _CLICORE_TIMEUTILS_H
 #define _CLICORE_TIMEUTILS_H
 
+#include <stdint.h>
+#include <time.h>
+
 //#include <errno.h> // errno_t
 
 // holds "%04d-%02d-%02dT%02d:%02d:%02d.%09ldZ" + \0 + 1 char extra
@@ -46,6 +49,12 @@ errno_t mkUTtimestring_millisec_now(char *timestring);
 
 errno_t mkUTtimestring_sec(char *timestring, struct timespec tnow);
 errno_t mkUTtimestring_sec_now(char *timestring);
+
+int64_t timespec_to_ns(struct timespec ts);
+
+struct timespec ns_to_timespec(int64_t ns);
+
+int64_t timespec_diff_ns(struct timespec start, struct timespec end);
 
 struct timespec timespec_diff(struct timespec start, struct timespec end);
 
