@@ -85,16 +85,10 @@ static int trig_wait_delay(PROCESSINFO *processinfo)
     return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
 }
 
-/** @brief Trigger timeout in ns; 2 s if both seconds and nanoseconds are 0 */
+/** @brief Trigger timeout in ns (the 0 -> default rule is applied in setup) */
 static int64_t trig_timeout_ns(const PROCESSINFO *processinfo)
 {
-    long timeout_sec  = processinfo->triggertimeout.tv_sec;
-    long timeout_nsec = processinfo->triggertimeout.tv_nsec;
-    if (timeout_sec == 0 && timeout_nsec == 0)
-    {
-        timeout_sec = 2;
-    }
-    return timeout_sec * 1000000000LL + timeout_nsec;
+    return timespec_to_ns(processinfo->triggertimeout);
 }
 
 /** @brief Drain the trigger semaphore; each successful trywait counts a missed frame */
@@ -213,9 +207,11 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
     processinfo->trigger_t0_ns            = 0;
     processinfo->trigger_period_ns        = 0;
 
-    // Default timeout: 2 seconds
-    processinfo->triggertimeout.tv_sec  = 2;
-    processinfo->triggertimeout.tv_nsec = 0;
+    // This is where the 0 -> default timeout rule is applied; a configured timeout is kept
+    if (processinfo->triggertimeout.tv_sec == 0 && processinfo->triggertimeout.tv_nsec == 0)
+    {
+        processinfo->triggertimeout = ns_to_timespec(PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS);
+    }
 
     // Set requested triggermode
     processinfo->triggermode = triggermode;

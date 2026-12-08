@@ -121,9 +121,6 @@ typedef struct
 #define _MILK_PROCINFO_INIT_IMPL(CLIcmddata)                                                       \
     int          processloopOK = 1;                                                                \
     PROCESSINFO *processinfo   = NULL;                                                             \
-    /* set default timeout to 2 sec */                                                             \
-    CLIcmddata.cmdsettings->triggertimeout.tv_sec  = 2;                                            \
-    CLIcmddata.cmdsettings->triggertimeout.tv_nsec = 0;                                            \
     if (dcfpsptr != NULL)                                                                          \
     {                                                                                              \
         fpsresync_fps_to_modvar(dcfpsptr, dcfpsbindings, dcfpsnbindings, 1);                       \
@@ -136,19 +133,6 @@ typedef struct
         CLIcmddata.cmdsettings->semindexrequested    = dcfpsptr->cmdset.semindexrequested;         \
         CLIcmddata.cmdsettings->triggerdelay.tv_sec  = dcfpsptr->cmdset.triggerdelay.tv_sec;       \
         CLIcmddata.cmdsettings->triggerdelay.tv_nsec = dcfpsptr->cmdset.triggerdelay.tv_nsec;      \
-        if (dcfpsptr->cmdset.triggertimeout.tv_sec == 0 &&                                         \
-            dcfpsptr->cmdset.triggertimeout.tv_nsec == 0)                                          \
-        {                                                                                          \
-            CLIcmddata.cmdsettings->triggertimeout.tv_sec  = 2;                                    \
-            CLIcmddata.cmdsettings->triggertimeout.tv_nsec = 0;                                    \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            CLIcmddata.cmdsettings->triggertimeout.tv_sec =                                        \
-                dcfpsptr->cmdset.triggertimeout.tv_sec;                                            \
-            CLIcmddata.cmdsettings->triggertimeout.tv_nsec =                                       \
-                dcfpsptr->cmdset.triggertimeout.tv_nsec;                                           \
-        }                                                                                          \
     }                                                                                              \
     if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                                       \
     {                                                                                              \
@@ -214,6 +198,11 @@ typedef struct
     {                                                                                \
         if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                     \
         {                                                                            \
+            /* at loop top so the SEMAPHORE-timeout continue cannot skip it */       \
+            if (dcfpsptr != NULL)                                                    \
+            {                                                                        \
+                fpsresync_fps_to_processinfo(dcfpsptr, processinfo);                 \
+            }                                                                        \
             DEBUG_TRACEPOINT("loopstep");                                            \
             processloopOK = processinfo_loopstep(processinfo);                       \
             DEBUG_TRACEPOINT("waitoninputstream");                                   \
@@ -243,55 +232,27 @@ typedef struct
             }
 
 
-#define _MILK_PROCINFO_END_IMPL(CLIcmddata)                                                  \
-    }                                                                                        \
-    if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                                 \
-    {                                                                                        \
-        if (processinfo != NULL)                                                             \
-        {                                                                                    \
-            if (dcfpsptr != NULL)                                                            \
-            {                                                                                \
-                fpsresync_modvar_to_fps(dcfpsptr, dcfpsbindings, dcfpsnbindings);            \
-                if (dcfpsptr->cmdset.triggermodeptr != NULL)                                 \
-                {                                                                            \
-                    processinfo->triggermode = *dcfpsptr->cmdset.triggermodeptr;             \
-                }                                                                            \
-                if (dcfpsptr->cmdset.procinfo_loopcntMax_ptr != NULL)                        \
-                {                                                                            \
-                    processinfo->loopcntMax = *dcfpsptr->cmdset.procinfo_loopcntMax_ptr;     \
-                }                                                                            \
-                if (dcfpsptr->cmdset.triggerdelayptr != NULL)                                \
-                {                                                                            \
-                    processinfo->triggerdelay = dcfpsptr->cmdset.triggerdelayptr[0];         \
-                }                                                                            \
-                if (dcfpsptr->cmdset.triggertimeoutptr != NULL)                              \
-                {                                                                            \
-                    if (dcfpsptr->cmdset.triggertimeoutptr[0].tv_sec == 0 &&                 \
-                        dcfpsptr->cmdset.triggertimeoutptr[0].tv_nsec == 0)                  \
-                    {                                                                        \
-                        processinfo->triggertimeout.tv_sec  = 2;                             \
-                        processinfo->triggertimeout.tv_nsec = 0;                             \
-                    }                                                                        \
-                    else                                                                     \
-                    {                                                                        \
-                        processinfo->triggertimeout = dcfpsptr->cmdset.triggertimeoutptr[0]; \
-                    }                                                                        \
-                }                                                                            \
-            }                                                                                \
-        }                                                                                    \
-        if (processinfo != NULL)                                                             \
-        {                                                                                    \
-            processinfo_exec_end(processinfo);                                               \
-        }                                                                                    \
-    }                                                                                        \
-    }                                                                                        \
-    if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                                 \
-    {                                                                                        \
-        processinfo_cleanExit(processinfo);                                                  \
-    }                                                                                        \
-    if (dcfpsptr != NULL)                                                                    \
-    {                                                                                        \
-        dcfpsptr->md->status &= ~FUNCTION_PARAMETER_STRUCT_STATUS_RUNLOOP;                   \
+#define _MILK_PROCINFO_END_IMPL(CLIcmddata)                                       \
+    }                                                                             \
+    if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                      \
+    {                                                                             \
+        if (processinfo != NULL)                                                  \
+        {                                                                         \
+            if (dcfpsptr != NULL)                                                 \
+            {                                                                     \
+                fpsresync_modvar_to_fps(dcfpsptr, dcfpsbindings, dcfpsnbindings); \
+            }                                                                     \
+            processinfo_exec_end(processinfo);                                    \
+        }                                                                         \
+    }                                                                             \
+    }                                                                             \
+    if (CLIcmddata.cmdsettings->flags & CLICMDFLAG_PROCINFO)                      \
+    {                                                                             \
+        processinfo_cleanExit(processinfo);                                       \
+    }                                                                             \
+    if (dcfpsptr != NULL)                                                         \
+    {                                                                             \
+        dcfpsptr->md->status &= ~FUNCTION_PARAMETER_STRUCT_STATUS_RUNLOOP;        \
     }
 
 #endif /* FPS_PROCINFO_MACROS_H */

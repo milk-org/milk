@@ -43,6 +43,9 @@
 // trigger has not been received but we've skipped out of the wait into the execution of the loop
 #define PROCESSINFO_TRIGGERSTATUS_TIMEDOUT 3
 
+// trigger timeout used when triggertimeout is 0/0
+#define PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS 2000000000LL
+
 #include "processinfo.h"
 #include "timeutils.h"
 #include "ImageStreamIO/ImageStruct.h"
