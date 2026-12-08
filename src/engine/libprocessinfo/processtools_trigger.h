@@ -39,6 +39,9 @@
 // trigger on a fixed clock grid of period triggerdelay (missed ticks are skipped)
 #define PROCESSINFO_TRIGGERMODE_ON_CLOCK 7
 
+// semaphore wait that sleeps until shortly before the predicted frame, then spins
+#define PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT 8
+
 // trigger is currently waiting for input
 #define PROCESSINFO_TRIGGERSTATUS_WAITING 1
 // trigger has been received and we're executing the loop
