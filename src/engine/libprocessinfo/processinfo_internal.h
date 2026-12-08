@@ -23,4 +23,7 @@
 /* Global process-info list (defined in processinfo_globals.c) */
 extern PROCESSINFOLIST *pinfolist;
 
+/** @brief Return 1 if the trigger mode is driven by a trigger image (cnt or semaphore) */
+int trig_mode_is_image_based(int triggermode);
+
 #endif // PROCESSINFO_INTERNAL_H

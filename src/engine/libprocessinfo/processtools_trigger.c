@@ -22,6 +22,23 @@
  *  ret:  PROCESSINFO_TRIGGERSTATUS_RECEIVED or PROCESSINFO_TRIGGERSTATUS_TIMEDOUT
  *  must not touch triggerstatus or triggermissedframe_cumul: the dispatcher owns them */
 
+/** @brief Return 1 if the trigger mode is driven by a trigger image (cnt or semaphore) */
+int trig_mode_is_image_based(int triggermode)
+{
+    switch (triggermode)
+    {
+    case PROCESSINFO_TRIGGERMODE_CNT0:
+    case PROCESSINFO_TRIGGERMODE_CNT1:
+    case PROCESSINFO_TRIGGERMODE_CNT2:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+
 /** @brief Wait for a counter (cnt0 or cnt1) to change; record missed frames */
 static int trig_wait_cnt(PROCESSINFO *processinfo, volatile uint64_t *cnt)
 {
@@ -193,6 +210,8 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
     processinfo->triggermissedframe_cumul = 0;
     processinfo->trigggertimeoutcnt       = 0;
     processinfo->triggerstatus            = 0;
+    processinfo->trigger_t0_ns            = 0;
+    processinfo->trigger_period_ns        = 0;
 
     // Default timeout: 2 seconds
     processinfo->triggertimeout.tv_sec  = 2;
@@ -204,9 +223,7 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
     // modes that need a trigger image
     int is_semaphore = (triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE ||
                         triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS);
-    int needs_image  = is_semaphore || triggermode == PROCESSINFO_TRIGGERMODE_CNT0 ||
-                       triggermode == PROCESSINFO_TRIGGERMODE_CNT1 ||
-                       triggermode == PROCESSINFO_TRIGGERMODE_CNT2;
+    int needs_image  = trig_mode_is_image_based(triggermode);
 
     if (is_semaphore && semindexrequested < -1)
     {
@@ -283,29 +300,23 @@ errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
     int    status;
     processinfo->triggermissedframe = 0;
 
-    switch (processinfo->triggermode)
+    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_IMMEDIATE)
     {
-    case PROCESSINFO_TRIGGERMODE_IMMEDIATE:
         processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
         // return immediately
         return RETURN_SUCCESS;
+    }
 
-    case PROCESSINFO_TRIGGERMODE_CNT0:
-    case PROCESSINFO_TRIGGERMODE_CNT1:
-    case PROCESSINFO_TRIGGERMODE_CNT2:
-    case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
-    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
+    if (trig_mode_is_image_based(processinfo->triggermode))
+    {
         // init checks this, but FPS runtime triggermode changes may become a thing.
         if (image == NULL)
         {
             return RETURN_FAILURE;
         }
-        break;
-
-    case PROCESSINFO_TRIGGERMODE_DELAY:
-        break;
-
-    default:
+    }
+    else if (processinfo->triggermode != PROCESSINFO_TRIGGERMODE_DELAY)
+    {
         return RETURN_FAILURE;
     }
 

@@ -34,6 +34,19 @@ int processinfo_exec_start(PROCESSINFO *processinfo)
 
         clock_gettime(CLOCK_MILK, &processinfo->texecstart[processinfo->timerindex]);
 
+        // writetime is stamped by ImageStreamIO_UpdateIm before the semaphore post; it is
+        // read here, so a frame written between wake-up and exec_start would be recorded
+        // instead (accepted).
+        {
+            struct timespec tt = { 0, 0 };
+            if (trig_mode_is_image_based(processinfo->triggermode) &&
+                processinfo->trigger_image != NULL)
+            {
+                tt = processinfo->trigger_image->md->writetime;
+            }
+            processinfo->ttrigger[processinfo->timerindex] = tt;
+        }
+
         if (processinfo->dtiter_limit_enable != 0)
         {
             long dtiter;
