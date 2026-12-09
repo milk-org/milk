@@ -185,6 +185,34 @@ processinfo_waitoninputstream_init(
 processinfo_waitoninputstream(processinfo);
 ```
 
+Trigger modes (`PROCESSINFO_TRIGGERMODE_*`, FPS parameter `.procinfo.triggermode`):
+
+| Value | Constant                  | Waits for                                                          |
+| ----- | ------------------------- | ------------------------------------------------------------------ |
+| 0     | `IMMEDIATE`               | nothing                                                            |
+| 1     | `CNT0`                    | `cnt0` to change (busy-wait)                                       |
+| 2     | `CNT1`                    | `cnt1` to change (busy-wait)                                       |
+| 3     | `SEMAPHORE`               | a semaphore post, up to `triggertimeout`                           |
+| 4     | `DELAY`                   | a relative sleep of `triggerdelay`                                 |
+| 5     | `SEMAPHORE_PROP_TIMEOUTS` | as `SEMAPHORE`, but the loop body also runs on timeout             |
+| 6     | `CNT2`                    | `cnt0 < cnt2` (downstream flow control)                            |
+| 7     | `ON_CLOCK`                | the next tick of a fixed grid of period `triggerdelay`             |
+| 8     | `SEMAPHORE_PREDICT`       | as `SEMAPHORE`, with lower wake-up latency on a steady-rate stream |
+
+`ON_CLOCK` anchors the grid on the previous tick, so a change of `triggerdelay` applies from
+the last tick. Ticks already passed when the wait starts are skipped and counted in
+`triggermissedframe`. It sleeps until 100 µs before the tick, then spins on the clock.
+A period of 0 triggers immediately (busy loop). The clock is `CLOCK_MILK`: a system time step
+causes one long wait or a burst of missed ticks.
+
+`SEMAPHORE_PREDICT` estimates the stream's frame period, sleeps until 50 µs before the
+predicted frame, spins on the semaphore for up to 200 µs, then falls back to a plain wait
+until `triggertimeout`. The estimate restarts when the rate changes by more than 2×.
+
+A timeout or signal skips the loop body, except with `SEMAPHORE_PROP_TIMEOUTS`.
+The trigger mode is set at setup: changing `.procinfo.triggermode` while the loop runs is
+not supported.
+
 ______________________________________________________________________
 
 ← [Documentation Index](../index.md)

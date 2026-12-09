@@ -239,30 +239,58 @@ errno_t mkUTtimestring_sec_now(char *timestring)
 
 
 /**
- * @brief Compute the difference between two timespecs
- *        as a timespec.
+ * @brief Convert a timespec to nanoseconds.
+ */
+int64_t timespec_to_ns(struct timespec ts)
+{
+    return ts.tv_sec * 1000000000LL + ts.tv_nsec;
+}
+
+
+/**
+ * @brief Convert nanoseconds to a normalised timespec.
  *
- * Returns (end - start), handling nanosecond borrow.
+ * tv_nsec is in [0, 1e9), also for negative input (floor division).
+ */
+struct timespec ns_to_timespec(int64_t ns)
+{
+    struct timespec ts;
+    int64_t         sec = ns / 1000000000LL;
+    int64_t         rem = ns % 1000000000LL;
+
+    if (rem < 0)
+    {
+        rem += 1000000000LL;
+        sec -= 1;
+    }
+    ts.tv_sec  = sec;
+    ts.tv_nsec = rem;
+    return ts;
+}
+
+
+/**
+ * @brief Compute end - start in nanoseconds.
  *
  * @param start  Earlier timestamp
  * @param end    Later timestamp
- * @return Difference as struct timespec
+ */
+int64_t timespec_diff_ns(struct timespec start, struct timespec end)
+{
+    return timespec_to_ns(end) - timespec_to_ns(start);
+}
+
+
+/**
+ * @brief Compute the difference between two timespecs.
+ *
+ * @param start  Earlier timestamp
+ * @param end    Later timestamp
+ * @return end - start, normalised
  */
 struct timespec timespec_diff(struct timespec start, struct timespec end)
 {
-    struct timespec temp;
-
-    if ((end.tv_nsec - start.tv_nsec) < 0)
-    {
-        temp.tv_sec  = end.tv_sec - start.tv_sec - 1;
-        temp.tv_nsec = 1000000000 + end.tv_nsec - start.tv_nsec;
-    }
-    else
-    {
-        temp.tv_sec  = end.tv_sec - start.tv_sec;
-        temp.tv_nsec = end.tv_nsec - start.tv_nsec;
-    }
-    return temp;
+    return ns_to_timespec(timespec_diff_ns(start, end));
 }
 
 
@@ -276,24 +304,7 @@ struct timespec timespec_diff(struct timespec start, struct timespec end)
  */
 double timespec_diff_double(struct timespec start, struct timespec end)
 {
-    struct timespec temp;
-    double          val;
-
-    if ((end.tv_nsec - start.tv_nsec) < 0)
-    {
-        temp.tv_sec  = end.tv_sec - start.tv_sec - 1;
-        temp.tv_nsec = 1000000000 + end.tv_nsec - start.tv_nsec;
-    }
-    else
-    {
-        temp.tv_sec  = end.tv_sec - start.tv_sec;
-        temp.tv_nsec = end.tv_nsec - start.tv_nsec;
-    }
-
-    val = temp.tv_sec;
-    val += 0.000000001 * temp.tv_nsec;
-
-    return val;
+    return 1e-9 * (double) timespec_diff_ns(start, end);
 }
 
 

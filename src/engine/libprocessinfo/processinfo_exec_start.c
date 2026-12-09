@@ -10,6 +10,8 @@
 
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
+#include "processtools_trigger.h"
+#include "timeutils.h"
 
 #ifndef CLOCK_MILK
 #    define CLOCK_MILK CLOCK_REALTIME
@@ -33,6 +35,23 @@ int processinfo_exec_start(PROCESSINFO *processinfo)
 
         clock_gettime(CLOCK_MILK, &processinfo->texecstart[processinfo->timerindex]);
 
+        // writetime is stamped by ImageStreamIO_UpdateIm before the semaphore post; it is
+        // read here, so a frame written between wake-up and exec_start would be recorded
+        // instead (accepted).
+        {
+            struct timespec tt = { 0, 0 };
+            if (trig_mode_is_image_based(processinfo->triggermode) &&
+                processinfo->trigger_image != NULL)
+            {
+                tt = processinfo->trigger_image->md->writetime;
+            }
+            else if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_ON_CLOCK)
+            {
+                tt = ns_to_timespec(processinfo->trigger_t0_ns);
+            }
+            processinfo->ttrigger[processinfo->timerindex] = tt;
+        }
+
         if (processinfo->dtiter_limit_enable != 0)
         {
             long dtiter;
@@ -47,10 +66,8 @@ int processinfo_exec_start(PROCESSINFO *processinfo)
                 timerindexlast = processinfo->timerindex - 1;
             }
 
-            dtiter = processinfo->texecstart[processinfo->timerindex].tv_nsec -
-                     processinfo->texecstart[timerindexlast].tv_nsec;
-            dtiter += 1000000000 * (processinfo->texecstart[processinfo->timerindex].tv_sec -
-                                    processinfo->texecstart[timerindexlast].tv_sec);
+            dtiter = timespec_diff_ns(processinfo->texecstart[timerindexlast],
+                                      processinfo->texecstart[processinfo->timerindex]);
 
             if (dtiter > processinfo->dtiter_limit_value)
             {

@@ -33,6 +33,7 @@
 
 #include "overview_defs.h"
 #include "overview_data.h"
+#include "timeutils.h"
 
 /* =========================================================
  * Triple-buffered model
@@ -155,15 +156,7 @@ static void *ov_scan_thread_func(void *arg __attribute__((unused)))
         {
             struct timespec ts;
             clock_gettime(CLOCK_REALTIME, &ts);
-            double sec_part  = 0.0;
-            double frac_part = modf((double) ov_scan_interval_s, &sec_part);
-            ts.tv_sec += (time_t) sec_part;
-            ts.tv_nsec += (long) (frac_part * 1e9);
-            if (ts.tv_nsec >= 1000000000L)
-            {
-                ts.tv_sec += ts.tv_nsec / 1000000000L;
-                ts.tv_nsec %= 1000000000L;
-            }
+            ts = ns_to_timespec(timespec_to_ns(ts) + (int64_t) (ov_scan_interval_s * 1e9));
             pthread_cond_timedwait(&ov_scan_cond, &ov_model_mutex, &ts);
         }
         atomic_store_explicit(&ov_force_update_flag, 0, memory_order_release);
