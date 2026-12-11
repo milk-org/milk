@@ -8,7 +8,9 @@
  */
 
 
-#include "pinfoscan_futex.h"
+#ifdef __linux__
+#    include "processinfo_futex.h"
+#endif
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
 #include "timeutils.h"
@@ -19,27 +21,18 @@
 
 
 /**
- * @brief Publish telemetry snapshot and wake futex waiters (shared futexes).
+ * @brief Bump telemetry notification counters and wake doorbell waiters (shared futex).
  */
 static void processinfo_tlm_notify(PROCESSINFO *processinfo)
 {
     // NB: not posix, but processinfo is not fully posix yet.
-    __atomic_store_n(&processinfo->tlm_snap_pos,
-                     processinfo->timingbuffercnt * PROCESSINFO_NBtimer +
-                         (uint64_t) processinfo->timerindex,
-                     __ATOMIC_RELAXED);
     __atomic_fetch_add(&processinfo->tlm_futex, 1, __ATOMIC_SEQ_CST);
-    if (__atomic_load_n(&processinfo->tlm_waiters, __ATOMIC_SEQ_CST) != 0)
-    {
-        pinfoscan_futex_wake(&processinfo->tlm_futex);
-    }
     if (pinfolist != NULL)
     {
         __atomic_fetch_add(&pinfolist->doorbell, 1, __ATOMIC_SEQ_CST);
-        if (__atomic_load_n(&pinfolist->waiters, __ATOMIC_SEQ_CST) != 0)
-        {
-            pinfoscan_futex_wake(&pinfolist->doorbell);
-        }
+#ifdef __linux__
+        processinfo_futex_wake(&pinfolist->doorbell);
+#endif
     }
 }
 

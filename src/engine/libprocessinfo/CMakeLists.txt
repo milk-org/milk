@@ -86,7 +86,7 @@ install(TARGETS milk-procinfo-list DESTINATION bin)
 
 install(
   FILES pinfoscan_discover.h
-        pinfoscan_futex.h
+        processinfo_futex.h
         processinfo.h
         processtools.h
         processtools_trigger.h

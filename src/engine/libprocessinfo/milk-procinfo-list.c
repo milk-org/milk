@@ -146,12 +146,8 @@ int main(int argc, char *argv[])
     pinfoscan_dirent_t entry;
     while (pinfoscan_dir_next(&dir, &entry))
     {
-        pid_t pid = entry.pid;
-        char  pname[STRINGMAXLEN_PROCESSINFO_NAME];
-        memcpy(pname, entry.pname, sizeof(pname));
-
         /* Apply optional regex filter */
-        if (use_regex && regexec(&regex, pname, 0, NULL, 0) != 0)
+        if (use_regex && regexec(&regex, entry.pname, 0, NULL, 0) != 0)
         {
             continue;
         }
@@ -166,8 +162,8 @@ int main(int argc, char *argv[])
             /* Prefer the name stored inside the struct */
             if (pinfo->name[0] != '\0')
             {
-                strncpy(pname, pinfo->name, sizeof(pname) - 1);
-                pname[sizeof(pname) - 1] = '\0';
+                strncpy(entry.pname, pinfo->name, sizeof(entry.pname) - 1);
+                entry.pname[sizeof(entry.pname) - 1] = '\0';
             }
             munmap(pinfo, sizeof(PROCESSINFO));
             close(fd);
@@ -178,7 +174,7 @@ int main(int argc, char *argv[])
         const char *pid_color = "";
         const char *pid_reset = "";
 
-        int alive = (kill(pid, 0) == 0 || errno == EPERM);
+        int alive = (kill(entry.pid, 0) == 0 || errno == EPERM);
 
         if (alive)
         {
@@ -205,8 +201,8 @@ int main(int argc, char *argv[])
             }
         }
 
-        printf(C_NAME "%-30s" C_RST " %s%-10ld%s %s\n", pname, pid_color, (long) pid, pid_reset,
-               status_str);
+        printf(C_NAME "%-30s" C_RST " %s%-10ld%s %s\n", entry.pname, pid_color, (long) entry.pid,
+               pid_reset, status_str);
     }
 
     pinfoscan_dir_close(&dir);

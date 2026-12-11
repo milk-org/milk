@@ -8,14 +8,11 @@
  */
 
 #include <dirent.h>
-#include <signal.h>
-#include <sys/mman.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "pinfoscan_discover.h"
-#include "processinfo_internal.h"
-#include "processinfo_procdirname.h"
-#include "processinfo_shm_close.h"
-#include "processinfo_shm_link.h"
 
 /**
  * @brief Strictly parse "proc.NAME.PID.shm" (PID after last '.', pid > 0, bounded name).
