@@ -8,6 +8,13 @@
  */
 
 
+#ifdef __linux__
+#    include <limits.h>
+#    include <linux/futex.h>
+#    include <sys/syscall.h>
+#    include <unistd.h>
+#endif
+
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
 #include "timeutils.h"
@@ -15,6 +22,34 @@
 #ifndef CLOCK_MILK
 #    define CLOCK_MILK CLOCK_REALTIME
 #endif
+
+
+/**
+ * @brief Publish telemetry snapshot and wake futex waiters (shared futexes).
+ */
+static void processinfo_tlm_notify(PROCESSINFO *processinfo)
+{
+    // NB: not posix, but processinfo is not fully posix yet.
+    processinfo->tlm_snap_timerindex = processinfo->timerindex;
+    processinfo->tlm_snap_bufcnt     = processinfo->timingbuffercnt;
+    __atomic_fetch_add(&processinfo->tlm_futex, 1, __ATOMIC_SEQ_CST);
+    if (__atomic_load_n(&processinfo->tlm_waiters, __ATOMIC_SEQ_CST) != 0)
+    {
+#ifdef __linux__
+        syscall(SYS_futex, &processinfo->tlm_futex, FUTEX_WAKE, INT_MAX, NULL, NULL, 0);
+#endif
+    }
+    if (pinfolist != NULL)
+    {
+        __atomic_fetch_add(&pinfolist->doorbell, 1, __ATOMIC_SEQ_CST);
+        if (__atomic_load_n(&pinfolist->waiters, __ATOMIC_SEQ_CST) != 0)
+        {
+#ifdef __linux__
+            syscall(SYS_futex, &pinfolist->doorbell, FUTEX_WAKE, INT_MAX, NULL, NULL, 0);
+#endif
+        }
+    }
+}
 
 
 /**
@@ -26,6 +61,11 @@ int processinfo_exec_end(PROCESSINFO *processinfo)
     if (processinfo->MeasureTiming == 1)
     {
         clock_gettime(CLOCK_MILK, &processinfo->texecend[processinfo->timerindex]);
+
+        if ((processinfo->timerindex + 1) % (PROCESSINFO_NBtimer / 2) == 0)
+        {
+            processinfo_tlm_notify(processinfo);
+        }
 
         if (processinfo->dtexec_limit_enable != 0)
         {

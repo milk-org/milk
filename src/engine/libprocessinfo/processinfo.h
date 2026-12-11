@@ -69,6 +69,8 @@ typedef struct
     char   pnamearray[PROCESSINFOLISTSIZE][STRINGMAXLEN_PROCESSINFO_NAME]; // short name
     double createtime[PROCESSINFOLISTSIZE];
 
+    uint32_t doorbell __attribute__((aligned(64))); // futex "C": +1 per notification from any pinfo
+    uint32_t waiters __attribute__((aligned(64)));  // number of doorbell waiters
 } PROCESSINFOLIST;
 
 extern PROCESSINFOLIST *pinfolist;
@@ -171,10 +173,16 @@ typedef struct PROCESSINFO
     // the last PROCESSINFO_NBtimer times are stored in a circular buffer, from
     // which timing stats are derived
     int             timerindex;      // last written index in circular buffer
-    int             timingbuffercnt; // increments every cycle of the circular buffer
+    uint64_t        timingbuffercnt; // increments every cycle of the circular buffer
     struct timespec texecstart[PROCESSINFO_NBtimer]; // task starts
     struct timespec texecend[PROCESSINFO_NBtimer];   // task ends
     struct timespec ttrigger[PROCESSINFO_NBtimer];   // trigger time (image writetime), 0 = n/a
+
+    // telemetry notification (futex "A"), updated every PROCESSINFO_NBtimer/2 entries in exec_end
+    uint32_t tlm_futex __attribute__((aligned(64))); // +1 per notification; seqlock for snapshot
+    uint32_t tlm_waiters;                            // number of waiters (consumer inc/dec)
+    int      tlm_snap_timerindex;                    // timerindex at notification
+    uint64_t tlm_snap_bufcnt;                        // timingbuffercnt at notification
 
     long dtmedian_iter_ns; // median time offset between iterations [nanosec]
     long dtmedian_exec_ns; // median compute/busy time [nanosec]

@@ -5,5 +5,5 @@ set(VERSION_MINOR 03)
 set(VERSION_PATCH 00)
 
 # Shared-memory structure versions, checked on connect (see milk_config.h)
-set(PROCESSINFO_VERSION "2.01")
+set(PROCESSINFO_VERSION "2.02")
 set(FUNCTION_PARAMETER_STRUCT_VERSION "2.00")
