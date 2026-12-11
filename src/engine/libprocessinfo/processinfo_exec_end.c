@@ -8,13 +8,7 @@
  */
 
 
-#ifdef __linux__
-#    include <limits.h>
-#    include <linux/futex.h>
-#    include <sys/syscall.h>
-#    include <unistd.h>
-#endif
-
+#include "pinfoscan_futex.h"
 #include "processinfo_internal.h"
 #include "processinfo_WriteMessage.h"
 #include "timeutils.h"
@@ -35,18 +29,14 @@ static void processinfo_tlm_notify(PROCESSINFO *processinfo)
     __atomic_fetch_add(&processinfo->tlm_futex, 1, __ATOMIC_SEQ_CST);
     if (__atomic_load_n(&processinfo->tlm_waiters, __ATOMIC_SEQ_CST) != 0)
     {
-#ifdef __linux__
-        syscall(SYS_futex, &processinfo->tlm_futex, FUTEX_WAKE, INT_MAX, NULL, NULL, 0);
-#endif
+        pinfoscan_futex_wake(&processinfo->tlm_futex);
     }
     if (pinfolist != NULL)
     {
         __atomic_fetch_add(&pinfolist->doorbell, 1, __ATOMIC_SEQ_CST);
         if (__atomic_load_n(&pinfolist->waiters, __ATOMIC_SEQ_CST) != 0)
         {
-#ifdef __linux__
-            syscall(SYS_futex, &pinfolist->doorbell, FUTEX_WAKE, INT_MAX, NULL, NULL, 0);
-#endif
+            pinfoscan_futex_wake(&pinfolist->doorbell);
         }
     }
 }

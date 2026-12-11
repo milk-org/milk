@@ -19,6 +19,7 @@
 #include <getopt.h>
 #include <sys/mman.h>
 
+#include "pinfoscan_discover.h"
 #include "processinfo.h"
 #include "processinfo_procdirname.h"
 #include "processinfo_shm_link.h"
@@ -123,8 +124,8 @@ int main(int argc, char *argv[])
     char procdname[STRINGMAXLEN_DIRNAME];
     processinfo_procdirname(procdname);
 
-    DIR *dir = opendir(procdname);
-    if (dir == NULL)
+    pinfoscan_dir_t dir;
+    if (pinfoscan_dir_open(&dir, procdname) != 0)
     {
         PRINT_ERROR("opendir: %s", strerror(errno));
         if (use_regex)
@@ -142,51 +143,12 @@ int main(int argc, char *argv[])
     }
     printf(C_RST "\n");
 
-    struct dirent *entry;
-    while ((entry = readdir(dir)) != NULL)
+    pinfoscan_dirent_t entry;
+    while (pinfoscan_dir_next(&dir, &entry))
     {
-        const char *fname = entry->d_name;
-
-        /* Match proc.NAME.PID.shm */
-        if (strncmp(fname, "proc.", 5) != 0)
-        {
-            continue;
-        }
-        int flen = (int) strlen(fname);
-        if (flen < 10 || strcmp(fname + flen - 4, ".shm") != 0)
-        {
-            continue;
-        }
-
-        /* Find the dot separating NAME and PID:
-         * walk backward from before .shm to find last '.' */
-        const char *q = fname + flen - 5; /* last char before .shm */
-        while (q > fname + 5 && *q != '.')
-        {
-            q--;
-        }
-        if (*q != '.')
-        {
-            continue;
-        }
-
-        /* Parse PID */
-        pid_t pid = (pid_t) atoi(q + 1);
-        if (pid <= 0)
-        {
-            continue;
-        }
-
-        /* Extract process name: fname+5 .. q-1 */
-        int pname_len = (int) (q - (fname + 5));
-        if (pname_len <= 0 || pname_len >= STRINGMAXLEN_PROCESSINFO_NAME)
-        {
-            continue;
-        }
-
-        char pname[STRINGMAXLEN_PROCESSINFO_NAME];
-        memcpy(pname, fname + 5, (size_t) pname_len);
-        pname[pname_len] = '\0';
+        pid_t pid = entry.pid;
+        char  pname[STRINGMAXLEN_PROCESSINFO_NAME];
+        memcpy(pname, entry.pname, sizeof(pname));
 
         /* Apply optional regex filter */
         if (use_regex && regexec(&regex, pname, 0, NULL, 0) != 0)
@@ -195,12 +157,9 @@ int main(int argc, char *argv[])
         }
 
         /* Map the PROCESSINFO struct to get loopstat */
-        char fullpath[STRINGMAXLEN_FULLFILENAME];
-        snprintf(fullpath, sizeof(fullpath), "%s/%s", procdname, fname);
-
         int          loopstat = -1; /* unknown */
         int          fd       = -1;
-        PROCESSINFO *pinfo    = processinfo_shm_link_ro(fullpath, &fd);
+        PROCESSINFO *pinfo    = processinfo_shm_link_ro(entry.path, &fd);
         if (pinfo != MAP_FAILED)
         {
             loopstat = pinfo->loopstat;
@@ -250,7 +209,7 @@ int main(int argc, char *argv[])
                status_str);
     }
 
-    closedir(dir);
+    pinfoscan_dir_close(&dir);
     if (use_regex)
     {
         regfree(&regex);

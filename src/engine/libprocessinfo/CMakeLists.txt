@@ -2,6 +2,7 @@ set(LIBNAME "milkprocessinfo")
 set(SRCNAME "libprocessinfo")
 
 set(SOURCEFILES
+    pinfoscan_discover.c
     processinfo_compute_status.c
     processinfo_exec_end.c
     processinfo_exec_start.c
@@ -84,7 +85,9 @@ target_link_libraries(milk-procinfo-list PUBLIC ${LIBNAME} ImageStreamIO
 install(TARGETS milk-procinfo-list DESTINATION bin)
 
 install(
-  FILES processinfo.h
+  FILES pinfoscan_discover.h
+        pinfoscan_futex.h
+        processinfo.h
         processtools.h
         processtools_trigger.h
         processinfo_exec_end.h
