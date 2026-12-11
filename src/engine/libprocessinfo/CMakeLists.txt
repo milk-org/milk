@@ -84,6 +84,19 @@ target_link_libraries(milk-procinfo-list PUBLIC ${LIBNAME} ImageStreamIO
                                                 pthread m)
 install(TARGETS milk-procinfo-list DESTINATION bin)
 
+add_executable(
+  milk-procinfo-tlm
+  telemetry_pubsub/milk-procinfo-tlm.c telemetry_pubsub/pinfoscan_ring.c
+  telemetry_pubsub/pinfoscan_proc.c telemetry_pubsub/pinfoscan_slot.c
+  telemetry_pubsub/pinfoscan_udp.c)
+target_include_directories(
+  milk-procinfo-tlm
+  PRIVATE $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libfps>
+          ${CMAKE_CURRENT_SOURCE_DIR}/telemetry_pubsub)
+target_link_libraries(milk-procinfo-tlm PUBLIC ${LIBNAME} ImageStreamIO
+                                               pthread m)
+install(TARGETS milk-procinfo-tlm DESTINATION bin)
+
 install(
   FILES pinfoscan_discover.h
         processinfo_futex.h

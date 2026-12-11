@@ -18,6 +18,7 @@
 #include "processinfo_procdirname.h"
 #include "processinfo_shm_close.h"
 #include "processinfo_shm_link.h"
+#include "timeutils.h"
 
 /**
  * @brief Map the machine pinfolist read-write; NULL on failure.
@@ -71,12 +72,11 @@ int pinfoscan_slot_open(const PROCESSINFOLIST *list, long pindex, pinfoscan_slot
         return -1;
     }
 
-    slot->pindex = pindex;
-    slot->pid    = pid;
-    slot->createtime_ns =
-        (int64_t) p->createtime.tv_sec * 1000000000LL + (int64_t) p->createtime.tv_nsec;
-    slot->pinfo = p;
-    slot->fd    = fd;
+    slot->pindex        = pindex;
+    slot->pid           = pid;
+    slot->createtime_ns = timespec_to_ns(p->createtime);
+    slot->pinfo         = p;
+    slot->fd            = fd;
     return 0;
 }
 
@@ -103,9 +103,7 @@ int pinfoscan_slot_stale(const PROCESSINFOLIST *list, const pinfoscan_slot_t *sl
     {
         return 1;
     }
-    int64_t ct = (int64_t) slot->pinfo->createtime.tv_sec * 1000000000LL +
-                 (int64_t) slot->pinfo->createtime.tv_nsec;
-    if (ct != slot->createtime_ns)
+    if (timespec_to_ns(slot->pinfo->createtime) != slot->createtime_ns)
     {
         return 1;
     }

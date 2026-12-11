@@ -10,11 +10,7 @@
 #include <string.h>
 
 #include "pinfoscan_ring.h"
-
-static inline int64_t pinfoscan_ts_ns(const struct timespec *t)
-{
-    return (int64_t) t->tv_sec * 1000000000LL + (int64_t) t->tv_nsec;
-}
+#include "timeutils.h"
 
 /**
  * @brief Derive the position of the last notification from tlm_futex (single load).
@@ -73,9 +69,9 @@ int pinfoscan_ring_copy(const PROCESSINFO *p,
     for (int j = 0; j < n; j++)
     {
         int idx               = (int) ((first + (uint64_t) j) % PROCESSINFO_NBtimer);
-        rows[j].ttrigger_ns   = pinfoscan_ts_ns(&p->ttrigger[idx]);
-        rows[j].texecstart_ns = pinfoscan_ts_ns(&p->texecstart[idx]);
-        rows[j].texecend_ns   = pinfoscan_ts_ns(&p->texecend[idx]);
+        rows[j].ttrigger_ns   = timespec_to_ns(p->ttrigger[idx]);
+        rows[j].texecstart_ns = timespec_to_ns(p->texecstart[idx]);
+        rows[j].texecend_ns   = timespec_to_ns(p->texecend[idx]);
     }
 
     __atomic_thread_fence(__ATOMIC_ACQUIRE);
