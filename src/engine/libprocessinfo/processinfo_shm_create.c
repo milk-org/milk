@@ -187,10 +187,9 @@ PROCESSINFO *processinfo_shm_create(const char *pname, int CTRLval)
     pinfo->timerindex      = 0;
     pinfo->timingbuffercnt = 0;
 
-    pinfo->tlm_futex           = 0;
-    pinfo->tlm_waiters         = 0;
-    pinfo->tlm_snap_timerindex = 0;
-    pinfo->tlm_snap_bufcnt     = 0;
+    pinfo->tlm_futex    = 0;
+    pinfo->tlm_waiters  = 0;
+    pinfo->tlm_snap_pos = 0;
 
     // disable timer limit feature
     pinfo->dtiter_limit_enable = 0;

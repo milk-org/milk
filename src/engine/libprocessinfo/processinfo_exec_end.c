@@ -24,8 +24,10 @@
 static void processinfo_tlm_notify(PROCESSINFO *processinfo)
 {
     // NB: not posix, but processinfo is not fully posix yet.
-    processinfo->tlm_snap_timerindex = processinfo->timerindex;
-    processinfo->tlm_snap_bufcnt     = processinfo->timingbuffercnt;
+    __atomic_store_n(&processinfo->tlm_snap_pos,
+                     processinfo->timingbuffercnt * PROCESSINFO_NBtimer +
+                         (uint64_t) processinfo->timerindex,
+                     __ATOMIC_RELAXED);
     __atomic_fetch_add(&processinfo->tlm_futex, 1, __ATOMIC_SEQ_CST);
     if (__atomic_load_n(&processinfo->tlm_waiters, __ATOMIC_SEQ_CST) != 0)
     {

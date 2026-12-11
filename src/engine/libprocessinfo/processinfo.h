@@ -181,8 +181,7 @@ typedef struct PROCESSINFO
     // telemetry notification (futex "A"), updated every PROCESSINFO_NBtimer/2 entries in exec_end
     uint32_t tlm_futex __attribute__((aligned(64))); // +1 per notification; seqlock for snapshot
     uint32_t tlm_waiters;                            // number of waiters (consumer inc/dec)
-    int      tlm_snap_timerindex;                    // timerindex at notification
-    uint64_t tlm_snap_bufcnt;                        // timingbuffercnt at notification
+    uint64_t tlm_snap_pos; // timingbuffercnt * PROCESSINFO_NBtimer + timerindex at notification
 
     long dtmedian_iter_ns; // median time offset between iterations [nanosec]
     long dtmedian_exec_ns; // median compute/busy time [nanosec]
