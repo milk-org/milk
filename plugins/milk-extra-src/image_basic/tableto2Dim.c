@@ -102,7 +102,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pos = (double *) malloc(sizeof(double) * 2);
     if (pos == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -114,7 +113,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     xarray = (double *) malloc(sizeof(double) * NBpts);
     if (xarray == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -122,7 +120,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     yarray = (double *) malloc(sizeof(double) * NBpts);
     if (yarray == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -130,14 +127,12 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     varray = (double *) malloc(sizeof(double) * NBpts);
     if (varray == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
 
     if ((fp = fopen(fname, "r")) == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("fopen() error");
         exit(0);
     }
@@ -189,7 +184,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_x     = (double *) malloc(sizeof(double) * NBnpt);
     if (pt_x == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -197,7 +191,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_y = (double *) malloc(sizeof(double) * NBnpt);
     if (pt_y == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -205,7 +198,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_val = (double *) malloc(sizeof(double) * NBnpt);
     if (pt_val == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -213,7 +205,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_coeff = (double *) malloc(sizeof(double) * NBnpt);
     if (pt_coeff == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -221,7 +212,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_coeff1 = (double *) malloc(sizeof(double) * NBnpt);
     if (pt_coeff1 == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -229,7 +219,6 @@ imageID basic_tableto2Dim(const char *__restrict fname,
     pt_val_cp = (float *) malloc(sizeof(float) * NBnpt);
     if (pt_val_cp == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }

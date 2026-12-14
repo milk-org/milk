@@ -170,7 +170,6 @@ install(
         ../libmilkscript/cli_calc_tokenizer.h
         cmdsettings.h
         ../../engine/libmilkcommon/milkDebugTools.h
-        ../libmilkscript/standalone_dependencies.h
         ../../engine/libprocessinfo/timeutils.h
   DESTINATION include/${SRCNAME})
 

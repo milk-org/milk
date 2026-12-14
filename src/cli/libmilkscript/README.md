@@ -83,7 +83,6 @@ dispatch stages before invoking registered CLI commands.
 - `milkscript_main.c` — Standalone `milkscript` entry
 - `milkscript_api.c` — Embedding API
 - `milkscript_stubs.c` — Stub implementations
-- `standalone_dependencies.c` — Standalone link helpers
 
 ## Build Tier
 

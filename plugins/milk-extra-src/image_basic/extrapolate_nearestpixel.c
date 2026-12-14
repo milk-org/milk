@@ -82,7 +82,6 @@ imageID basic_2Dextrapolate_nearestpixel(const char *__restrict IDin_name,
     long *maskii = (long *) malloc(sizeof(long) * NBmaskpts);
     if (maskii == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc error");
         exit(0);
     }
@@ -91,7 +90,6 @@ imageID basic_2Dextrapolate_nearestpixel(const char *__restrict IDin_name,
     long *maskjj = (long *) malloc(sizeof(long) * NBmaskpts);
     if (maskjj == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc error");
         exit(0);
     }

@@ -64,8 +64,6 @@ extern char  BuildFile[200]; // file name for source
 extern char  BuildDate[200];
 extern char  BuildTime[200];
 
-extern int C_ERRNO; // C errno (from errno.h)
-
 #    ifdef USE_NCURSES
 errno_t functionparameter_CTRLscreen(uint32_t mode,
                                      char    *fpsnamemask,
@@ -144,13 +142,6 @@ static inline errno_t TUI_exit()
 
 #    define MAX_NB_FRAMENAME_CHAR 500
 #    define MAX_NB_EXCLUSIONS 40
-
-// declare a boolean type "BOOL"
-// TRUE and FALSE improve code readability
-//
-typedef uint_fast8_t BOOL;
-#    define FALSE 0
-#    define TRUE 1
 
 #    define DATA_NB_MAX_COMMAND 2000
 #    define DATA_NB_MAX_MODULE 200

@@ -32,6 +32,14 @@ typedef long imageID;
 typedef long variableID;
 #endif
 
+// TRUE and FALSE improve code readability (guarded: ncurses defines them too)
+#ifndef FALSE
+#    define FALSE 0
+#endif
+#ifndef TRUE
+#    define TRUE 1
+#endif
+
 // basic success/failure codes
 #ifndef RETURN_SUCCESS
 #    define RETURN_SUCCESS 0

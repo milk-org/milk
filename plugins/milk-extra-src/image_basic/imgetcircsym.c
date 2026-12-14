@@ -66,7 +66,6 @@ imageID IMAGE_BASIC_get_circsym_component(const char *__restrict ID_name,
     float *dist = (float *) malloc(sizeof(float) * nb_step);
     if (dist == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -74,7 +73,6 @@ imageID IMAGE_BASIC_get_circsym_component(const char *__restrict ID_name,
     float *mean = (float *) malloc(sizeof(float) * nb_step);
     if (mean == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -82,7 +80,6 @@ imageID IMAGE_BASIC_get_circsym_component(const char *__restrict ID_name,
     float *rms = (float *) malloc(sizeof(float) * nb_step);
     if (rms == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -90,7 +87,6 @@ imageID IMAGE_BASIC_get_circsym_component(const char *__restrict ID_name,
     long *counts = (long *) malloc(sizeof(long) * nb_step);
     if (counts == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }

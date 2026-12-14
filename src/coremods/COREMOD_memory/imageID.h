@@ -5,7 +5,10 @@
 #ifndef IMAGEID_H
 #define IMAGEID_H
 
-#include "CLIcore.h"
+#include "libmilkdata/milkdata.h"
+#include "read_shmim.h"
+#include "create_image.h"
+#include "delete_image.h"
 #include "image_ID.h"
 #include <string.h>
 #include <stdlib.h>

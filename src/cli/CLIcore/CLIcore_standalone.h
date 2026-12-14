@@ -67,7 +67,6 @@ static char    SrcDir[200] __attribute__((unused));
 static char    BuildFile[200] __attribute__((unused));
 static char    BuildDate[200] __attribute__((unused));
 static char    BuildTime[200] __attribute__((unused));
-static int     C_ERRNO __attribute__((unused));
 static uid_t   euid_real __attribute__((unused));
 static uid_t   euid_called __attribute__((unused));
 static uid_t   suid __attribute__((unused));
@@ -78,10 +77,6 @@ static uint8_t TYPESIZE[32] __attribute__((unused));
 /* =====================================
  * Type definitions
  * ===================================== */
-
-typedef uint_fast8_t BOOL;
-#define FALSE 0
-#define TRUE 1
 
 #define DATA_NB_MAX_COMMAND 1
 #define DATA_NB_MAX_MODULE 1

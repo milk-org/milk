@@ -131,7 +131,6 @@ install(
         CLIcore_utils.h
         cli_calc_parser.h
         cli_calc_tokenizer.h
-        standalone_dependencies.h
         script_includes.h
         milkscript.h
   DESTINATION include/${SRCNAME})
