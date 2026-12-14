@@ -18,14 +18,12 @@
 #include <stdint.h>
 #include <unistd.h> // getpid()
 
+#include "COREMOD_memory/find_streams.h"
+
 
 #define STRINGLENMAX 32
 
 #define streamNBID_MAX 10000
-#define streamOpenNBpid_MAX 100
-
-#define STRINGMAXLEN_STREAMINFO_NAME 100
-
 #define PIDnameStringLen 12
 
 
@@ -34,7 +32,6 @@
 
 #define STRINGLENMAX 32
 
-#define streamOpenNBpid_MAX 100
 #define nameNBchar 100
 #define PIDnameStringLen 12
 
@@ -60,44 +57,6 @@
 #define PRINT_PID_FORCE_NOUPSTREAM 1
 
 #define NO_DOWNSTREAM_INDEX 100
-
-
-typedef struct
-{
-    char sname[STRINGMAXLEN_STREAMINFO_NAME]; // stream name
-    int  SymLink;
-
-    // if stream is sym link, resolve link name
-    char linkname[STRINGMAXLEN_STREAMINFO_NAME];
-
-    // ISIO return value from command
-    // ImageStreamIO_read_sharedmem_image_toIMAGE
-    int ISIOretval;
-
-    imageID ID;
-
-    pid_t streamOpenPID[streamOpenNBpid_MAX];
-    int   streamOpenPID_cnt;
-    int   streamOpenPID_cnt1; // number of processes accessing stream
-    int   streamOpenPID_status;
-
-    int datatype;
-
-    double updatevalue; // higher value = more actively recent updates [Hz]
-    double updatevalue_frozen;
-
-    long long cnt0; // used to check if cnt0 has changed
-    long      deltacnt0;
-    int       erased;
-
-    double last_wave_t; /* CLOCK_MONOTONIC seconds of last deltacnt0 != 0 */
-
-    /* 1-second block average of update frequency */
-    uint64_t cnt0_avg_start; /* cnt0 at start of current 1-s window */
-    double   t_avg_start;    /* CLOCK_MONOTONIC time of window start */
-    double   frequ_disp;     /* averaged Hz displayed in TUI */
-
-} STREAMINFO;
 
 
 typedef struct
@@ -142,11 +101,11 @@ extern "C"
 #endif
 
 #ifndef __STDC_LIB_EXT1__
-    typedef int errno_t;
+typedef int errno_t;
 #endif
 
-    /** Main TUI entry point — runs until user presses 'x' or SIGINT */
-    errno_t streamCTRL_CTRLscreen(void);
+/** Main TUI entry point — runs until user presses 'x' or SIGINT */
+errno_t streamCTRL_CTRLscreen(void);
 
 #ifdef __cplusplus
 }

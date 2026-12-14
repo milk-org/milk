@@ -168,7 +168,6 @@ install(
   FILES CLIcore.h
         ../libmilkscript/cli_calc_parser.h
         ../libmilkscript/cli_calc_tokenizer.h
-        cmdsettings.h
         ../../engine/libmilkcommon/milkDebugTools.h
         ../../engine/libprocessinfo/timeutils.h
   DESTINATION include/${SRCNAME})
@@ -196,7 +195,6 @@ add_executable(
   ../streamCTRL/streamCTRL_TUI_render_stream_rows.c
   ../streamCTRL/streamCTRL_TUI_render_footer.c
   ../streamCTRL/streamCTRL_TUI_input.c
-  ../streamCTRL/streamCTRL_find_streams.c
   ../streamCTRL/streamCTRL_print_inode.c
   ../streamCTRL/streamCTRL_print_procpid.c
   ../streamCTRL/streamCTRL_print_trace.c
@@ -204,8 +202,9 @@ add_executable(
   ../streamCTRL/streamCTRL_utilfuncs.c
   ../streamCTRL/streamCTRL_TUIcompat.c)
 
-target_link_libraries(milk-streamCTRL PUBLIC ImageStreamIO milkprocessinfo m rt
-                                             pthread)
+# find_streams() comes from milkCOREMODmemory, which also provides its include path
+target_link_libraries(milk-streamCTRL PUBLIC ImageStreamIO milkprocessinfo milkCOREMODmemory m
+                                             rt pthread)
 target_include_directories(
   milk-streamCTRL
   PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)

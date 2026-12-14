@@ -19,7 +19,7 @@
 #include "milk_runnable.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 
-#include "streamCTRL_find_streams.h"
+#include "find_streams.h"
 
 #include "image_ID.h"
 #include "read_shmim.h"

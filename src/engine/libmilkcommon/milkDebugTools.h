@@ -27,10 +27,8 @@ typedef int errno_t;
 #endif
 
 // Basic types used throughout the project
-#ifndef _IMGID_H
 typedef long imageID;
 typedef long variableID;
-#endif
 
 // TRUE and FALSE improve code readability (guarded: ncurses defines them too)
 #ifndef FALSE

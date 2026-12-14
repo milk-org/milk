@@ -37,7 +37,6 @@ milk_runnable_module_usage(
   ${LIBNAME}
   INCLUDES
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/..>
-    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/cli/streamCTRL>
     $<INSTALL_INTERFACE:include>)
 target_link_libraries(
   ${LIBNAME}

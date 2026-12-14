@@ -24,7 +24,7 @@
 #include "read_shmim.h"
 #include "read_shmimall.h"
 
-#include "streamCTRL_find_streams.h"
+#include "find_streams.h"
 
 
 /* ================================================================

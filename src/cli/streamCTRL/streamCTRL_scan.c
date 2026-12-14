@@ -24,7 +24,7 @@
 #include "streamCTRL_defs.h"
 
 #include "streamCTRL_TUI.h"
-#include "streamCTRL_find_streams.h"
+#include "COREMOD_memory/find_streams.h"
 #include "streamCTRL_utilfuncs.h"
 
 
