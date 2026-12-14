@@ -6,7 +6,7 @@
 #
 # milk_add_runnable_module(<LIBNAME> SOURCES <files...> [LINK_LIBS <libs...>] [COREMOD])
 #
-#   Compiles the sources ONCE (OBJECT library <LIBNAME>_objs, PIC, -DMILK_NO_CLI)
+#   Compiles the sources ONCE (OBJECT library <LIBNAME>_objs, PIC)
 #   and builds from those objects
 #     - the shared library <LIBNAME> (loaded by the CLI, linked by the fpsexecs),
 #     - <LIBNAME>_static when USE_STATIC_LTO is ON.
@@ -151,11 +151,10 @@ function(_milk_target_source_files target out)
 endfunction()
 
 
-# OBJECT library <objs>: PIC, -DMILK_NO_CLI, framework libs <libs>, extensions, PGO
+# OBJECT library <objs>: PIC, framework libs <libs>, extensions, PGO
 function(_milk_runnable_make_objects objs libs)
   add_library(${objs} OBJECT ${ARGN})
   set_target_properties(${objs} PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_compile_definitions(${objs} PRIVATE MILK_NO_CLI)
   target_include_directories(
     ${objs}
     PRIVATE ${CMAKE_SOURCE_DIR}/src

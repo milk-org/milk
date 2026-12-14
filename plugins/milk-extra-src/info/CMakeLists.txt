@@ -44,11 +44,9 @@ if(USE_CLI)
   add_executable(stream-monproc-disp bin/stream-monproc-disp.c
                                      stream_monproc_shm.c)
   target_link_libraries(stream-monproc-disp milkdata milkfps milkcomputeunit ImageStreamIO m)
-  target_compile_definitions(stream-monproc-disp PRIVATE MILK_NO_CLI)
   target_include_directories(
     stream-monproc-disp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
-                                ${CMAKE_SOURCE_DIR}/src/engine/libfps
-                                ${CMAKE_SOURCE_DIR}/src/cli/CLIcore)
+                                ${CMAKE_SOURCE_DIR}/src/engine/libfps)
   install(TARGETS stream-monproc-disp DESTINATION bin)
 
   add_executable(milk-shmimmon bin/milk-shmimmon.c)

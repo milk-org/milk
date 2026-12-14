@@ -25,11 +25,9 @@ link_directories(${milk_LIBRARY_DIR})
 set(MILK_LIBS milk::milkCOREMODmemory milk::milkcomputeunit milk::milkfps milk::milkprocessinfo
               milk::milkdata ImageStreamIO::ImageStreamIO m)
 
-# Module: both runnables, compiled once with MILK_NO_CLI; loaded by the CLI and linked by the
-# fpsexecs
+# Module: both runnables, compiled once; loaded by the CLI and linked by the fpsexecs
 add_library(example03fps SHARED example03fps_module.c processor.c writer.c)
 set_target_properties(example03fps PROPERTIES PREFIX "")
-target_compile_definitions(example03fps PRIVATE MILK_NO_CLI)
 target_include_directories(example03fps PUBLIC ${MILK_INC})
 target_link_libraries(example03fps PUBLIC ${MILK_LIBS})
 

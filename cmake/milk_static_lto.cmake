@@ -45,7 +45,6 @@ function(milk_add_static_lto LIBNAME)
         add_library(${_static} STATIC ${_sources})
     endif()
     set_target_properties(${_static} PROPERTIES OUTPUT_NAME ${LIBNAME})
-    target_compile_definitions(${_static} PRIVATE MILK_NO_CLI)
     target_include_directories(
         ${_static}
         PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

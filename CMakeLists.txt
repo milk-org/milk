@@ -242,7 +242,7 @@ if(NOT EXISTS "${PROJECT_SOURCE_DIR}/src/engine/ImageStreamIO/CMakeLists.txt")
   )
 endif()
 
-# Needed for finding CLICore.h / CLICore_standalone.h for both USE_CLI={ON,OFF} builds.
+# Needed for finding CLIcore.h for both USE_CLI={ON,OFF} builds.
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/src/cli
     ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore
