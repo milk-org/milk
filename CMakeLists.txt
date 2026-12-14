@@ -254,11 +254,7 @@ if(USE_CLI)
   list(APPEND libsrcdir src/cli/CLIcore)
   list(APPEND libname CLIcore)
 else()
-  # Without CLI, modules use CLIcore_standalone.h stubs via the MILK_NO_CLI
-  # compile definition.
-  add_definitions(-DMILK_NO_CLI)
-  # Provide CLI header paths so modules can find CLIcore.h (which redirects to
-  # standalone stubs)
+  # Header paths for modules built without the CLI
   include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/streamCTRL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tui/procCTRL
@@ -272,18 +268,9 @@ else()
     ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods
     ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_memory
     ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_iofits)
-  install(FILES src/cli/CLIcore/CLIcore.h src/cli/CLIcore/CLIcore_standalone.h
-    src/cli/CLIcore/cmdsettings.h
-    DESTINATION include/CommandLineInterface)
-  # timeutils.h, milkDebugTools.h, and IMGID.h have moved to their respective
-  # engine modules (libprocessinfo, libmilkcommon, libfps) which install them
-  # unconditionally via their own CMakeLists.txt targets.
-  install(FILES src/cli/CLIcore/CLIcore/CLIcore_checkargs.h
-    DESTINATION include/CommandLineInterface/CLIcore)
   # Create an INTERFACE library target named CLIcore so that existing
   # target_link_libraries(... CLIcore) calls in plugin CMakeLists work without
-  # modification. The INTERFACE target provides header paths only;
-  # CLIcore_standalone.h stubs handle all symbols.
+  # modification. The INTERFACE target provides header paths only.
   add_library(CLIcore INTERFACE)
   target_include_directories(
     CLIcore

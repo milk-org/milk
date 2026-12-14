@@ -73,9 +73,7 @@ typedef struct
 
 extern PROCESSINFOLIST *pinfolist;
 
-#ifndef MILK_NO_CLI
-extern pid_t CLIPID;
-#endif
+extern pid_t CLIPID; // command line interface PID
 
 /**
  *
