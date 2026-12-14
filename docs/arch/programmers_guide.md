@@ -154,7 +154,7 @@ Working example with several units per file: `plugins/test-src/runnabletest`.
 - **fpsexec:** `EXPORT_FPSEXEC(milk, "id", unit);` on its own line. CMake scans the module sources and
   generates a minimal `main()` per id (`milk_runnable_main()`), built as `<prefix>-fpsexec-<id>`
   (prefix `milk` or `cacao`).
-- **CMake:** `milk_add_runnable_module()` compiles the sources once (`-DMILK_NO_CLI`, PIC) into an object
+- **CMake:** `milk_add_runnable_module()` compiles the sources once (PIC) into an object
   library feeding the shared library (and `_static` under `USE_STATIC_LTO`); `milk_add_fpsexec_stubs()`
   creates the executables. PGO/LTO are therefore per module. See `cmake/milk_runnable.cmake`.
 - Processinfo loops use `MILK_PROCINFO_INIT/LOOPSTART/END(self)`.
@@ -192,9 +192,8 @@ Standalones are specifically designed to execute one compute unit in isolation w
 
 ### Header Hierarchy
 
-Runnable sources include `milk_runnable.h` first; they never include `CLIcore.h` directly. The module
-objects are compiled once with `-DMILK_NO_CLI`, which redirects the full-CLI headers to a
-lightweight stub header (`CLIcore_standalone.h`).
+Runnable sources include `milk_runnable.h` first; they never include `CLIcore.h`. Module objects are
+compiled once and depend on engine headers only, so the same objects serve the CLI and the fpsexecs.
 
 | Header                   | Provides                                                                                             | When to use                              |
 | ------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -250,10 +249,9 @@ explicitly only if the unit needs a module-specific one.
 <details markdown="1">
 <summary><b>Compile-Time Guards</b></summary>
 
-| Macro         | Set by                  | Effect                                         |
-| ------------- | ----------------------- | ---------------------------------------------- |
-| `MILK_NO_CLI` | CMake (`-DMILK_NO_CLI`) | Excludes CLI code, uses `CLIcore_standalone.h` |
-| `USE_CLI`     | CMake option            | Controls whether CLI targets are built         |
+| Macro     | Set by       | Effect                                 |
+| --------- | ------------ | -------------------------------------- |
+| `USE_CLI` | CMake option | Controls whether CLI targets are built |
 
 </details>
 
