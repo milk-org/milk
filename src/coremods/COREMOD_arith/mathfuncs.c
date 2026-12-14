@@ -27,12 +27,8 @@
  *    float arithmetic (add, sub, mult, div)
  */
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#    include "COREMOD_memory/COREMOD_memory.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#endif // complex types
+#include "libmilkdata/milkdata.h"
+#include "COREMOD_memory/COREMOD_memory.h"
 #include <math.h>
 
 /* ============================================================

@@ -24,14 +24,10 @@
 #include <stdbool.h>
 #include <unistd.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#    include "milkDebugTools.h"
-#    include "computeunit.h"
-#    include "ImageStreamIO/ImageStreamIO.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
+#include "computeunit.h"
+#include "ImageStreamIO/ImageStreamIO.h"
 
 // Flags for SVD computations
 #define COMPSVD_SKIP_BIGMAT 0x1UL

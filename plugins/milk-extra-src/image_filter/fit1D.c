@@ -12,27 +12,18 @@
 
 #include <math.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#    include "COREMOD_memory/COREMOD_memory.h"
-#else
-#    include <stdio.h>
-#    include <stdlib.h>
-#    include <string.h>
-#    include <math.h>
-#    include <stdint.h>
-#    include <stdbool.h>
-#    include <unistd.h>
-
-#    ifdef MILK_NO_CLI
-#        include "CLIcore_standalone.h"
-#    else
-#        include "libmilkdata/milkdata.h"
-#        include "milkDebugTools.h"
-#        include "computeunit.h"
-#        include "ImageStreamIO/ImageStreamIO.h"
-#    endif
-#endif
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <unistd.h>
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
+#include "computeunit.h"
+#include "ImageStreamIO/ImageStreamIO.h"
+#include "COREMOD_memory/COREMOD_memory.h"
 #include "statistic/statistic.h"
 
 int filter_fit1D(const char *__restrict fname, long NBpts)
