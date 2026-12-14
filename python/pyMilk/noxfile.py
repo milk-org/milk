@@ -1,8 +1,9 @@
 import os, sys
+import pathlib
+import re
+import subprocess
 import nox
 import shutil
-import subprocess
-from pathlib import Path
 
 nox.options.error_on_missing_interpreters = False
 nox.options.reuse_existing_virtualenvs = True
@@ -15,51 +16,30 @@ os.environ["PYMILK_ENGINE"] = "BUNDLED"
 os.environ.pop("MILK_INSTALLDIR", None)
 
 
-def _imagestreamio_has_cuda(session: nox.Session) -> bool:
-    result = subprocess.run(
-        [
-            f"{session.bin}/python",
+def install_cupy_if_cuda(session: nox.Session) -> None:
+    """Install the cupy wheel matching nvcc if the installed pyMilk has CUDA; set CUDA_PATH."""
+    # Not from the project dir: its pyMilk/ would shadow the install.
+    with session.chdir(session.create_tmp()):
+        out = session.run(
+            "python",
             "-c",
-            "from pyMilk.interfacing.shm import IMAGESTREAMIO_HAVE_CUDA; raise SystemExit(not IMAGESTREAMIO_HAVE_CUDA)",
-        ],
-        capture_output=True,
-        cwd=session.create_tmp(),  # Not the project dir: its pyMilk/ would shadow the install.
+            "from pyMilk.interfacing.shm import IMAGESTREAMIO_HAVE_CUDA as c; print(int(c))",
+            silent=True,
+        )
+    if not out or out.strip() != "1":
+        return
+    nvcc = shutil.which("nvcc")
+    version = (
+        subprocess.run([nvcc, "--version"], capture_output=True, text=True).stdout
+        if nvcc
+        else ""
     )
-    return result.returncode == 0
-
-
-def _cupy_package() -> str:
-    """Return the cupy wheel and the minimal NVRTC headers package for the installed CUDA version.
-
-    `cupy-cuda{N}x` is the fast pre-built wheel, but NVRTC needs compiler
-    headers at runtime to JIT-compile kernels.  Instead of pulling the full
-    toolkit via `cupy-cuda{N}x[ctk]`, we install only `nvidia-cuda-nvcc-cu{N}`
-    which is the single pip package that provides those headers — much smaller.
-
-    Falls back to plain 'cupy' if the CUDA version cannot be determined.
-    """
-    result = subprocess.run(["nvcc", "--version"], capture_output=True, text=True)
-    if result.returncode == 0:
-        for line in result.stdout.splitlines():
-            # e.g. "Cuda compilation tools, release 12.2, V12.2.140"
-            if "release" in line:
-                major = line.split("release")[1].strip().split(".")[0]
-                return f"cupy-cuda{major}x"
-    return "cupy"
-
-
-def _cuda_root() -> str | None:
-    result = subprocess.run(["which", "nvcc"], capture_output=True, text=True)
-    if result.returncode == 0:
+    # e.g. "Cuda compilation tools, release 12.2, V12.2.140"
+    m = re.search(r"release (\d+)", version)
+    session.install(f"cupy-cuda{m[1]}x" if m else "cupy")
+    if nvcc:
         # nvcc lives at $CUDA_ROOT/bin/nvcc
-        return str(Path(result.stdout.strip()).parent.parent)
-    return None
-
-
-def _set_cuda_env(session: nox.Session) -> None:
-    cuda_root = _cuda_root()
-    if cuda_root and not session.env.get("CUDA_PATH"):
-        session.env["CUDA_PATH"] = cuda_root
+        session.env.setdefault("CUDA_PATH", str(pathlib.Path(nvcc).parents[1]))
 
 
 """
@@ -99,11 +79,8 @@ def tests_editable_inner_outer(session: nox.Session):
 
     session.install("pytest", "pyright")
     session.install("-e", ".")
-    # session.install("pyright") # why pyright twice ????
 
-    if _imagestreamio_has_cuda(session):
-        session.install(_cupy_package())
-        _set_cuda_env(session)
+    install_cupy_if_cuda(session)
 
     # Run tests from inside the project root
     session.run("pytest")
@@ -142,9 +119,7 @@ def tests_non_editable_inner_and_outer(session: nox.Session):
     session.install("pytest")
     session.install(".")
 
-    if _imagestreamio_has_cuda(session):
-        session.install(_cupy_package())
-        _set_cuda_env(session)
+    install_cupy_if_cuda(session)
 
     # Change cwd to something else...
     # Otherwise name collision with the source folder, rather than the install in the venv.
@@ -184,9 +159,7 @@ def tests_run_coverage(session: nox.Session):
         fname = pathlib.Path(file).name
         shutil.copyfile(file, f"pyMilk/{fname}")
 
-    if _imagestreamio_has_cuda(session):
-        session.install(_cupy_package())
-        _set_cuda_env(session)
+    install_cupy_if_cuda(session)
 
     session.run("coverage", "run")
     session.run("coverage", "report")  # TODO where html??
