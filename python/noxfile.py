@@ -94,22 +94,24 @@ def milk_build(
         session.run(*(f"make -j 30 install").split(), external=True, silent=True)
 
     session.chdir(tmp_dir)
+    milk_installdir = tmp_dir + "/milk-1.03.00"
 
     # Add default path's that the nox session doesn't see, but subprocessing to system tools
     # may require them (e.g. lsmod to detect nvidia driver)
     DEFAULT_PATHS = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
     session.env["PATH"] = (
-        tmp_dir + "/milk-1.03.00/bin:" + DEFAULT_PATHS + session.env.get("PATH", "")
+        f"{milk_installdir}/bin:{session.env.get('PATH', '')}:{DEFAULT_PATHS}"
     )  # type: ignore
     session.env["LD_LIBRARY_PATH"] = (
-        tmp_dir + "/milk-1.03.00/lib:" + session.env.get("LD_LIBRARY_PATH", "")
+        milk_installdir + "/lib:" + session.env.get("LD_LIBRARY_PATH", "")
     )  # type: ignore
-    session.env["MILK_INSTALLDIR"] = tmp_dir + "/milk-1.03.00"
+    session.env["MILK_INSTALLDIR"] = milk_installdir
 
     # pyMilk from the source tree, against the milk just installed (SYSTEM engine).
     session.install(
-        str(PROJECT_ROOT / "python" / "pyMilk"), env={"PYMILK_ENGINE": "SYSTEM"}
+        str(PROJECT_ROOT / "python" / "pyMilk"),
+        env={"PYMILK_ENGINE": "SYSTEM", **({} if use_cuda else {"CUDA_ROOT": None})},
     )
 
 
