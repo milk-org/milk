@@ -74,7 +74,7 @@ set(MILKSCRIPT_SOURCES
 
 add_library(milkscript SHARED ${MILKSCRIPT_SOURCES})
 
-if(USE_CFITSIO AND ${CFITSIO_FOUND})
+if(USE_CFITSIO AND CFITSIO_FOUND)
   link_directories(${CFITSIO_LIBRARY_DIRS})
   target_compile_definitions(milkscript PUBLIC USE_CFITSIO=1)
   target_include_directories(milkscript PUBLIC ${CFITSIO_INCLUDE_DIRS})

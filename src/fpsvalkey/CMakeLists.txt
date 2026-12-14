@@ -33,7 +33,7 @@ endif()
 message(STATUS "MILK_SRC:   ${MILK_SRC}")
 message(STATUS "MILK_BUILD: ${MILK_BUILD}")
 
-if(NOT EXISTS "${MILK_SRC}/src/libfps/fps.h")
+if(NOT EXISTS "${MILK_SRC}/src/engine/libfps/fps.h")
   message(FATAL_ERROR "Cannot find milk source tree. "
                       "Set -DMILK_SRC=/path/to/milk")
 endif()
@@ -54,17 +54,18 @@ target_include_directories(
   milk-fps-valkey
   PRIVATE ${VALKEY_INCLUDE_DIRS}
           ${MILK_SRC}/src
-          ${MILK_SRC}/src/libfps
-          ${MILK_SRC}/src/CommandLineInterface
-          ${MILK_SRC}/src/CommandLineInterface/CLIcore
-          ${MILK_SRC}/src/ImageStreamIO
-          ${MILK_SRC}/src/libprocessinfo
-          ${MILK_BUILD})
+          ${MILK_SRC}/src/engine
+          ${MILK_SRC}/src/engine/libfps
+          ${MILK_SRC}/src/engine/libcomputeunit
+          ${MILK_SRC}/src/engine/ImageStreamIO
+          ${MILK_SRC}/src/engine/libprocessinfo
+          ${MILK_SRC}/src/engine/libmilkcommon
+          ${MILK_BUILD}/config)
 
 # link against built milk libraries
 target_link_directories(
-  milk-fps-valkey PRIVATE ${VALKEY_LIBRARY_DIRS} ${MILK_BUILD}/src/libfps
-  ${MILK_BUILD}/src/libprocessinfo ${MILK_BUILD}/src/ImageStreamIO)
+  milk-fps-valkey PRIVATE ${VALKEY_LIBRARY_DIRS} ${MILK_BUILD}/src/engine/libfps
+  ${MILK_BUILD}/src/engine/libprocessinfo ${MILK_BUILD}/src/engine/ImageStreamIO)
 
 target_link_libraries(
   milk-fps-valkey

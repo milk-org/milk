@@ -243,23 +243,17 @@ if(NOT EXISTS "${PROJECT_SOURCE_DIR}/src/engine/ImageStreamIO/CMakeLists.txt")
 endif()
 
 if(USE_CLI)
-  include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore/CLIcore)
-
   list(APPEND libsrcdir src/cli/libmilkscript)
   list(APPEND libname milkscript)
 
   list(APPEND libsrcdir src/cli/CLIcore)
   list(APPEND libname CLIcore)
-else()
-  # Deprecated alias, kept so that out-of-tree target_link_libraries(... CLIcore) /
-  # milk::CLIcore still configure without the CLI: engine libraries only, no CLI headers.
-  add_library(CLIcore INTERFACE)
-  target_link_libraries(CLIcore INTERFACE milkcomputeunit milkfps milkprocessinfo milkdata)
-  install(TARGETS CLIcore EXPORT milkTargets)
 endif()
+
+# Engine libraries in one target, for out-of-tree target_link_libraries(... milkengine)
+add_library(milkengine INTERFACE)
+target_link_libraries(milkengine INTERFACE milkcomputeunit milkfps milkprocessinfo milkdata)
+install(TARGETS milkengine EXPORT milkTargets)
 
 list(APPEND libsrcdir src/engine/ImageStreamIO)
 list(APPEND libname ImageStreamIO m)

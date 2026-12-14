@@ -158,14 +158,8 @@ function(_milk_runnable_make_objects objs libs)
   target_include_directories(
     ${objs}
     PRIVATE ${CMAKE_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/src/cli/CLIcore
-            ${CMAKE_SOURCE_DIR}/src/cli/CLIcore/CLIcore
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/..)
-  if(TARGET CLIcore)
-    target_include_directories(
-      ${objs} PRIVATE $<TARGET_PROPERTY:CLIcore,INTERFACE_INCLUDE_DIRECTORIES>)
-  endif()
   target_link_libraries(${objs} PUBLIC ${libs})
   milk_apply_extensions(${objs})
   milk_pgo_target(${objs})
