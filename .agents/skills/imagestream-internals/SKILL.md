@@ -1,7 +1,6 @@
 ---
 name: imagestream-internals
-description: Deep reference for ImageStreamIO shared
-  memory streams, semaphore protocol, and data layout
+description: Deep reference for ImageStreamIO shared memory streams, semaphore protocol, and data layout
 ---
 
 # ImageStreamIO Internals
@@ -258,8 +257,7 @@ typedef struct {
 ### How Ancestry Propagates
 
 When a compute unit calls
-`processinfo_update_output_stream(processinfo,
-output_image, input_image)`, the function:
+`processinfo_update_output_stream(processinfo, output_image, input_image)`, the function:
 
 1. Writes `streamproctrace[0]` on the output
    with the current process's PID, trigger
