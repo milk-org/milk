@@ -958,11 +958,10 @@ uint32_t RegisterCLIcmd(CLICMDDATA CLIcmddata, errno_t (*CLIfptr)())
     data.cmd[data.NBcmd].cmdsettings.procinfo_loopcntMax    = 1;
     data.cmd[data.NBcmd].cmdsettings.procinfo_MeasureTiming = 1;
 
-    data.cmd[data.NBcmd].cmdsettings.triggerdelay.tv_sec  = 0;
-    data.cmd[data.NBcmd].cmdsettings.triggerdelay.tv_nsec = 0;
+    data.cmd[data.NBcmd].cmdsettings.triggerdelay = (struct timespec) { 0 };
 
-    data.cmd[data.NBcmd].cmdsettings.triggertimeout.tv_sec  = 1;
-    data.cmd[data.NBcmd].cmdsettings.triggertimeout.tv_nsec = 0;
+    // 0 = library default (2 s), resolved in processinfo_waitoninputstream_init
+    data.cmd[data.NBcmd].cmdsettings.triggertimeout = (struct timespec) { 0 };
 
     data.NBcmd++;
 

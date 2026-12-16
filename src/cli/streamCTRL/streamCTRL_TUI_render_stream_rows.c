@@ -639,6 +639,14 @@ void streamCTRL__render_stream_rows(streamCTRLarg_struct        *streamCTRLdata,
                             snprintf(string, stringlen, "(%7lu DL ", inode);
                             break;
 
+                        case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+                            snprintf(string, stringlen, "(%7lu CK ", inode);
+                            break;
+
+                        case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
+                            snprintf(string, stringlen, "(%7lu SP ", inode);
+                            break;
+
                         default:
                             snprintf(string, stringlen, "(%7lu ?? ", inode);
                             break;

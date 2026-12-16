@@ -15,6 +15,9 @@ See also: [Programmer's Guide](../arch/programmers_guide.md) · [Writing Docs](w
 - **Short Lines:** Keep lines short, generally **no more than 100 characters**.
 - **Scope limitation:** Use code blocks (`{ ... }`) to reduce the scope of variables as much as
   possible.
+- **Arrow for single objects:** Dereference a pointer to a single object with `->`, never with a
+  `[0]` index: write `image->md->cnt0`, not `image->md[0].cnt0`. Index a pointer only when it
+  addresses an array. Applies to new and modified code.
 
 ## Function Signatures
 

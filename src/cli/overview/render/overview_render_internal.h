@@ -165,6 +165,10 @@ static inline const char *render_trigmode_label(int mode)
         return "SMP";
     case 6:
         return "CN2";
+    case 7:
+        return "CLK";
+    case 8:
+        return "SPR";
     default:
         return " - ";
     }

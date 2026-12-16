@@ -137,6 +137,17 @@ errno_t streamCTRL_print_SPTRACE_details(IMAGE   *streamCTRLimages,
                         Disp_type_NBchar - 1, "CNT2");
             break;
 
+        case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+            TUI_printfw("%d%*s", streamCTRLimages[ID].streamproctrace[spti].triggermode,
+                        Disp_type_NBchar - 1, "CLOK");
+            break;
+
+        case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
+            TUI_printfw("%d%*s", streamCTRLimages[ID].streamproctrace[spti].triggermode,
+                        Disp_type_NBchar - 4, "SPRD");
+            TUI_printfw(" %2d", sem);
+            break;
+
         default:
             TUI_printfw("%d%*s", streamCTRLimages[ID].streamproctrace[spti].triggermode,
                         Disp_type_NBchar - 1, "UNKN");

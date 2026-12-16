@@ -10,6 +10,8 @@
 
 #include "fps_modulevars_resync.h"
 #include "fps_GetParamIndex.h"
+#include "processtools_trigger.h"
+#include "timeutils.h"
 
 
 /**
@@ -261,6 +263,44 @@ errno_t fpsresync_modvar_to_fps(FPS *fps, FPS_CLI_BINDING *bindings, int nb_b)
 
         // Count our own write only, so that one landing in between is not marked as seen.
         b->_fps_last_cnt += sync_local_to_fps(fps, b->_fps_pindex, b);
+    }
+
+    return RETURN_SUCCESS;
+}
+
+
+/** @brief Per-iteration resync of FPS trigger/loop settings into processinfo
+ *
+ * Called at the top of each loop iteration. Uses the cached fps->cmdset.*ptr
+ * pointers (cheap), unlike fps_to_processinfo(), which does name lookups at setup.
+ * A triggertimeout of 0/0 maps to PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS.
+ */
+errno_t fpsresync_fps_to_processinfo(FPS *fps, PROCESSINFO *processinfo)
+{
+    if (fps->cmdset.triggermodeptr != NULL)
+    {
+        // changing this at runtime is unsupported
+        processinfo->triggermode = *fps->cmdset.triggermodeptr;
+    }
+    if (fps->cmdset.procinfo_loopcntMax_ptr != NULL)
+    {
+        processinfo->loopcntMax = *fps->cmdset.procinfo_loopcntMax_ptr;
+    }
+    if (fps->cmdset.triggerdelayptr != NULL)
+    {
+        processinfo->triggerdelay = fps->cmdset.triggerdelayptr[0];
+    }
+    if (fps->cmdset.triggertimeoutptr != NULL)
+    {
+        if (fps->cmdset.triggertimeoutptr->tv_sec == 0 &&
+            fps->cmdset.triggertimeoutptr->tv_nsec == 0)
+        {
+            processinfo->triggertimeout = ns_to_timespec(PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS);
+        }
+        else
+        {
+            processinfo->triggertimeout = *fps->cmdset.triggertimeoutptr;
+        }
     }
 
     return RETURN_SUCCESS;

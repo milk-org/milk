@@ -40,30 +40,7 @@
 #    define CLOCK_MILK CLOCK_ISIO
 #endif
 
-/* timespec_diff - compute end - start, borrowed from libprocessinfo */
-static inline struct timespec sc_timespec_diff(struct timespec start, struct timespec end)
-{
-    struct timespec result;
-    if ((end.tv_nsec - start.tv_nsec) < 0)
-    {
-        result.tv_sec  = end.tv_sec - start.tv_sec - 1;
-        result.tv_nsec = end.tv_nsec - start.tv_nsec + 1000000000L;
-    }
-    else
-    {
-        result.tv_sec  = end.tv_sec - start.tv_sec;
-        result.tv_nsec = end.tv_nsec - start.tv_nsec;
-    }
-    return result;
-}
-
-/*
- * Alias timespec_diff to the local inline implementation so that
- * scan.c continues to compile without linking libprocessinfo.
- */
-#ifndef timespec_diff
-#    define timespec_diff(s, e) sc_timespec_diff((s), (e))
-#endif
+#include "timeutils.h"
 
 
 /* =========================================================

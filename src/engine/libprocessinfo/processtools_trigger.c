@@ -13,9 +13,301 @@
 #include "processtools_trigger.h"
 #include "ImageStreamIO/ImageStreamIO.h"
 
-#ifndef CLOCK_MILK
-#    define CLOCK_MILK CLOCK_REALTIME
-#endif
+
+// SEMAPHORE_PREDICT: wake this long before the predicted frame, then spin this long at most
+#define TRIG_PREDICT_MARGIN_NS 50000
+#define TRIG_PREDICT_SPIN_NS 200000
+
+/** @brief Return 1 if the trigger mode is driven by a trigger image (cnt or semaphore) */
+int trig_mode_is_image_based(int triggermode)
+{
+    switch (triggermode)
+    {
+    case PROCESSINFO_TRIGGERMODE_CNT0:
+    case PROCESSINFO_TRIGGERMODE_CNT1:
+    case PROCESSINFO_TRIGGERMODE_CNT2:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* Per-mode waiters: _trig_wait_<mode>(processinfo, image)
+ *  pre:  processinfo->triggerstatus == PROCESSINFO_TRIGGERSTATUS_WAITING
+ *        processinfo->triggermissedframe == 0
+ *        image != NULL for stream-based modes (checked by the dispatcher)
+ *  does: block until the trigger; may update triggerstreamcnt, triggermissedframe,
+ *        trigggertimeoutcnt
+ *  ret:  PROCESSINFO_TRIGGERSTATUS_RECEIVED or PROCESSINFO_TRIGGERSTATUS_TIMEDOUT
+ *  must not touch triggerstatus or triggermissedframe_cumul: the dispatcher owns them */
+
+/** @brief Wait for a counter (cnt0 or cnt1) to change; record missed frames */
+static int _trig_wait_cnt(PROCESSINFO *processinfo, volatile uint64_t *cnt)
+{
+    while (*cnt == processinfo->triggerstreamcnt)
+    {
+        usleep(5);
+    }
+    processinfo->triggermissedframe = *cnt - processinfo->triggerstreamcnt - 1;
+    processinfo->triggerstreamcnt   = *cnt;
+
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
+/** @brief Wait until cnt0 < cnt2 (allowed to proceed)
+ *
+ * Generally used as a reversed trigger: the trigger stream is the compute
+ * unit's own output, and downstream increments cnt2 when it is ready to
+ * ingest new data.
+ */
+static int _trig_wait_cnt2(PROCESSINFO *processinfo, IMAGE *image)
+{
+    while (image->md->cnt0 >= image->md->cnt2)
+    {
+        usleep(5);
+    }
+    processinfo->triggermissedframe = 0;
+    processinfo->triggerstreamcnt   = image->md->cnt0;
+
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
+/** @brief Return after the fixed delay processinfo->triggerdelay */
+static int _trig_wait_delay(PROCESSINFO *processinfo)
+{
+    nanosleep(&processinfo->triggerdelay, NULL);
+    processinfo->triggerstreamcnt++;
+
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
+// ON_CLOCK: nanosleep wakes this long before the tick, then busy-waits on the clock
+#define TRIG_CLOCK_SPIN_NS 100000
+
+/** @brief Wait for the next tick of a clock grid of period processinfo->triggerdelay
+ *
+ * The grid is anchored on the last tick (trigger_t0_ns), so a period change applies
+ * from the last tick. Ticks already passed are skipped and counted as missed.
+ */
+static int _trig_wait_on_clock(PROCESSINFO *processinfo)
+{
+    int64_t         period = timespec_to_ns(processinfo->triggerdelay);
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MILK, &ts);
+    int64_t now = timespec_to_ns(ts);
+
+    if (period <= 0)
+    {
+        processinfo->trigger_t0_ns = now;
+        processinfo->triggerstreamcnt++;
+        return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+    }
+
+    if (processinfo->trigger_t0_ns == 0)
+    {
+        processinfo->trigger_t0_ns = now;
+    }
+    int64_t t0 = processinfo->trigger_t0_ns;
+
+    // whole periods already passed since the last tick: skipped, no catch-up
+    int64_t n        = (now >= t0 + period) ? (now - t0) / period : 0;
+    int64_t t_target = t0 + (n + 1) * period;
+
+    if (t_target - TRIG_CLOCK_SPIN_NS > now)
+    {
+        struct timespec twake = ns_to_timespec(t_target - TRIG_CLOCK_SPIN_NS);
+        // clock_nanosleep returns the error number, it does not set errno
+        if (clock_nanosleep(CLOCK_MILK, TIMER_ABSTIME, &twake, NULL) == EINTR)
+        {
+            // like the semaphore EINTR path: no iteration, not counted as a timeout
+            return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+        }
+    }
+    do
+    {
+        clock_gettime(CLOCK_MILK, &ts);
+    } while (timespec_to_ns(ts) < t_target);
+
+    processinfo->trigger_t0_ns      = t_target;
+    processinfo->triggermissedframe = (int) n;
+    processinfo->triggerstreamcnt += n + 1;
+
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
+/** @brief Drain the trigger semaphore; each successful trywait counts a missed frame */
+static int _trig_sem_drain(PROCESSINFO *processinfo, IMAGE *image)
+{
+    int semr = 0;
+    while (semr == 0)
+    {
+        // this should only run once, returning semr = -1 with errno = EAGAIN
+        // otherwise, we're potentially missing frames
+        DEBUG_TRACEPOINT("sem_trywait");
+        semr = ImageStreamIO_semtrywait(image, processinfo->triggersem);
+        if (semr == 0)
+        {
+            processinfo->triggermissedframe++;
+        }
+    }
+    return processinfo->triggermissedframe;
+}
+
+/** @brief Timed wait on the trigger semaphore until an absolute CLOCK_MILK deadline in ns
+ *  @return 0 if the semaphore was taken, else errno (ETIMEDOUT, EINTR, ...) */
+static int _trig_sem_timedwait_raw(PROCESSINFO *processinfo, IMAGE *image, int64_t deadline_ns)
+{
+    struct timespec ts = ns_to_timespec(deadline_ns);
+    return (ImageStreamIO_semtimedwait(image, processinfo->triggersem, &ts) == -1) ? errno : 0;
+}
+
+/** @brief Map a _trig_sem_timedwait_raw result to a trigger status; count timeouts */
+static int _trig_sem_status(PROCESSINFO *processinfo, int err)
+{
+    if (err == ETIMEDOUT)
+    {
+        processinfo->trigggertimeoutcnt++;
+        return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+    }
+    if (err == EINTR)
+    {
+        // interrupted by a signal: like a timeout, so no compute iteration runs,
+        // but not counted as one. processinfo_loopstep() sees the stop signal.
+        return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+    }
+    // Quirk (preserved): an errno other than ETIMEDOUT/EINTR leaves RECEIVED
+    return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+}
+
+/** @brief Timed wait on the trigger semaphore until an absolute CLOCK_MILK deadline in ns */
+static int _trig_sem_timedwait(PROCESSINFO *processinfo, IMAGE *image, int64_t deadline_ns)
+{
+    return _trig_sem_status(processinfo, _trig_sem_timedwait_raw(processinfo, image, deadline_ns));
+}
+
+/** @brief Semaphore wait (SEMAPHORE and SEMAPHORE_PROP_TIMEOUTS): drain, then timed wait */
+static int _trig_wait_semaphore(PROCESSINFO *processinfo, IMAGE *image)
+{
+    DEBUG_TRACEPOINT("wait on semaphore");
+
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MILK, &ts) == -1)
+    {
+        PRINT_ERROR("clock_gettime: %s", strerror(errno));
+        exit(EXIT_FAILURE);
+    }
+
+    DEBUG_TRACEPOINT("test sem status");
+    int missed = _trig_sem_drain(processinfo, image);
+    DEBUG_TRACEPOINT("triggermissedframe = %d", processinfo->triggermissedframe);
+    if (missed != 0)
+    {
+        return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+    }
+
+    DEBUG_TRACEPOINT("timedwait");
+    return _trig_sem_timedwait(processinfo, image,
+                               timespec_to_ns(ts) + timespec_to_ns(processinfo->triggertimeout));
+}
+
+/** @brief Current CLOCK_MILK time in ns */
+static int64_t _trig_now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MILK, &ts);
+    return timespec_to_ns(ts);
+}
+
+/** @brief Semaphore wait that predicts the next frame from the inter-arrival period
+ *
+ * trigger_t0_ns is the last arrival, trigger_period_ns the estimated period (EMA).
+ * Sleep on the semaphore until TRIG_PREDICT_MARGIN_NS before the predicted arrival,
+ * spin on trywait for up to TRIG_PREDICT_SPIN_NS, then fall back to a timed wait
+ * until the trigger timeout.
+ */
+static int _trig_wait_sem_predict(PROCESSINFO *processinfo, IMAGE *image)
+{
+    int64_t now       = _trig_now_ns();
+    int64_t deadline  = now + timespec_to_ns(processinfo->triggertimeout);
+    int64_t t0        = processinfo->trigger_t0_ns;
+    int64_t period    = processinfo->trigger_period_ns;
+    int     status    = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+    int     wait_done = 0; // set once the wait has a final result (received or timed out)
+
+    // 1. frame(s) already posted: arrival time unknown, so do not update the period
+    if (_trig_sem_drain(processinfo, image) != 0)
+    {
+        processinfo->trigger_t0_ns = now;
+        return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
+    }
+
+    // 2-3. sleep until shortly before the predicted arrival
+    if (t0 != 0 && period != 0 && t0 + period - TRIG_PREDICT_MARGIN_NS > now)
+    {
+        int64_t twake = t0 + period - TRIG_PREDICT_MARGIN_NS;
+        int err = _trig_sem_timedwait_raw(processinfo, image, twake < deadline ? twake : deadline);
+        if (err != ETIMEDOUT || twake >= deadline)
+        {
+            status    = _trig_sem_status(processinfo, err);
+            wait_done = 1;
+        }
+    }
+
+    // 4. spin around the predicted arrival
+    if (!wait_done)
+    {
+        int64_t tspin = _trig_now_ns() + TRIG_PREDICT_SPIN_NS;
+        if (tspin > deadline)
+        {
+            tspin = deadline;
+        }
+        do
+        {
+            if (ImageStreamIO_semtrywait(image, processinfo->triggersem) == 0)
+            {
+                wait_done = 1;
+                break;
+            }
+        } while (_trig_now_ns() < tspin);
+    }
+
+    // 5. fall back to a timed wait until the trigger timeout
+    if (!wait_done)
+    {
+        status = _trig_sem_timedwait(processinfo, image, deadline);
+    }
+
+    if (status == PROCESSINFO_TRIGGERSTATUS_RECEIVED)
+    {
+        now        = _trig_now_ns();
+        int64_t dt = now - t0;
+        if (t0 == 0 || dt <= 0)
+        {
+            // no previous arrival: keep the estimate
+        }
+        else if (period == 0 || 2 * dt < period || dt > 2 * period)
+        {
+            // no estimate, or rate change: restart from this interval
+            processinfo->trigger_period_ns = dt;
+        }
+        else
+        {
+            // EMA, alpha = 1/8
+            processinfo->trigger_period_ns = period + (dt - period) / 8;
+        }
+        processinfo->trigger_t0_ns = now;
+    }
+    else
+    {
+        processinfo->trigger_t0_ns     = 0;
+        processinfo->trigger_period_ns = 0;
+    }
+    return status;
+}
 
 /** @brief Set up input wait stream
  *
@@ -42,8 +334,8 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
 
     if (image != NULL)
     {
-        processinfo->triggerstreaminode = image->md[0].inode;
-        strncpy(processinfo->triggerstreamname, image->md[0].name, STRINGMAXLEN_IMAGE_NAME);
+        processinfo->triggerstreaminode = image->md->inode;
+        strncpy(processinfo->triggerstreamname, image->md->name, STRINGMAXLEN_IMAGE_NAME);
     }
     else
     {
@@ -57,95 +349,84 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
     processinfo->triggermissedframe_cumul = 0;
     processinfo->trigggertimeoutcnt       = 0;
     processinfo->triggerstatus            = 0;
+    processinfo->trigger_t0_ns            = 0;
+    processinfo->trigger_period_ns        = 0;
 
-    // Default timeout: 2 seconds
-    processinfo->triggertimeout.tv_sec  = 2;
-    processinfo->triggertimeout.tv_nsec = 0;
+    // This is where the 0 -> default timeout rule is applied; a configured timeout is kept
+    if (processinfo->triggertimeout.tv_sec == 0 && processinfo->triggertimeout.tv_nsec == 0)
+    {
+        processinfo->triggertimeout = ns_to_timespec(PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS);
+    }
 
-    // Set requested triggermode
     processinfo->triggermode = triggermode;
 
-    // valid modes
+    int is_semaphore = (triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE ||
+                        triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS ||
+                        triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT);
+    int needs_image  = trig_mode_is_image_based(triggermode);
 
-    if (triggermode == PROCESSINFO_TRIGGERMODE_CNT0)
+    if (is_semaphore && semindexrequested < -1)
     {
+        PRINT_ERROR("invalid semaphore index %d", semindexrequested);
+        return RETURN_FAILURE;
+    }
+    if (needs_image && image == NULL)
+    {
+        PRINT_ERROR("missing trigger image");
+        return RETURN_FAILURE;
+    }
+
+    switch (triggermode)
+    {
+    case PROCESSINFO_TRIGGERMODE_CNT0:
         DEBUG_TRACEPOINT("trigger mode %d = cnt0", PROCESSINFO_TRIGGERMODE_CNT0);
+        processinfo->triggerstreamcnt = image->md->cnt0;
+        break;
 
-        if (image == NULL)
-        {
-            PRINT_ERROR("missing trigger image");
-            return RETURN_FAILURE;
-        }
-        // trigger on cnt0 increment
-        processinfo->triggerstreamcnt = image->md[0].cnt0;
-    }
-
-    if (triggermode == PROCESSINFO_TRIGGERMODE_CNT1)
-    {
+    case PROCESSINFO_TRIGGERMODE_CNT1:
         DEBUG_TRACEPOINT("trigger mode %d = cnt1", PROCESSINFO_TRIGGERMODE_CNT1);
+        processinfo->triggerstreamcnt = image->md->cnt1;
+        break;
 
-        if (image == NULL)
-        {
-            PRINT_ERROR("missing trigger image");
-            return RETURN_FAILURE;
-        }
-        // trigger on cnt1 increment
-        processinfo->triggerstreamcnt = image->md[0].cnt1;
-    }
-
-    if (triggermode == PROCESSINFO_TRIGGERMODE_CNT2)
-    {
+    case PROCESSINFO_TRIGGERMODE_CNT2:
         DEBUG_TRACEPOINT("trigger mode %d = cnt2", PROCESSINFO_TRIGGERMODE_CNT2);
+        processinfo->triggerstreamcnt = image->md->cnt0;
+        break;
 
-        if (image == NULL)
-        {
-            PRINT_ERROR("missing trigger image");
-            return RETURN_FAILURE;
-        }
-        // trigger on cnt0 < cnt2
-        processinfo->triggerstreamcnt = image->md[0].cnt0;
-    }
-
-    if (triggermode == PROCESSINFO_TRIGGERMODE_IMMEDIATE)
-    {
+    case PROCESSINFO_TRIGGERMODE_IMMEDIATE:
         DEBUG_TRACEPOINT("trigger mode %d = immediate", PROCESSINFO_TRIGGERMODE_IMMEDIATE);
-        // immmediate trigger
         processinfo->triggerstreamcnt = 0;
-    }
+        break;
 
-    if (triggermode == PROCESSINFO_TRIGGERMODE_DELAY)
-    {
+    case PROCESSINFO_TRIGGERMODE_DELAY:
         DEBUG_TRACEPOINT("trigger mode %d = time delay", PROCESSINFO_TRIGGERMODE_DELAY);
-        // time wait
         processinfo->triggerstreamcnt = 0;
-    }
+        break;
 
-    // checking if semaphore trigger mode OK
-    if (triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE ||
-        triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS)
-    {
+    case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+        DEBUG_TRACEPOINT("trigger mode %d = on clock", PROCESSINFO_TRIGGERMODE_ON_CLOCK);
+        processinfo->triggerstreamcnt = 0;
+        break;
+
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
         DEBUG_TRACEPOINT("trigger mode %d = semaphore %d", triggermode, semindexrequested);
-        if (semindexrequested < -1)
-        {
-            PRINT_ERROR("invalid semaphore index %d", semindexrequested);
-            return RETURN_FAILURE;
-        }
-        if (image == NULL)
-        {
-            PRINT_ERROR("image not valid");
-            return RETURN_FAILURE;
-        }
         processinfo->triggersem = ImageStreamIO_getsemwaitindex(image, semindexrequested);
         if (processinfo->triggersem == -1)
         {
             PRINT_ERROR("fallback to CNT0 triggermode (busywait)");
             processinfo->triggermode      = PROCESSINFO_TRIGGERMODE_CNT0;
-            processinfo->triggerstreamcnt = image->md[0].cnt0;
+            processinfo->triggerstreamcnt = image->md->cnt0;
         }
         else
         {
             image->semReadPID[processinfo->triggersem] = getpid();
         }
+        break;
+
+    default:
+        break;
     }
 
     DEBUG_TRACE_FEXIT();
@@ -158,193 +439,62 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
  */
 errno_t processinfo_waitoninputstream(PROCESSINFO *processinfo)
 {
-    IMAGE *image                    = processinfo->trigger_image;
+    IMAGE *image = processinfo->trigger_image;
+    int    status;
     processinfo->triggermissedframe = 0;
 
     if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_IMMEDIATE)
     {
         processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-        // return immediately
         return RETURN_SUCCESS;
     }
 
-    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_CNT0)
+    if (trig_mode_is_image_based(processinfo->triggermode))
     {
+        // init checks this, but FPS runtime triggermode changes may become a thing.
         if (image == NULL)
         {
             return RETURN_FAILURE;
         }
-        // use cnt0
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
-
-        while (image->md[0].cnt0 == processinfo->triggerstreamcnt)
-        {
-            // test if new frame exists
-            usleep(5);
-        }
-        processinfo->triggermissedframe = image->md[0].cnt0 - processinfo->triggerstreamcnt - 1;
-        // update trigger counter
-        processinfo->triggerstreamcnt = image->md[0].cnt0;
-
-        processinfo->triggermissedframe_cumul += processinfo->triggermissedframe;
-
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-
-        return RETURN_SUCCESS;
     }
-
-    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_CNT1)
+    else if (processinfo->triggermode != PROCESSINFO_TRIGGERMODE_DELAY &&
+             processinfo->triggermode != PROCESSINFO_TRIGGERMODE_ON_CLOCK)
     {
-        if (image == NULL)
-        {
-            return RETURN_FAILURE;
-        }
-        // use cnt1
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
-
-        while (image->md[0].cnt1 == processinfo->triggerstreamcnt)
-        {
-            // test if new frame exists
-            usleep(5);
-        }
-        processinfo->triggermissedframe = image->md[0].cnt1 - processinfo->triggerstreamcnt - 1;
-        // update trigger counter
-        processinfo->triggerstreamcnt = image->md[0].cnt1;
-
-        processinfo->triggermissedframe_cumul += processinfo->triggermissedframe;
-
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-
-        return RETURN_SUCCESS;
+        return RETURN_FAILURE;
     }
 
-    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_CNT2)
+    processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
+
+    switch (processinfo->triggermode)
     {
-        if (image == NULL)
-        {
-            return RETURN_FAILURE;
-        }
-        // use cnt2
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
-
-        while (image->md[0].cnt0 >= image->md[0].cnt2)
-        {
-            // wait until we are allowed to proceed
-            usleep(5);
-        }
-        processinfo->triggermissedframe = 0;
-
-        // update trigger counter
-        processinfo->triggerstreamcnt = image->md[0].cnt0;
-
-        processinfo->triggermissedframe_cumul += processinfo->triggermissedframe;
-
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-
-        return RETURN_SUCCESS;
+    case PROCESSINFO_TRIGGERMODE_CNT0:
+        status = _trig_wait_cnt(processinfo, &image->md->cnt0);
+        break;
+    case PROCESSINFO_TRIGGERMODE_CNT1:
+        status = _trig_wait_cnt(processinfo, &image->md->cnt1);
+        break;
+    case PROCESSINFO_TRIGGERMODE_CNT2:
+        status = _trig_wait_cnt2(processinfo, image);
+        break;
+    case PROCESSINFO_TRIGGERMODE_DELAY:
+        status = _trig_wait_delay(processinfo);
+        break;
+    case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+        status = _trig_wait_on_clock(processinfo);
+        break;
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE:
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS:
+        status = _trig_wait_semaphore(processinfo, image);
+        break;
+    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
+        status = _trig_wait_sem_predict(processinfo, image);
+        break;
+    default: // unreachable: filtered by the first switch
+        return RETURN_FAILURE;
     }
 
-    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_DELAY)
-    {
-        // return after fixed delay
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
+    processinfo->triggermissedframe_cumul += processinfo->triggermissedframe;
+    processinfo->triggerstatus = status;
 
-        // Note: nanosleep adds a few x10us of latency on most systems
-        nanosleep(&processinfo->triggerdelay, NULL);
-        processinfo->triggerstreamcnt++;
-
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-
-        return RETURN_SUCCESS;
-    }
-
-    if (processinfo->triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE ||
-        processinfo->triggermode == PROCESSINFO_TRIGGERMODE_SEMAPHORE_PROP_TIMEOUTS)
-    {
-        if (image == NULL)
-        {
-            return RETURN_FAILURE;
-        }
-
-        int semr;
-        int tmpstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-
-        DEBUG_TRACEPOINT("wait on semaphore");
-
-        processinfo->triggerstatus = PROCESSINFO_TRIGGERSTATUS_WAITING;
-
-        // get current time
-        struct timespec ts;
-        if (clock_gettime(CLOCK_MILK, &ts) == -1)
-        {
-            PRINT_ERROR("clock_gettime: %s", strerror(errno));
-            exit(EXIT_FAILURE);
-        }
-
-        // is semaphore at zero ?
-        DEBUG_TRACEPOINT("test sem status");
-        semr = 0;
-        while (semr == 0)
-        {
-            // this should only run once, returning semr = -1 with errno = EAGAIN
-            // otherwise, we're potentially missing frames
-            DEBUG_TRACEPOINT("sem_trywait");
-            semr = ImageStreamIO_semtrywait(image, processinfo->triggersem);
-            if (semr == 0)
-            {
-                processinfo->triggermissedframe++;
-            }
-        }
-
-        // expected state: NBmissedframe = 0, semr = -1, errno = EAGAIN
-        // missed frame state: NBmissedframe>0, semr = -1, errno = EAGAIN
-        DEBUG_TRACEPOINT("triggermissedframe = %d", processinfo->triggermissedframe);
-        if (processinfo->triggermissedframe == 0)
-        {
-            DEBUG_TRACEPOINT("timedwait");
-            // add timeout
-            long timeout_sec  = processinfo->triggertimeout.tv_sec;
-            long timeout_nsec = processinfo->triggertimeout.tv_nsec;
-            if (timeout_sec == 0 && timeout_nsec == 0)
-            {
-                timeout_sec = 2;
-            }
-            ts.tv_sec += timeout_sec;
-            ts.tv_nsec += timeout_nsec;
-            while (ts.tv_nsec > 1000000000)
-            {
-                ts.tv_nsec -= 1000000000;
-                ts.tv_sec++;
-            }
-
-            semr = ImageStreamIO_semtimedwait(image, processinfo->triggersem, &ts);
-            if (semr == -1)
-            {
-                if (errno == ETIMEDOUT)
-                {
-                    // timeout condition
-                    processinfo->trigggertimeoutcnt++;
-                    tmpstatus = PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
-                }
-                else if (errno == EINTR)
-                {
-                    // interrupted by a signal: like a timeout, so no compute iteration runs,
-                    // but not counted as one. processinfo_loopstep() sees the stop signal.
-                    tmpstatus = PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
-                }
-            }
-            else
-            {
-                tmpstatus = PROCESSINFO_TRIGGERSTATUS_RECEIVED;
-            }
-        }
-
-        processinfo->triggermissedframe_cumul += processinfo->triggermissedframe;
-
-        processinfo->triggerstatus = tmpstatus;
-
-        return RETURN_SUCCESS;
-    }
-
-    return RETURN_FAILURE;
+    return RETURN_SUCCESS;
 }

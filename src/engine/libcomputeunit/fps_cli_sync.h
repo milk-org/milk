@@ -13,6 +13,7 @@
 #include "fps_types.h"
 #include "fps_cli_binding.h"
 #include "fps_modulevars_resync.h"
+#include "processinfo.h"
 
 /**
  * @brief Set standalone argc/argv for CLI sync.
@@ -91,6 +92,15 @@ errno_t fpsresync_fps_to_modvar(FPS             *fps,
  * Defined in params/fps_modulevars_resync.c
  */
 errno_t fpsresync_modvar_to_fps(FPS *fps, FPS_CLI_BINDING *bindings, int nb_b);
+
+
+/**
+ * @brief Copy FPS trigger/loop settings (triggermode, loopcntMax, triggerdelay,
+ *        triggertimeout) into processinfo, once per loop iteration.
+ *
+ * Defined in params/fps_modulevars_resync.c
+ */
+errno_t fpsresync_fps_to_processinfo(FPS *fps, PROCESSINFO *processinfo);
 
 
 #endif /* FPS_CLI_SYNC_H */
