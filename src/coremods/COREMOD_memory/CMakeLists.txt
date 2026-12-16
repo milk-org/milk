@@ -111,8 +111,7 @@ install(TARGETS milk-stream-create DESTINATION bin)
 add_executable(milk-stream-rm bin/milk-stream-rm.c)
 target_include_directories(
   milk-stream-rm
-  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/cli/libmilkscript>
-          $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
+  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
 target_link_libraries(milk-stream-rm ImageStreamIO)
 install(TARGETS milk-stream-rm DESTINATION bin)
 

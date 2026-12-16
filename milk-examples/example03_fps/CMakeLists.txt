@@ -16,9 +16,6 @@ set(MILK_INC
     ${MILK_SRC}/engine/libprocessinfo
     ${MILK_SRC}/engine/libmilkdata
     ${MILK_SRC}/engine/libmilkcommon
-    ${MILK_SRC}/cli/CLIcore
-    ${MILK_SRC}/cli/CLIcore/CLIcore
-    ${MILK_SRC}/cli/libmilkscript
     ${milk_INCLUDE_DIR})
 # milk::milkCOREMODmemory names milkCOREMODiofits without its namespace
 link_directories(${milk_LIBRARY_DIR})
