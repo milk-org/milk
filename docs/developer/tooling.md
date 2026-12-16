@@ -90,6 +90,15 @@ mamba run -n mkdocsenv mkdocs serve
     You can leave `mkdocs serve` running in its terminal, and watch the browser.
     The website will update continuously as you modify `md` files in the `docs/` folder.
 
+??? tip "Point source links at your branch"
+
+    Links from the docs to source files on GitHub target `framework-dev` by default.
+    To target another (pushed) branch, set `MKDOCS_BRANCH`:
+
+    ```bash
+    MKDOCS_BRANCH=vd/fdev/doc mkdocs serve
+    ```
+
 </details>
 
 ## 2. Building the Cacao documentation

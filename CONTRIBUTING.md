@@ -24,17 +24,22 @@ Key resources live under `.agents/`:
 ## Getting Started
 
 1. Fork the repository and clone your fork.
+
 2. Create a feature branch from `framework-dev`:
 
-   ```bash
-   git checkout framework-dev
-   git pull --ff-only origin framework-dev
-   git checkout -b feat/my-change
-   ```
+    ```bash
+    git checkout framework-dev
+    git pull --ff-only origin framework-dev
+    git checkout -b feat/my-change
+    ```
 
 3. Build and test your changes (see [Installation](docs/quickstart/compile.md)).
 
 ## Code Style
+
+Install [pre-commit](https://pre-commit.com), run `pre-commit install` once in your clone, and do what
+it says: the output of the formatting hooks is the source of truth. See
+[Formatting and hooks](docs/developer/tooling.md#3-formatting-and-hooks-pre-commit-clang-format-clangd).
 
 Follow the project's [Coding Standards](docs/developer/coding_standards.md):
 

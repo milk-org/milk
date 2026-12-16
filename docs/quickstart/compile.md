@@ -26,13 +26,13 @@ ______________________________________________________________________
     === "Ubuntu / Debian"
 
         ```bash
-        sudo apt-get install gcc cmake pkg-config libcfitsio-dev libreadline-dev libfftw3-dev libgsl-dev tmux
+        sudo apt-get install gcc cmake pkg-config libcfitsio-dev libreadline-dev libfftw3-dev libgsl-dev tmux rsync
         ```
 
     === "CentOS / RHEL / Fedora"
 
         ```bash
-        sudo yum install gcc cmake pkg-config cfitsio-devel readline-devel fftw3-devel gsl-devel tmux
+        sudo yum install gcc cmake pkg-config cfitsio-devel readline-devel fftw3-devel gsl-devel tmux rsync
         ```
 
 ??? note "Optional dependencies"
@@ -57,9 +57,13 @@ ______________________________________________________________________
     | **CUDA**            | runtime | Nvidia GPU computation                                      |
     | **MAGMA**           | runtime | Linear algebra library over CUDA                            |
     | **tmux**            | runtime | Persistent shells for FPS compute units                     |
+    | **rsync**           | runtime | File sync: moka provisioning, `milkFits2shm`, pyMilk tests  |
+    | **fpack/funpack**   | runtime | FITS (de)compression, only for some cacao example configs   |
 
     **lapacke** is often provided by either MKL or OpenBLAS.
     If using neither, standalone lapacke is needed: `apt install liblapacke-dev` or `yum install lapacke-devel`.
+
+    **fpack/funpack** are not pulled in by `libcfitsio-dev`: `apt install libcfitsio-bin`.
 
 !!! tip
 
