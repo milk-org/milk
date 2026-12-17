@@ -24,9 +24,6 @@
 #include "processtools.h"
 
 
-typedef long imageID;
-typedef long variableID;
-
 #include "IMGID.h"
 
 int function_parameter_printlist(FPS_PARAM *funcparamarray, long NBparamMAX);

@@ -16,14 +16,11 @@ milk_add_runnable_module(${LIBNAME} SOURCES ${SOURCEFILES} COREMOD)
 milk_add_fpsexec_stubs(${LIBNAME})
 
 # CUSTOM ===========
-# CLIcore does not exist at this tier: reuse the include dirs of libfps
-target_include_directories(
-  ${LIBNAME}_objs PRIVATE $<TARGET_PROPERTY:milkfps,INCLUDE_DIRECTORIES>)
 
 find_package(PkgConfig REQUIRED)
 if(USE_CFITSIO)
   pkg_check_modules(CFITSIO cfitsio)
-  if(${CFITSIO_FOUND})
+  if(CFITSIO_FOUND)
     link_directories(${CFITSIO_LIBRARY_DIRS})
     milk_runnable_module_usage(
       ${LIBNAME}
@@ -37,7 +34,6 @@ milk_runnable_module_usage(
   ${LIBNAME}
   INCLUDES
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/..>
-    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/cli/streamCTRL>
     $<INSTALL_INTERFACE:include>)
 target_link_libraries(
   ${LIBNAME}
@@ -115,8 +111,7 @@ install(TARGETS milk-stream-create DESTINATION bin)
 add_executable(milk-stream-rm bin/milk-stream-rm.c)
 target_include_directories(
   milk-stream-rm
-  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/cli/libmilkscript>
-          $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
+  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
 target_link_libraries(milk-stream-rm ImageStreamIO)
 install(TARGETS milk-stream-rm DESTINATION bin)
 

@@ -7,7 +7,7 @@ from typing import Callable
 import numpy as np
 import pytest
 
-from pycacao.calib.mkcm import CM, Array, cm_pinv, cm_tikhonov, cm_tsvd
+from moka.aoalg.recon import CM, Array, cm_pinv, cm_tikhonov, cm_tsvd
 
 N = 6  # poke modes; DM 3 x 2 (x by y), WFS 4 x 3
 RNG = np.random.default_rng(16)

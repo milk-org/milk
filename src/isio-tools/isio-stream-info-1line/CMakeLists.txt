@@ -6,7 +6,7 @@ find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(ISIO ImageStreamIO)
 
-if(${ISIO_FOUND})
+if(ISIO_FOUND)
   add_executable(${PROJECT_NAME} isio-stream-info.c)
   target_include_directories(${PROJECT_NAME} PRIVATE ${ISIO_INCLUDE_DIRS})
   target_link_directories(${PROJECT_NAME} PRIVATE ${ISIO_LIBRARY_DIRS})

@@ -9,12 +9,8 @@
 
 #include <string.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#    include "COREMOD_memory/COREMOD_memory.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "COREMOD_memory/COREMOD_memory.h"
 
 /* ID number corresponding to a name */
 variableID variable_ID(const char *name)

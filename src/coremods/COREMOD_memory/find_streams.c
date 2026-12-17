@@ -11,11 +11,12 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 
-#include "streamCTRL_defs.h"
+#include "milkDebugTools.h"
 
-#include "streamCTRL_TUI.h"
+#include "find_streams.h"
 
 
 /** @brief find shared memory streams on system
@@ -31,7 +32,7 @@ int find_streams(STREAMINFO *streaminfo, int filter, const char *__restrict name
     DIR           *d;
     struct dirent *dir;
 
-    d = opendir(SHAREDSHMDIR);
+    d = opendir(streamctrl_get_shmdir());
     if (d)
     {
         int sindex = 0;
@@ -65,8 +66,8 @@ int find_streams(STREAMINFO *streaminfo, int filter, const char *__restrict name
                 int         retv;
                 char        fullname[STRINGMAXLEN_FULLFILENAME];
 
-                snprintf(fullname, STRINGMAXLEN_FULLFILENAME, "%.700s/%.255s", SHAREDSHMDIR,
-                         dir->d_name);
+                snprintf(fullname, STRINGMAXLEN_FULLFILENAME, "%.700s/%.255s",
+                         streamctrl_get_shmdir(), dir->d_name);
                 retv = lstat(fullname, &buf);
                 if (retv == -1)
                 {
@@ -83,8 +84,8 @@ int find_streams(STREAMINFO *streaminfo, int filter, const char *__restrict name
                     int  pathOK = 1;
 
                     streaminfo[sindex].SymLink = 1;
-                    snprintf(fullname_lnk, sizeof(fullname_lnk), "%.700s/%.255s", SHAREDSHMDIR,
-                             dir->d_name);
+                    snprintf(fullname_lnk, sizeof(fullname_lnk), "%.700s/%.255s",
+                             streamctrl_get_shmdir(), dir->d_name);
 
                     /* stat() follows the symlink: one syscall to check
                      * reachability, avoiding the expensive realpath(). */

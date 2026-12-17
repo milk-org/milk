@@ -15,11 +15,6 @@
 #include <netinet/in.h>
 #include <sched.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "CLIcore.h"
-#endif
 #include "computeunit.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 

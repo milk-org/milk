@@ -1,7 +1,6 @@
 ---
 name: refactor-c-source
-description: Safely split and reorganize large C source
-  files into smaller, logically grouped modules
+description: Safely split and reorganize large C source files into smaller, logically grouped modules
 ---
 
 # Refactor C Source Files
@@ -29,21 +28,22 @@ system, and verifying correctness.
    calls, and which external headers it needs.
 
 3. **Identify logical groups**. Common boundaries:
-   - Initialization / cleanup
-   - Core computation / algorithm
-   - I/O / serialization
-   - CLI registration / help
-   - UI / display
-   - Parsing / tokenization
-   - Utility / helper functions
+
+    - Initialization / cleanup
+    - Core computation / algorithm
+    - I/O / serialization
+    - CLI registration / help
+    - UI / display
+    - Parsing / tokenization
+    - Utility / helper functions
 
 4. **Propose the split** to the user as a table:
 
-   | New file        | Functions                     | Rationale    |
-   | --------------- | ----------------------------- | ------------ |
-   | `foo_init.c`    | `foo_init()`, `foo_cleanup()` | Lifecycle    |
-   | `foo_compute.c` | `foo_run()`, `foo_step()`     | Core logic   |
-   | `foo_display.c` | `foo_print()`, `foo_tui()`    | UI rendering |
+    | New file        | Functions                     | Rationale    |
+    | --------------- | ----------------------------- | ------------ |
+    | `foo_init.c`    | `foo_init()`, `foo_cleanup()` | Lifecycle    |
+    | `foo_compute.c` | `foo_run()`, `foo_step()`     | Core logic   |
+    | `foo_display.c` | `foo_print()`, `foo_tui()`    | UI rendering |
 
 5. **Check for static functions**. Static functions
    that are only used within their new group stay
@@ -56,30 +56,33 @@ system, and verifying correctness.
 For each new `.c` file:
 
 1. **Create the `.c` file** with:
-   - The copyright/license header (copy from the
-     original file)
-   - Only the `#include` directives that the
-     functions in this file actually use — do not
-     blindly copy all includes from the original
-   - The functions belonging to this group
-   - Kernel-Doc comments preserved above each
-     function
+
+    - The copyright/license header (copy from the
+      original file)
+    - Only the `#include` directives that the
+      functions in this file actually use — do not
+      blindly copy all includes from the original
+    - The functions belonging to this group
+    - Kernel-Doc comments preserved above each
+      function
 
 2. **Create a matching `.h` file** with:
-   - Include guard (`#ifndef FILENAME_H` /
-     `#define FILENAME_H`)
-   - Brief Kernel-Doc for each public function
-   - Function prototypes (multi-line, one arg per
-     line, per project style)
-   - Only the type includes needed for the
-     prototypes (e.g., `#include <stdint.h>`)
+
+    - Include guard (`#ifndef FILENAME_H` /
+      `#define FILENAME_H`)
+    - Brief Kernel-Doc for each public function
+    - Function prototypes (multi-line, one arg per
+      line, per project style)
+    - Only the type includes needed for the
+      prototypes (e.g., `#include <stdint.h>`)
 
 3. **Update the original file**:
-   - Remove the moved functions
-   - Add `#include "new_file.h"` if the original
-     file still calls any of the moved functions
-   - If the original file becomes empty (all
-     functions moved out), delete it entirely
+
+    - Remove the moved functions
+    - Add `#include "new_file.h"` if the original
+      file still calls any of the moved functions
+    - If the original file becomes empty (all
+      functions moved out), delete it entirely
 
 ## Phase 3 — Update the Build System
 
@@ -91,12 +94,13 @@ For each new `.c` file:
 1. Run the `/compile-test` workflow.
 
 2. Verify there are **zero new warnings** about:
-   - Implicit function declarations (missing
-     include)
-   - Unused functions (function moved but still
-     declared)
-   - Multiple definitions (function not removed
-     from original)
+
+    - Implicit function declarations (missing
+      include)
+    - Unused functions (function moved but still
+      declared)
+    - Multiple definitions (function not removed
+      from original)
 
 3. If the module has tests, run them.
 
@@ -117,6 +121,6 @@ For each new `.c` file:
   defines macros used by multiple groups, move them
   to the `.h` file or a shared header.
 - **Include order**: project convention is:
-  1. Own header (`"myfile.h"`)
-  2. Project headers (`"CLIcore.h"`, `"fps.h"`)
-  3. System headers (`<stdio.h>`, `<math.h>`)
+    1. Own header (`"myfile.h"`)
+    2. Project headers (`"milk_runnable.h"`, `"fps.h"`)
+    3. System headers (`<stdio.h>`, `<math.h>`)

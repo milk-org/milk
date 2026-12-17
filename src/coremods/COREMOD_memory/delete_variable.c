@@ -10,12 +10,8 @@
 /** @file delete_variable.c
  */
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#    include "COREMOD_memory/COREMOD_memory.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "COREMOD_memory/COREMOD_memory.h"
 #include "variable_ID.h"
 
 /* deletes a variable ID */

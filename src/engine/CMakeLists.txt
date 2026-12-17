@@ -23,7 +23,6 @@ if(NOT PROJECT_NAME STREQUAL "milk")
   include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/libcomputeunit
-    ${MILK_SOURCE_DIR}/src/cli/CLIcore # CLIcore_standalone.h (MILK_NO_CLI)
     ${CMAKE_BINARY_DIR}/config)
 endif()
 

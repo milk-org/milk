@@ -83,7 +83,6 @@ imageID IMAGE_BASIC_get_circasym_component_byID(imageID ID,
     float *dist = (float *) malloc(sizeof(float) * nb_step);
     if (dist == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -91,7 +90,6 @@ imageID IMAGE_BASIC_get_circasym_component_byID(imageID ID,
     float *mean = (float *) malloc(sizeof(float) * nb_step);
     if (mean == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -99,7 +97,6 @@ imageID IMAGE_BASIC_get_circasym_component_byID(imageID ID,
     float *rms = (float *) malloc(sizeof(float) * nb_step);
     if (rms == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }
@@ -107,7 +104,6 @@ imageID IMAGE_BASIC_get_circasym_component_byID(imageID ID,
     long *counts = (long *) malloc(sizeof(long) * nb_step);
     if (counts == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("malloc() error");
         exit(0);
     }

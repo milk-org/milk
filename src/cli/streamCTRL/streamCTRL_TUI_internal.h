@@ -46,7 +46,7 @@ typedef int errno_t;
 
 #include "streamCTRL_TUI.h"
 
-#include "streamCTRL_find_streams.h"
+#include "COREMOD_memory/find_streams.h"
 #include "streamCTRL_print_inode.h"
 #include "streamCTRL_print_procpid.h"
 #include "streamCTRL_print_trace.h"

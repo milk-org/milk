@@ -242,69 +242,18 @@ if(NOT EXISTS "${PROJECT_SOURCE_DIR}/src/engine/ImageStreamIO/CMakeLists.txt")
   )
 endif()
 
-# Needed for finding CLICore.h / CLICore_standalone.h for both USE_CLI={ON,OFF} builds.
-include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore/CLIcore)
 if(USE_CLI)
   list(APPEND libsrcdir src/cli/libmilkscript)
   list(APPEND libname milkscript)
 
   list(APPEND libsrcdir src/cli/CLIcore)
   list(APPEND libname CLIcore)
-else()
-  # Without CLI, modules use CLIcore_standalone.h stubs via the MILK_NO_CLI
-  # compile definition.
-  add_definitions(-DMILK_NO_CLI)
-  # Provide CLI header paths so modules can find CLIcore.h (which redirects to
-  # standalone stubs)
-  include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/streamCTRL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/tui/procCTRL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libfps
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libcomputeunit
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/tui/fpsCTRL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libprocessinfo
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkdata
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkcommon
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ImageStreamIO
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_memory
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_iofits)
-  install(FILES src/cli/CLIcore/CLIcore.h src/cli/CLIcore/CLIcore_standalone.h
-    src/cli/CLIcore/cmdsettings.h
-    DESTINATION include/CommandLineInterface)
-  # timeutils.h, milkDebugTools.h, and IMGID.h have moved to their respective
-  # engine modules (libprocessinfo, libmilkcommon, libfps) which install them
-  # unconditionally via their own CMakeLists.txt targets.
-  install(FILES src/cli/CLIcore/CLIcore/CLIcore_checkargs.h
-    DESTINATION include/CommandLineInterface/CLIcore)
-  # Create an INTERFACE library target named CLIcore so that existing
-  # target_link_libraries(... CLIcore) calls in plugin CMakeLists work without
-  # modification. The INTERFACE target provides header paths only;
-  # CLIcore_standalone.h stubs handle all symbols.
-  add_library(CLIcore INTERFACE)
-  target_include_directories(
-    CLIcore
-    INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore/CLIcore>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/streamCTRL>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/tui/procCTRL>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libfps>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libcomputeunit>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/tui/fpsCTRL>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libprocessinfo>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkdata>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ImageStreamIO>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_memory>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_iofits>
-    $<INSTALL_INTERFACE:include>)
-  install(TARGETS CLIcore EXPORT milkTargets)
 endif()
+
+# Engine libraries in one target, for out-of-tree target_link_libraries(... milkengine)
+add_library(milkengine INTERFACE)
+target_link_libraries(milkengine INTERFACE milkcomputeunit milkfps milkprocessinfo milkdata)
+install(TARGETS milkengine EXPORT milkTargets)
 
 list(APPEND libsrcdir src/engine/ImageStreamIO)
 list(APPEND libname ImageStreamIO m)

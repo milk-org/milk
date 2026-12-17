@@ -90,20 +90,8 @@ typedef long imageID;
  * Shared memory directory
  * ========================================================= */
 
-/**
- * streamctrl_get_shmdir - return the SHM directory path.
- *
- * Reads $MILK_SHM_DIR if set, otherwise returns "/dev/shm".
- */
-static inline const char *streamctrl_get_shmdir(void)
-{
-    const char *d = getenv("MILK_SHM_DIR");
-    if (d != NULL && d[0] != '\0')
-    {
-        return d;
-    }
-    return "/dev/shm";
-}
+/* streamctrl_get_shmdir() lives with find_streams() in COREMOD_memory */
+#include "COREMOD_memory/find_streams.h"
 
 /* SHAREDSHMDIR expands to a run-time string expression */
 #define SHAREDSHMDIR (streamctrl_get_shmdir())

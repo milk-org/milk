@@ -44,18 +44,18 @@ Use the following patterns for script names.
 | cacao fpsexec | `cacao-fpsexec-<name>` | `cacao-fpsexec-dmcomb`   |
 | CLI script    | `<descriptive>.milk`   | `makecircleofdisks.milk` |
 
----
+______________________________________________________________________
 
 ## 2. Functions
 
 ### 2.1 Scope-Based Naming
 
-| Scope                      | Convention                         |
-| -------------------------- | ---------------------------------- |
-| **Public API** (in `.h`)   | `<subsystem>_<verb>_<object>()`    |
-| **Module-internal static** | `<verb>_<object>()` or descriptive |
-| **Module registry**        | `MILK_MODULE_RUNNABLES(<module>, ...)` |
-| **Runnable symbol**        | `runnable_<module>_<stem>`         |
+| Scope                      | Convention                                  |
+| -------------------------- | ------------------------------------------- |
+| **Public API** (in `.h`)   | `<subsystem>_<verb>_<object>()`             |
+| **Module-internal static** | `<verb>_<object>()` or descriptive          |
+| **Module registry**        | `MILK_MODULE_RUNNABLES(<module>, ...)`      |
+| **Runnable symbol**        | `runnable_<module>_<stem>`                  |
 | **Compute function**       | `<stem>_compute(const MILK_RUNNABLE *self)` |
 
 **Rules:**
@@ -94,7 +94,7 @@ Use the following patterns for script names.
   `fps_save_parameters_to_disk_file`.
 - Use approved abbreviations (see §5) when names get long.
 
----
+______________________________________________________________________
 
 ## 3. Variables
 
@@ -129,10 +129,10 @@ Use the following patterns for script names.
 - **Forbidden**: Bare single-letter variables (`i`, `j`, `k`) are
   forbidden everywhere as they are ungrepable.
 - Examples of descriptive named indices for non-trivial loops:
-  ```c
-  for (int fps_idx = 0; fps_idx < nb_fps; fps_idx++)
-  for (uint32_t col = 0; col < ncol; col++)
-  ```
+    ```c
+    for (int fps_idx = 0; fps_idx < nb_fps; fps_idx++)
+    for (uint32_t col = 0; col < ncol; col++)
+    ```
 
 ### 3.4 Dimension Variables
 
@@ -154,19 +154,19 @@ for vectorization (see §3.8).
 
 - Pixel data pointers (`float *restrict`): descriptive name, add
   type suffix when disambiguation is needed:
-  ```c
-  float *restrict pix_in  = imgin.im->array.F;
-  float *restrict pix_out = imgout.im->array.F;
-  ```
+    ```c
+    float *restrict pix_in  = imgin.im->array.F;
+    float *restrict pix_out = imgout.im->array.F;
+    ```
 - **GPU device pointers**: prefix with `d_` to distinguish
   device memory from host memory:
-  ```c
-  float *d_modes  = NULL;  /* GPU device memory */
-  float *d_in     = NULL;  /* GPU input buffer  */
-  float *d_wfsVec = NULL;  /* GPU WFS vector    */
-  ```
-  This convention is already established in `linalgebra`,
-  `ImageStreamIO`, and `cudacomp` modules.
+    ```c
+    float *d_modes  = NULL;  /* GPU device memory */
+    float *d_in     = NULL;  /* GPU input buffer  */
+    float *d_wfsVec = NULL;  /* GPU WFS vector    */
+    ```
+    This convention is already established in `linalgebra`,
+    `ImageStreamIO`, and `cudacomp` modules.
 - Raw pointers (`void *`): `raw`, `buf`, `ptr`
 - IMGID variables (`IMGID`): `img`, `imgptr`, `img_input`
 - Stream metadata (`IMAGE_METADATA *`): `md`
@@ -177,11 +177,11 @@ for vectorization (see §3.8).
 - Type: `int` for boolean-intent variables (project preference:
   `int` matches kernel style and avoids a `<stdbool.h>` dependency).
 - Prefix with `is_`, `has_`, `do_`, or `flag_`:
-  ```c
-  int is_shared  = img.mdt->shared;
-  int do_verbose = (VERBOSE > 0);
-  int has_gpu    = (gpu_count > 0);
-  ```
+    ```c
+    int is_shared  = img.mdt->shared;
+    int do_verbose = (VERBOSE > 0);
+    int has_gpu    = (gpu_count > 0);
+    ```
 - Bitmask flags: `uint32_t` or `uint64_t` matching the field they
   test (e.g., `uint64_t fpflag` for `FPFLAG_*` tests).
 
@@ -240,7 +240,7 @@ to avoid overflow and produce a `uint64_t` bound:
 uint64_t xysize = (uint64_t)xsize * ysize;
 ```
 
----
+______________________________________________________________________
 
 ## 4. Types
 
@@ -267,7 +267,7 @@ FPFLAG_DEFAULT_INPUT
 CLIARG_IMG
 ```
 
----
+______________________________________________________________________
 
 ## 5. Approved Abbreviations
 
@@ -313,7 +313,7 @@ This list is **guidance, not enforcement**. Agents must use these
 abbreviations in all new code they generate. If a new abbreviation
 is needed, use it consistently and add it to this list.
 
----
+______________________________________________________________________
 
 ## 6. Macros and Constants
 
@@ -326,7 +326,7 @@ is needed, use it consistently and add it to this list.
 | FPS flags     | `FPFLAG_<NAME>`          | `FPFLAG_DEFAULT_INPUT`     |
 | CLI args      | `CLIARG_<TYPE>`          | `CLIARG_IMG`               |
 | Size-of       | `SIZEOF_DATATYPE_<TYPE>` | `SIZEOF_DATATYPE_FLOAT`    |
-| Feature-test  | `UPPER_CASE`             | `MILK_NO_CLI`, `USE_CLI`   |
+| Feature-test  | `UPPER_CASE`             | `USE_CFITSIO`, `USE_CLI`   |
 
 All macros use `UPPER_CASE_WITH_UNDERSCORES`.
 
@@ -381,7 +381,7 @@ C11 (see §6.1).
 |                        |                 | in `milkdata.h`;      |
 |                        |                 | matches C11 Annex K.  |
 
----
+______________________________________________________________________
 
 ## 7. FPS Parameter Keywords
 
@@ -408,7 +408,7 @@ FPS keywords use dot-separated hierarchical names:
   `.loop_maxiter`, `.loop_multcoeff`.
 - Keep keywords < 20 chars after the dot for `fpsCTRL` readability.
 
----
+______________________________________________________________________
 
 ## 8. Legacy Exceptions
 
@@ -426,7 +426,7 @@ Known legacy patterns to preserve:
 - `COREMOD_*` module directory names
 - `AOloopControl_*` module directory names
 
----
+______________________________________________________________________
 
 ## 9. Summary Cheat Sheet
 

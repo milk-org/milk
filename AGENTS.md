@@ -10,7 +10,7 @@ context efficiently.
 > architecture cheat-sheet. Everything here is accurate
 > for humans too.
 
----
+______________________________________________________________________
 
 ## Quick Start (5 minutes)
 
@@ -30,7 +30,7 @@ work):
 - Fix type consistency gaps (`/check-type-consistency`)
 - Update module READMEs
 
----
+______________________________________________________________________
 
 ## 1. What Is milk?
 
@@ -53,20 +53,20 @@ through a shared-memory parameter system.
 Compute units run inside **tmux sessions** for fault
 isolation — a crash in one unit never takes down others.
 
----
+______________________________________________________________________
 
 ## 2. Read These Next (in order)
 
-| Priority   | Document                                                 | What you learn                                                                                      |
-| ---------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Priority   | Document                                                           | What you learn                                                                                           |
+| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | 🔴 **1st** | [`docs/arch/programmers_guide.md`](docs/arch/programmers_guide.md) | Architecture overview, `MILK_RUNNABLE` compute units, directory map, CMake conventions, header hierarchy |
-| 🔴 **2nd** | [`docs/arch/dependency_graph.md`](docs/arch/dependency_graph.md)   | Full build-tier diagrams, library link tables, standalone executable cmake patterns                 |
-| 🟠 **3rd** | [`docs/guide/streams.md`](docs/guide/streams.md)                     | `IMGID` C API, stream creation/connection, semaphore model, stream modifiers (`@S:`, `@L:`)         |
-| 🟠 **4th** | [`docs/guide/fps.md`](docs/guide/fps.md)                             | FPS parameter types, tmux dispatch, `milk-fpsCTRL`, `fpslist.txt` workflow                          |
-| 🟡 **5th** | [`docs/developer/code_assist.md`](docs/developer/code_assist.md)             | Index of all agent rules and workflows                                                              |
-| 🟡 **6th** | [`docs/guide/procinfo.md`](docs/guide/procinfo.md)                   | `PROCESSINFO` C API, loop profiling                                                                 |
+| 🔴 **2nd** | [`docs/arch/dependency_graph.md`](docs/arch/dependency_graph.md)   | Full build-tier diagrams, library link tables, standalone executable cmake patterns                      |
+| 🟠 **3rd** | [`docs/guide/streams.md`](docs/guide/streams.md)                   | `IMGID` C API, stream creation/connection, semaphore model, stream modifiers (`@S:`, `@L:`)              |
+| 🟠 **4th** | [`docs/guide/fps.md`](docs/guide/fps.md)                           | FPS parameter types, tmux dispatch, `milk-fpsCTRL`, `fpslist.txt` workflow                               |
+| 🟡 **5th** | [`docs/developer/code_assist.md`](docs/developer/code_assist.md)   | Index of all agent rules and workflows                                                                   |
+| 🟡 **6th** | [`docs/guide/procinfo.md`](docs/guide/procinfo.md)                 | `PROCESSINFO` C API, loop profiling                                                                      |
 
----
+______________________________________________________________________
 
 ## 3. Source Tree Map
 
@@ -107,7 +107,7 @@ milk/
 - **FPS-enabled function**: `src/milk_module_example/examplefunc2_FPS.c`
 - **CMakeLists.txt**: `src/milk_module_example/CMakeLists.txt`
 
----
+______________________________________________________________________
 
 ## 4. Key Code Patterns
 
@@ -122,7 +122,7 @@ Every compute unit (CLI command and/or fpsexec) is an exported `const MILK_RUNNA
 
 ### 4.2 Compile-Once Sources
 
-Runnable sources include `milk_runnable.h` and are compiled once (`-DMILK_NO_CLI`) by
+Runnable sources include `milk_runnable.h` and are compiled once by
 `milk_add_runnable_module()`; they never include `CLIcore.h` directly.
 
 ### 4.3 Standalone Linking
@@ -146,7 +146,7 @@ imgid_mkimage(&img);
 float *data = img.im->array.F;
 ```
 
----
+______________________________________________________________________
 
 ## 5. Common Pitfalls
 
@@ -179,7 +179,7 @@ float *data = img.im->array.F;
    `/compile-test` workflow after modifying C or CMake
    files.
 
----
+______________________________________________________________________
 
 ## 6. Agent Rules, Skills and Workflows
 
@@ -221,7 +221,7 @@ $ ctest --output-on-failure
 Follow `src/milk_module_example/CMakeLists.txt`; skeleton and
 helpers in `docs/arch/programmers_guide.md` §6.
 
----
+______________________________________________________________________
 
 ## 10. cacao (Adaptive Optics Plugin)
 
@@ -232,18 +232,17 @@ treat this symlink directory as part of the workspace.
 cacao modules are `MILK_RUNNABLE` modules like milk modules; their fpsexecs are
 declared with `EXPORT_FPSEXEC(cacao, "id", unit)`.
 
----
+______________________________________________________________________
 
 ## 11. Compile-Time Guards
 
-| Macro            | Set By                   | Effect                                                    |
-| ---------------- | ------------------------ | --------------------------------------------------------- |
-| `MILK_NO_CLI`    | CMake `-DMILK_NO_CLI`    | Excludes CLI code, uses `CLIcore_standalone.h`            |
-| `USE_CLI`        | CMake option             | Controls whether CLI targets are built                    |
-| `USE_CFITSIO`    | CMake option             | Controls cfitsio-dependent modules                        |
-| `USE_COREMODS`   | CMake option             | Controls COREMOD compilation                              |
+| Macro          | Set By       | Effect                                 |
+| -------------- | ------------ | -------------------------------------- |
+| `USE_CLI`      | CMake option | Controls whether CLI targets are built |
+| `USE_CFITSIO`  | CMake option | Controls cfitsio-dependent modules     |
+| `USE_COREMODS` | CMake option | Controls COREMOD compilation           |
 
----
+______________________________________________________________________
 
 ## 12. Coding Style Summary
 
@@ -261,7 +260,7 @@ declared with `EXPORT_FPSEXEC(cacao, "id", unit)`.
 - **Compiler flags**: `-Wall -Wextra` always; `-Werror`
   in CI
 
----
+______________________________________________________________________
 
 _This document points to — but does not duplicate —
 detailed docs. For the full picture, follow the reading

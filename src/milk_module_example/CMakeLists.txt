@@ -32,7 +32,7 @@ project(lib_${LIBNAME}_project)
 include_directories("${PROJECT_SOURCE_DIR}/src") # milk/src
 include_directories("${PROJECT_SOURCE_DIR}/..") # milk/src or milk/plugins
 
-# Sources are compiled once (-DMILK_NO_CLI) into the shared library, which the CLI loads and the
+# Sources are compiled once into the shared library, which the CLI loads and the
 # generated fpsexec stubs link. Requests/mandates are resolved by milk_apply_extensions().
 milk_add_runnable_module(${LIBNAME} SOURCES ${SOURCEFILES})
 

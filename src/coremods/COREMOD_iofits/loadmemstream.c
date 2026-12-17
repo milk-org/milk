@@ -9,13 +9,9 @@
  * Scan for source location, load stream of FITS file
  */
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#    include <computeunit.h>
-#    include "ImageStreamIO/ImageStreamIO.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include <computeunit.h>
+#include "ImageStreamIO/ImageStreamIO.h"
 
 #include "COREMOD_memory/COREMOD_memory.h"
 

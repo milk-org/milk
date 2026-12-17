@@ -104,8 +104,6 @@ DATA __attribute__((used)) data;
 
 pid_t CLIPID;
 
-int C_ERRNO;
-
 int Verbose    = 0;
 int Listimfile = 0;
 
@@ -801,8 +799,6 @@ errno_t runCLI(int argc, char *argv[], char *promptstring)
             fdmax = data.fifofd;
         }
     }
-
-    C_ERRNO = 0; // initialize C error variable to 0 (no error)
 
     data.CLIloopON = 1; // start CLI loop
 

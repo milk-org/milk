@@ -18,62 +18,50 @@
 #ifndef _CLICORE_H
 #define _CLICORE_H
 
-/* When building without CLI (MILK_NO_CLI), redirect
- * to the standalone header that provides all types
- * and macros as stubs, without linking CLIcore.
- */
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else /* full CLI mode */
+#include <stdint.h>
+#include <stdarg.h>
+#include <string.h>
+#include <sys/types.h>
 
-
-#    include <stdint.h>
-#    include <stdarg.h>
-#    include <string.h>
-#    include <sys/types.h>
-
-#    include "milk_config.h"
+#include "milk_config.h"
 
 /* Core data structure (MILK_DATA) and macros */
-#    include "libmilkdata/milkdata.h"
+#include "libmilkdata/milkdata.h"
 
-#    include "ImageStreamIO/ImageStreamIO.h"
-#    include "ImageStreamIO/ImageStruct.h"
+#include "ImageStreamIO/ImageStreamIO.h"
+#include "ImageStreamIO/ImageStruct.h"
 
-#    include <fps.h>
-#    include <computeunit.h>
-#    include <processtools.h>
-#    include "timeutils.h"
+#include <fps.h>
+#include <computeunit.h>
+#include <processtools.h>
+#include "timeutils.h"
 
 
-#    include "CLIcore_checkargs.h"
-#    include "CLIcore_help.h"
-#    include "CLIcore_modules.h"
+#include "CLIcore_checkargs.h"
+#include "CLIcore_help.h"
+#include "CLIcore_modules.h"
 
-#    include "milkDebugTools.h"
-#    include "milk_types.h"
+#include "milkDebugTools.h"
+#include "milk_types.h"
 
 // Initialize CLI
 errno_t CLI_startup();
 
 /// important directories and info
-extern pid_t CLIPID;         // command line interface PID
-extern char  DocDir[200];    // location of documentation
-extern char  SrcDir[200];    // location of source
-extern char  BuildFile[200]; // file name for source
-extern char  BuildDate[200];
-extern char  BuildTime[200];
+extern char DocDir[200];    // location of documentation
+extern char SrcDir[200];    // location of source
+extern char BuildFile[200]; // file name for source
+extern char BuildDate[200];
+extern char BuildTime[200];
 
-extern int C_ERRNO; // C errno (from errno.h)
-
-#    ifdef USE_NCURSES
+#ifdef USE_NCURSES
 errno_t functionparameter_CTRLscreen(uint32_t mode,
                                      char    *fpsnamemask,
                                      char    *fpsCTRLfifoname,
                                      double   timeout_sec);
 
 errno_t processinfo_CTRLscreen();
-#    else
+#else
 static inline errno_t functionparameter_CTRLscreen(uint32_t mode,
                                                    char    *fpsnamemask,
                                                    char    *fpsCTRLfifoname,
@@ -132,7 +120,7 @@ static inline errno_t TUI_exit()
 {
     return 0;
 }
-#    endif
+#endif
 
 
 //
@@ -140,20 +128,13 @@ static inline errno_t TUI_exit()
 //
 
 /* MODULE_DEPS, MILK_MODULE_INFO and MILK_MODULE_RUNNABLES (engine tier) */
-#    include "milk_module_info.h"
+#include "milk_module_info.h"
 
-#    define MAX_NB_FRAMENAME_CHAR 500
-#    define MAX_NB_EXCLUSIONS 40
+#define MAX_NB_FRAMENAME_CHAR 500
+#define MAX_NB_EXCLUSIONS 40
 
-// declare a boolean type "BOOL"
-// TRUE and FALSE improve code readability
-//
-typedef uint_fast8_t BOOL;
-#    define FALSE 0
-#    define TRUE 1
-
-#    define DATA_NB_MAX_COMMAND 2000
-#    define DATA_NB_MAX_MODULE 200
+#define DATA_NB_MAX_COMMAND 2000
+#define DATA_NB_MAX_MODULE 200
 
 //Need to install process with setuid.  Then, so you aren't running privileged all the time do this:
 extern uid_t euid_real;
@@ -164,21 +145,21 @@ extern uid_t suid;
 | commands available through the CLI
 +-----------------------------------------------------------------------------*/
 
-#    define STRINGMAXLEN_MODULE_NAME 100
-#    define STRINGMAXLEN_MODULE_SHORTNAME 50
-#    define STRINGMAXLEN_MODULE_LOADNAME 500
-#    define STRINGMAXLEN_MODULE_SOFILENAME 1000
-#    define STRINGMAXLEN_MODULE_PACKAGENAME 50
-#    define STRINGMAXLEN_MODULE_INFOSTRING 1000
-#    define STRINGMAXLEN_MODULE_DATESTRING 20
-#    define STRINGMAXLEN_MODULE_TIMESTRING 20
+#define STRINGMAXLEN_MODULE_NAME 100
+#define STRINGMAXLEN_MODULE_SHORTNAME 50
+#define STRINGMAXLEN_MODULE_LOADNAME 500
+#define STRINGMAXLEN_MODULE_SOFILENAME 1000
+#define STRINGMAXLEN_MODULE_PACKAGENAME 50
+#define STRINGMAXLEN_MODULE_INFOSTRING 1000
+#define STRINGMAXLEN_MODULE_DATESTRING 20
+#define STRINGMAXLEN_MODULE_TIMESTRING 20
 
-#    define MODULE_TYPE_UNUSED 0
-#    define MODULE_TYPE_STARTUP 1
-#    define MODULE_TYPE_CUSTOMLOAD 2
+#define MODULE_TYPE_UNUSED 0
+#define MODULE_TYPE_STARTUP 1
+#define MODULE_TYPE_CUSTOMLOAD 2
 
 /** Maximum number of declared dependencies per module */
-#    define MODULE_MAX_DEPS 16
+#define MODULE_MAX_DEPS 16
 
 typedef struct
 {
@@ -212,12 +193,12 @@ typedef struct
 
 } MODULE;
 
-#    define STRINGMAXLEN_CMD_KEY 100
-#    define STRINGMAXLEN_CMD_INFO 1000
-#    define STRINGMAXLEN_CMD_SYNTAX 1000
-#    define STRINGMAXLEN_CMD_EXAMPLE 1000
-#    define STRINGMAXLEN_CMD_CCALL 1000
-#    define STRINGMAXLEN_CMD_SRCFILE 1000
+#define STRINGMAXLEN_CMD_KEY 100
+#define STRINGMAXLEN_CMD_INFO 1000
+#define STRINGMAXLEN_CMD_SYNTAX 1000
+#define STRINGMAXLEN_CMD_EXAMPLE 1000
+#define STRINGMAXLEN_CMD_CCALL 1000
+#define STRINGMAXLEN_CMD_SRCFILE 1000
 typedef struct
 {
     char key[STRINGMAXLEN_CMD_KEY]; // command keyword
@@ -265,15 +246,15 @@ typedef struct
 // 4 : existing image
 // 5 : command
 
-#    define CMDARGTOKEN_TYPE_UNSOLVED 0
-#    define CMDARGTOKEN_TYPE_FLOAT 1
-#    define CMDARGTOKEN_TYPE_LONG 2
-#    define CMDARGTOKEN_TYPE_STRING 3
-#    define CMDARGTOKEN_TYPE_EXISTINGIMAGE 4
-#    define CMDARGTOKEN_TYPE_COMMAND 5
-#    define CMDARGTOKEN_TYPE_RAWSTRING 6
+#define CMDARGTOKEN_TYPE_UNSOLVED 0
+#define CMDARGTOKEN_TYPE_FLOAT 1
+#define CMDARGTOKEN_TYPE_LONG 2
+#define CMDARGTOKEN_TYPE_STRING 3
+#define CMDARGTOKEN_TYPE_EXISTINGIMAGE 4
+#define CMDARGTOKEN_TYPE_COMMAND 5
+#define CMDARGTOKEN_TYPE_RAWSTRING 6
 
-#    define STRINGMAXLEN_CMDARGTOKEN_VAL 200
+#define STRINGMAXLEN_CMDARGTOKEN_VAL 200
 typedef struct
 {
     int type;
@@ -291,20 +272,20 @@ extern uint8_t TYPESIZE[32];
  * are now defined in milkdata.h */
 
 
-#    define CLI_MAX_ALIASES 128
-#    define CLI_ALIAS_NAMELEN 64
-#    define CLI_ALIAS_CMDLEN 512
+#define CLI_MAX_ALIASES 128
+#define CLI_ALIAS_NAMELEN 64
+#define CLI_ALIAS_CMDLEN 512
 
 /* Tab completion modes for data.CLImatchMode */
-#    define CLICOMPLETIONMODE_COMMANDS 0
-#    define CLICOMPLETIONMODE_IMAGES 1
-#    define CLICOMPLETIONMODE_CMDARGS 2
-#    define CLICOMPLETIONMODE_FILES 3
-#    define CLICOMPLETIONMODE_FPSPARAMS 4
-#    define CLICOMPLETIONMODE_VARS_FPS 5
-#    define CLICOMPLETIONMODE_VARS_SEQ 6
-#    define CLICOMPLETIONMODE_VARS_STREAM 7
-#    define CLICOMPLETIONMODE_VARS_ENV 8
+#define CLICOMPLETIONMODE_COMMANDS 0
+#define CLICOMPLETIONMODE_IMAGES 1
+#define CLICOMPLETIONMODE_CMDARGS 2
+#define CLICOMPLETIONMODE_FILES 3
+#define CLICOMPLETIONMODE_FPSPARAMS 4
+#define CLICOMPLETIONMODE_VARS_FPS 5
+#define CLICOMPLETIONMODE_VARS_SEQ 6
+#define CLICOMPLETIONMODE_VARS_STREAM 7
+#define CLICOMPLETIONMODE_VARS_ENV 8
 
 typedef struct
 {
@@ -408,7 +389,7 @@ typedef struct
 __attribute__((weak)) DATA data = { .core = { 0 } };
 //extern DATA data;
 
-#    include "CLIcore_utils.h"
+#include "CLIcore_utils.h"
 
 errno_t set_signal_catch();
 
@@ -422,6 +403,5 @@ errno_t CLI_execute_line();
 
 errno_t write_process_log();
 
-#endif /* !MILK_NO_CLI — full CLI mode */
 
 #endif /* _CLICORE_H */

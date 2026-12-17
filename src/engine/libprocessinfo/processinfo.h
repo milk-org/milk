@@ -24,8 +24,6 @@
 
 #include "ImageStreamIO/ImageStruct.h"
 
-typedef long imageID;
-
 #define STRINGMAXLEN_PROCESSINFO_NAME 80
 #define STRINGMAXLEN_PROCESSINFO_SRCFUNC 200
 #define STRINGMAXLEN_PROCESSINFO_SRCFILE 200
@@ -73,9 +71,7 @@ typedef struct
 
 extern PROCESSINFOLIST *pinfolist;
 
-#ifndef MILK_NO_CLI
-extern pid_t CLIPID;
-#endif
+extern pid_t CLIPID; // command line interface PID
 
 /**
  *
@@ -136,7 +132,7 @@ typedef struct PROCESSINFO
     // Enables streamproctrace entry
     // Must be inialized by processinfo_waitoninputstream_init()
     int             triggermode;     // see TRIGGERMODE codes
-    imageID         triggerstreamID; // -1 if not initialized
+    long            triggerstreamID; // imageID, -1 if not initialized
     ino_t           triggerstreaminode;
     char            triggerstreamname[STRINGMAXLEN_IMAGE_NAME];
     int             triggersem;       // semaphore index

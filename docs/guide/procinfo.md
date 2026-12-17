@@ -54,7 +54,10 @@ correctly execute its while loop, and the framework pulses the heartbeat for you
 For custom usage without a `MILK_RUNNABLE` unit, here is how you initialize and use `PROCESSINFO`:
 
 ```c
-#include "CLIcore.h"
+#include <stdio.h>
+
+#include "libmilkcommon/milkDebugTools.h" // RETURN_SUCCESS, RETURN_FAILURE
+#include "libprocessinfo/processtools.h"
 
 int functiontemplate_usingprocessinfo() {
 

@@ -400,7 +400,7 @@ libCOREMODarith.so
 
 - Linked by `milk-cli` upon `mload`, dependent module shared libraries, the module's fpsexec executables.
 - Contain full CLI registration code (if `-DUSE_CLI=ON`; `RegisterModule`, `RegisterCLIcommand`, etc.), but that code is written to stay off the compute path so it's safe for fpsexec consumers
-- Module sources are compiled once, with `-DMILK_NO_CLI`, which redirects `CLIcore.h` to the `CLIcore_standalone.h` stub.
+- Module sources are compiled once and include engine headers only (never `CLIcore.h`).
 - Loaded at runtime in the CLI via `dlopen()`.
 
 ### 4.2. Static Archives (`.a`) — for Static LTO
@@ -569,9 +569,7 @@ mkdir -p _build_musl && cd _build_musl
 cmake .. \
   -DCMAKE_C_COMPILER=musl-gcc \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS="-O3 -march=native -D_GNU_SOURCE \
-    -I/path/to/milk-perf/src/coremods \
-    -I/path/to/milk-perf/src" \
+  -DCMAKE_C_FLAGS="-O3 -march=native -D_GNU_SOURCE" \
   -DCMAKE_EXE_LINKER_FLAGS="-static" \
   -DUSE_STATIC_LTO=ON \
   -DUSE_CFITSIO=OFF \
@@ -586,8 +584,7 @@ make milk-fpsexec-imggen-mkrandom -j$(nproc)
 ```
 
 Replace `/path/to/milk-perf` with the absolute path to your source tree. The `-D_GNU_SOURCE` flag is
-required to expose `cpu_set_t` and thread affinity APIs; the extra include paths expose
-`COREMOD_memory` headers needed by plugins built with `-DUSE_CLI=OFF`.
+required to expose `cpu_set_t` and thread affinity APIs.
 
 ### 8.3. Verify the Binary is Fully Static
 

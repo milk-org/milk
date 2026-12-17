@@ -9,12 +9,8 @@
  *
  */
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#    include "milkDebugTools.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
 #include "image_dxdy.h"
 
 #include "COREMOD_memory/COREMOD_memory.h"
