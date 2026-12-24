@@ -483,17 +483,6 @@ errno_t processinfo_CTRLscreen()
 
     while (ctx.loopOK)
     {
-        if (processinfo_signal_SEGV)
-        {
-            if (ctx.flog)
-            {
-                fprintf(ctx.flog, "SEGV signal received!\n");
-                fflush(ctx.flog);
-            }
-            ctx.loopOK = 0;
-            break;
-        }
-
         procctrl_update_stats(&ctx);
 
         usleep((long) (1000000.0 / ctx.frequ));

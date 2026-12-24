@@ -28,7 +28,7 @@ static char     outdata[FUNCTION_PARAMETER_STRMAXLEN]   = "outPF";
 static char     outmask[FUNCTION_PARAMETER_STRMAXLEN]   = "outmask";
 static char     outPFstat[FUNCTION_PARAMETER_STRMAXLEN] = "outPFstat";
 static char     GPUsetstr[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static int32_t  compOLresidual                          = 0;
+static int64_t  compOLresidual                          = 0;
 static uint32_t compOLresidualNBpt                      = 1000;
 
 

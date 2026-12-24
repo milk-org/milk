@@ -14,15 +14,6 @@
 
 #include "processinfo.h"
 
-extern volatile sig_atomic_t processinfo_signal_USR1;
-extern volatile sig_atomic_t processinfo_signal_USR2;
-extern volatile sig_atomic_t processinfo_signal_TERM;
-extern volatile sig_atomic_t processinfo_signal_INT;
-extern volatile sig_atomic_t processinfo_signal_SEGV;
-extern volatile sig_atomic_t processinfo_signal_ABRT;
-extern volatile sig_atomic_t processinfo_signal_BUS;
-extern volatile sig_atomic_t processinfo_signal_HUP;
-extern volatile sig_atomic_t processinfo_signal_PIPE;
 
 /**
  * processinfo_CatchSignals - SIGINT/TERM/HUP/PIPE end the loop; faults mark it CRASHED, then the
@@ -39,15 +30,15 @@ int processinfo_RestoreSignals();
  */
 void processinfo_set_crash_record(int info_fd, int out_fd);
 
-int processinfo_ProcessSignals(PROCESSINFO *processinfo);
+int processinfo_stop_signal(void);
 
 int processinfo_cleanExit(PROCESSINFO *processinfo);
 
 /** processinfo_exit_requested - nonzero once CTRLval asks for exit or SIGINT/TERM/HUP arrived. */
 static inline int processinfo_exit_requested(const PROCESSINFO *processinfo)
 {
-    return processinfo->CTRLval == PROCESSINFO_CTRLVAL_EXIT || processinfo_signal_INT ||
-           processinfo_signal_TERM || processinfo_signal_HUP;
+    return (processinfo != NULL && processinfo->CTRLval == PROCESSINFO_CTRLVAL_EXIT) ||
+           processinfo_stop_signal() != 0;
 }
 
 #endif

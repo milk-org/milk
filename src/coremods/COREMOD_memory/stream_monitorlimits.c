@@ -18,6 +18,7 @@
 #include "create_image.h"
 #include "image_ID.h"
 #include "processinfo.h"
+#include "timeutils.h"
 
 
 /* ================================================================
@@ -26,9 +27,9 @@
 
 static char    inimname[FUNCTION_PARAMETER_STRMAXLEN] = "stream";
 static int64_t dtus                                   = 100000;
-static int32_t minON                                  = 0;
+static int64_t minON                                  = 0;
 static float   minVal                                 = 0.0;
-static int32_t maxON                                  = 0;
+static int64_t maxON                                  = 0;
 static float   maxVal                                 = 1000.0;
 
 
@@ -129,13 +130,7 @@ static MILK_HOT errno_t streammlim_compute(const MILK_RUNNABLE *self)
     {
         processinfo_waitoninputstream_init(processinfo, inimg.im, PROCESSINFO_TRIGGERMODE_DELAY,
                                            -1);
-        processinfo->triggerdelay.tv_sec  = 0;
-        processinfo->triggerdelay.tv_nsec = dtus * 1000;
-        while (processinfo->triggerdelay.tv_nsec >= 1000000000)
-        {
-            processinfo->triggerdelay.tv_nsec -= 1000000000;
-            processinfo->triggerdelay.tv_sec += 1;
-        }
+        processinfo->triggerdelay = ns_to_timespec((int64_t) dtus * 1000);
     }
 
     MILK_PROCINFO_LOOPSTART(self)

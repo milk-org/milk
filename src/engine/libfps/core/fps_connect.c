@@ -143,6 +143,9 @@ long fps_connect(const char *name, FPS *fps, int fpsconnectmode)
 
     if (fpsconnectmode == FPSCONNECT_RUN)
     {
+        // A previous run that died without MILK_PROCINFO_END (SIGKILL, crash) left RUNLOOP set:
+        // with our PID it would read as "loop set up" before this run reaches its loop.
+        fps->md->status &= ~FUNCTION_PARAMETER_STRUCT_STATUS_RUNLOOP;
         fps->md->runpid = getpid(); // write process PID into FPS
         clock_gettime(CLOCK_REALTIME, &fps->md->runpidstarttime);
     }
@@ -257,7 +260,7 @@ long fps_connect(const char *name, FPS *fps, int fpsconnectmode)
             {
                 if (fps->parray[pindex].type == FPTYPE_ONOFF)
                 {
-                    if (fps->parray[pindex].fpflag & FPFLAG_ONOFF)
+                    if (fps->parray[pindex].val.i64[0])
                     {
                         fps->cmdset.flags |= CLICMDFLAG_PROCINFO;
                     }

@@ -11,6 +11,7 @@
  *   2. numanode (NUMA physical cores) — in-process sched_setaffinity(2)
  *   3. taskset  (explicit CPU mask)   — milk-makecsetandrt (overrides numanode)
  *   4. RTprio   (SCHED_FIFO priority) — milk-makecsetandrt
+ *   5. memory locking                 — mlockall(), RT processes only
  */
 
 #ifndef _GNU_SOURCE
@@ -25,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #include "milk_rt.h"
@@ -318,6 +320,10 @@ static void apply_cset(FPS *fps)
     milkrt_CPUset(cset_name);
 }
 
+/**
+ * apply_rt_priority - Set RT scheduling from FPS, then lock memory
+ * @fps: Connected FPS
+ */
 static void apply_rt_priority(FPS *fps)
 {
     long pindex = functionparameter_GetParamIndex(fps, ".procinfo.RTprio");
@@ -333,6 +339,22 @@ static void apply_rt_priority(FPS *fps)
     }
 
     milkrt_RTPrio((int) rtprio);
+
+    /* milk-makecsetandrt lifts RLIMIT_MEMLOCK along with granting
+     * SCHED_FIFO, so we can now pin all current and future pages
+     * (code, libs, heap, stack) and keep page faults out of the loop.
+     * It has to be done here: mlockall only applies to the caller. */
+    if (mlockall(MCL_CURRENT | MCL_FUTURE) == 0)
+    {
+        printf("  mlockall: process memory locked\n");
+    }
+    else
+    {
+        fprintf(stderr,
+                "WARNING: mlockall failed: %s"
+                " (is milk-makecsetandrt SUID root?)\n",
+                strerror(errno));
+    }
 }
 
 errno_t fps_apply_process_settings(FPS *fps)

@@ -1111,7 +1111,7 @@ errno_t MILK_HOT milk_stream_delay_step(MILK_STREAM_DELAY_STATE     *state,
 static char     sdelay_inimname[FUNCTION_PARAMETER_STRMAXLEN]    = "imin";
 static char     sdelay_outimname[FUNCTION_PARAMETER_STRMAXLEN]   = "imout";
 static float    sdelay_delaysec                                  = 0.001f;
-static int32_t  sdelay_naive_mode                                = 0;
+static int64_t  sdelay_naive_mode                                = 0;
 static uint64_t sdelay_timebuffsize                              = 1000;
 static int32_t  sdelay_unit                                      = 0;
 static double   sdelay_delayfr                                   = 0.0;
@@ -1120,7 +1120,7 @@ static int32_t  sdelay_avemode                                   = 0;
 static uint64_t sdelay_avedtns                                   = 0;
 static double   sdelay_avewidth                                  = 0.0;
 static char     sdelay_weightsname[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static int32_t  sdelay_out_float                                 = 0;
+static int64_t  sdelay_out_float                                 = 0;
 static uint64_t sdelay_statusframelag                            = 0;
 static uint64_t sdelay_statuskkin                                = 0;
 static uint64_t sdelay_statuskkout                               = 0;

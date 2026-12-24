@@ -76,7 +76,7 @@ static size_t param_fptype_size(uint32_t fptype)
     case FPTYPE_UINT32:
         return 4;
     case FPTYPE_ONOFF:
-        return sizeof(int);
+        return sizeof(int64_t);
     default:
         return 0;
     }

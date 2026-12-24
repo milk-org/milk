@@ -201,7 +201,6 @@ LIB_FLAGS+=("-lm" "-lpthread" "-ldl" "-lrt")
 CMD=(
     "$CC_BIN"
     "${CC_FLAGS[@]}" -fopenmp
-    -DMILK_NO_CLI
     -Wall -Wextra -Wno-unused-parameter
     "${INC_FLAGS[@]}"
     "$SRC" "$STUB_FILE"

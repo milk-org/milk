@@ -95,15 +95,9 @@ enable_language(C)
 # =======================================
 # PACKAGE GENERAL CONFIG
 # =======================================
-set(VERSION_MAJOR 1)
-set(VERSION_MINOR 03)
-set(VERSION_PATCH 00)
+include(${PROJECT_SOURCE_DIR}/cmake/milk_version.cmake)
 set(MILK_VERSION_OPTION "")
 set(PROJECT_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
-
-# Shared-memory structure versions, checked on connect (see milk_config.h)
-set(PROCESSINFO_VERSION "2.00")
-set(FUNCTION_PARAMETER_STRUCT_VERSION "2.00")
 set(PROJECT_DESCRIPTION "Modular Image processing tooLKit")
 
 set(SOURCEDIR "${PROJECT_SOURCE_DIR}")
@@ -185,11 +179,6 @@ if(NOT MILK_GIT_COMMIT)
   set(MILK_GIT_COMMIT "unknown")
 endif()
 
-# Configure a header file to pass some of the CMake settings to the source code.
-# USE THE BUILD TREE -- allows to preserve multiple builds with different configs.
-configure_file("${PROJECT_SOURCE_DIR}/src/milk_config.h.in"
-               "${CMAKE_BINARY_DIR}/config/milk_config.h")
-
 # select most recent version available
 set(CMAKE_FIND_PACKAGE_SORT_ORDER NATURAL)
 set(CMAKE_FIND_PACKAGE_SORT_DIRECTION DEC)
@@ -269,70 +258,18 @@ if(NOT EXISTS "${PROJECT_SOURCE_DIR}/src/engine/ImageStreamIO/CMakeLists.txt")
   )
 endif()
 
-# Needed for finding CLICore.h / CLICore_standalone.h for both USE_CLI={ON,OFF} builds.
-include_directories(
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/cli
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore/CLIcore
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/libmilkscript/core
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/cli/libmilkscript/calc)
 if(USE_CLI)
   list(APPEND libsrcdir src/cli/libmilkscript)
   list(APPEND libname milkscript)
 
   list(APPEND libsrcdir src/cli/CLIcore)
   list(APPEND libname CLIcore)
-else()
-  # Without CLI, modules use CLIcore_standalone.h stubs via the MILK_NO_CLI
-  # compile definition.
-  add_definitions(-DMILK_NO_CLI)
-  # Provide CLI header paths so modules can find CLIcore.h (which redirects to
-  # standalone stubs)
-  include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/tui/procCTRL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libfps
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libcomputeunit
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/tui/fpsCTRL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libprocessinfo
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkdata
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkcommon
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ImageStreamIO
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_memory
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_iofits)
-  install(FILES src/cli/CLIcore/CLIcore.h src/cli/CLIcore/CLIcore_standalone.h
-                src/cli/CLIcore/cmdsettings.h
-          DESTINATION include/CommandLineInterface)
-  # timeutils.h, milkDebugTools.h, and IMGID.h have moved to their respective
-  # engine modules (libprocessinfo, libmilkcommon, libfps) which install them
-  # unconditionally via their own CMakeLists.txt targets.
-  install(FILES src/cli/libmilkscript/core/CLIcore_checkargs.h
-          DESTINATION include/CommandLineInterface/CLIcore)
-  # Create an INTERFACE library target named CLIcore so that existing
-  # target_link_libraries(... CLIcore) calls in plugin CMakeLists work without
-  # modification. The INTERFACE target provides header paths only;
-  # CLIcore_standalone.h stubs handle all symbols.
-  add_library(CLIcore INTERFACE)
-  target_include_directories(
-    CLIcore
-    INTERFACE
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/CLIcore/CLIcore>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cli/libmilkscript/core>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/tui/procCTRL>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libfps>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libcomputeunit>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/tui/fpsCTRL>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libprocessinfo>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libmilkdata>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ImageStreamIO>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_memory>
-      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/coremods/COREMOD_iofits>
-      $<INSTALL_INTERFACE:include>)
-  install(TARGETS CLIcore EXPORT milkTargets)
 endif()
+
+# Engine libraries in one target, for out-of-tree target_link_libraries(... milkengine)
+add_library(milkengine INTERFACE)
+target_link_libraries(milkengine INTERFACE milkcomputeunit milkfps milkprocessinfo milkdata)
+install(TARGETS milkengine EXPORT milkTargets)
 
 list(APPEND libsrcdir src/engine/ImageStreamIO)
 list(APPEND libname ImageStreamIO m)
@@ -427,7 +364,7 @@ add_compile_options(
   $<$<COMPILE_LANGUAGE:C>:-Wformat-overflow>
   $<$<COMPILE_LANGUAGE:C>:-Wformat-truncation>)
 # Some optims for faster compilation
-add_compile_options($<$<COMPILE_LANGUAGE:C>:-march=native>)
+add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-march=native>)
 add_compile_options($<$<COMPILE_LANGUAGE:C>:-pipe>)
 
 # =======================================
@@ -504,7 +441,7 @@ add_link_options(-Wl,--disable-new-dtags
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/engine)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/engine/libcomputeunit)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/tui)
-# Generated config.h/milk_config.h live in the build tree; see configure_file() above.
+# Generated config.h/milk_config.h live in the build tree; see src/engine/CMakeLists.txt.
 include_directories(${CMAKE_BINARY_DIR}/config)
 
 # =======================================
@@ -558,16 +495,9 @@ if(USE_COREMODS)
   add_subdirectory(src/perfbench)
 endif()
 
-# add libfps (standalone fps library exploration)
-add_subdirectory(src/engine/libmilkcommon)
-add_subdirectory(src/engine/libfps)
-add_subdirectory(src/engine/libcomputeunit)
-
-# add libmilkdata (core data layer, no CLI dependency)
-add_subdirectory(src/engine/libmilkdata)
-
-# add libprocessinfo
-add_subdirectory(src/engine/libprocessinfo)
+# Engine libraries (libmilkcommon, libfps, libcomputeunit, libmilkdata,
+# libprocessinfo); ImageStreamIO is already added through libsrcdir above.
+add_subdirectory(src/engine)
 
 # no shell, no tmux and only listed non-POSIX calls in the engine libraries
 include(cmake/milk_layer_guards.cmake)

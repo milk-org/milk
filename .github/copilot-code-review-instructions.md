@@ -19,7 +19,7 @@
   the dependency graph (`docs/arch/dependency_graph.md`)
 - Standalone executables must **never link `CLIcore`** —
   use `_compute` library variants
-- Dual-mode files need `#ifdef MILK_NO_CLI` guards
+- Module sources include `milk_runnable.h`, never `CLIcore.h`
 
 ## Performance — `.agents/rules/performance-practices.md`
 

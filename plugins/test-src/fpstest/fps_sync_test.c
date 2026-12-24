@@ -29,7 +29,7 @@ static char p_dirname[FUNCTION_PARAMETER_STRMAXLEN]      = "/tmp";
 static char p_streamname[FUNCTION_PARAMETER_STRMAXLEN]   = "cam01";
 static char p_string[FUNCTION_PARAMETER_STRMAXLEN]       = "hello";
 
-static int32_t p_onoff = 0;
+static int64_t p_onoff = 0;
 
 static char p_processname[FUNCTION_PARAMETER_STRMAXLEN]       = "process_a";
 static char p_fpsname[FUNCTION_PARAMETER_STRMAXLEN]           = "otherfps";

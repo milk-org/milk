@@ -1,4 +1,4 @@
-"""R4a acceptance tests (milk): the deploy and teardown plans on real FPSs, processes and SHM.
+"""R4a acceptance tests (milk): the deploy and teardown plans on real FPSs, tmux and SHM.
 
 Needs milk binaries and the session spoofing of tests/conftestaux/milk.py.
 See specs/009-r4a-rundir-state-plans/brief.md.
@@ -7,22 +7,34 @@ See specs/009-r4a-rundir-state-plans/brief.md.
 from __future__ import annotations
 
 import shutil
+import subprocess
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from pyMilk.interfacing.fps import FPS
+from pyMilk.interfacing.shm import SHM
 
-from milk.errors import InconsistentStateError
-from milk.operate import rundir
-from milk.operate.plans import run_plan
-from milk.operate.state import State, state
-from milk.operate.tasks import ClaimRundir, InitFPS
-from milk.operate.pipeline import Pipeline
-from milk.provision.rootdir import init
+from moka.errors import InconsistentStateError
+from moka.operate import rundir
+from moka.operate.plans import run_plan
+from moka.operate.state import State, state
+from moka.operate.tasks import ClaimRundir, InitFPS
+from moka.operate.pipeline import Pipeline
+from moka.provision.rootdir import init
 
 RESOURCES = Path(__file__).parents[1] / "resources"
 NAMES = ("basic_delay0", "basic_delay1")
+
+
+def _tmux_has(session: str) -> bool:
+    return (
+        subprocess.run(
+            ["tmux", "has-session", "-t", session], capture_output=True
+        ).returncode
+        == 0
+    )
 
 
 def _fps_exists(name: str) -> bool:
@@ -36,7 +48,7 @@ def _fps_exists(name: str) -> bool:
 @pytest.fixture
 def live(tmp_path, request):
     """pipelinebasic initialized in tmp_path. Parametrize indirectly with init overrides.
-    Teardown always runs at the end, whatever the test did."""
+    Teardown with tmux killing always runs at the end, whatever the test did."""
     conf = tmp_path / "pipelinebasic-conf"
     shutil.copytree(RESOURCES / "pipelinebasic-conf", conf)
     overrides = getattr(request, "param", None) or {}
@@ -47,6 +59,8 @@ def live(tmp_path, request):
         run_plan(final, "teardown")
     except Exception:
         pass
+    for name in NAMES:
+        subprocess.run(["tmux", "kill-session", "-t", name], capture_output=True)
 
 
 def test_deploy_from_cold(live):
@@ -90,7 +104,7 @@ def test_inconsistent_then_teardown_then_deploy(live):
 
 def test_teardown_after_reboot(live, monkeypatch):
     run_plan(live, "deploy")
-    monkeypatch.setattr("milk.operate.rundir.current_boot_id", lambda: "another-boot")
+    monkeypatch.setattr("moka.operate.rundir.current_boot_id", lambda: "another-boot")
     assert state(live).state is State.INCONSISTENT
     run_plan(live, "teardown")
     assert state(live).state is State.COLD
@@ -105,8 +119,33 @@ def test_teardown_cleans_fps_without_rundir(live):
     assert state(live).state is State.COLD
 
 
-def test_teardown_then_redeploy(live):
+@pytest.mark.parametrize("live", [{"teardown_kill_tmux": False}], indirect=True)
+def test_teardown_keeps_tmux_by_default_and_redeploys(live):
     run_plan(live, "deploy")
     run_plan(live, "teardown")
+    assert all(_tmux_has(n) for n in NAMES)  # sessions survive
+    run_plan(live, "deploy")  # and a redeploy reuses them
+    assert state(live).state is State.CONFIGURED
+
+
+@pytest.mark.parametrize("live", [{"teardown_kill_tmux": True}], indirect=True)
+def test_teardown_kills_tmux_when_asked(live):
     run_plan(live, "deploy")
+    run_plan(live, "teardown")
+    assert not any(_tmux_has(n) for n in NAMES)
+
+
+RUN_FOREVER = {
+    f"compute_units.{cu}.fps.procinfo.loopcntMax": -1 for cu in ("delay0", "delay1")
+}
+
+
+@pytest.mark.parametrize("live", [RUN_FOREVER], indirect=True)
+def test_runstart_and_runstop_plans(shm_dir_cleanafter, live):
+    """shm_dir_cleanafter comes first so that it removes the streams after live's teardown."""
+    run_plan(live, "deploy")
+    SHM("input", np.zeros((4, 4), dtype=np.float32)).close()  # delay0's trigger stream
+    run_plan(live, "runstart")
+    assert state(live).state is State.RUNNING
+    run_plan(live, "runstop")
     assert state(live).state is State.CONFIGURED

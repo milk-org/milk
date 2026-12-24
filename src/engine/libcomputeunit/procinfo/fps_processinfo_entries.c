@@ -9,6 +9,8 @@
 
 #include "computeunit.h"
 #include "libmilkcommon/milk_omp_team.h"
+#include "processtools_trigger.h"
+#include "timeutils.h"
 
 /** @brief Add parameters to FPS for real-time process settings
  *
@@ -115,7 +117,7 @@ errno_t fps_add_processinfo_entries(FPS *fps)
     long fp_pinfoenabled = 0;
     function_parameter_add_entry(fps, ".procinfo.enabled", "procinfo mode", FPTYPE_ONOFF, FPFLAG,
                                  NULL, &fp_pinfoenabled);
-    fps->parray[fp_pinfoenabled].fpflag |= FPFLAG_ONOFF;
+    fps->parray[fp_pinfoenabled].val.i64[0] = 1;
 
     // no max limit
     FPFLAG = FPFLAG_DEFAULT_INPUT | FPFLAG_MINLIMIT;
@@ -158,7 +160,7 @@ errno_t fps_add_processinfo_entries(FPS *fps)
     long fp_measuretiming = 1;
     function_parameter_add_entry(fps, ".procinfo.MeasureTiming", "Measure timing", FPTYPE_ONOFF,
                                  FPFLAG | FPFLAG_WRITERUN, NULL, &fp_measuretiming);
-    fps->parray[fp_measuretiming].fpflag |= FPFLAG_ONOFF;
+    fps->parray[fp_measuretiming].val.i64[0] = 1;
 
     // -1 : auto (recommended)
     long semindexrequested_default[4] = { fps->cmdset.semindexrequested, -1, 10, 0 };
@@ -181,7 +183,7 @@ errno_t fps_add_processinfo_entries(FPS *fps)
     triggertimeout_default[0] = fps->cmdset.triggertimeout;
     if (triggertimeout_default[0].tv_sec == 0 && triggertimeout_default[0].tv_nsec == 0)
     {
-        triggertimeout_default[0].tv_sec = 2;
+        triggertimeout_default[0] = ns_to_timespec(PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS);
     }
     triggertimeout_default[1].tv_sec  = 1;
     triggertimeout_default[1].tv_nsec = 0;
@@ -270,15 +272,7 @@ errno_t fps_to_processinfo(FPS *fps, PROCESSINFO *procinfo)
         {
             struct timespec *tsptr =
                 functionparameter_GetParamPtr_TIMESPEC(fps, ".procinfo.triggertimeout");
-            if (tsptr->tv_sec == 0 && tsptr->tv_nsec == 0)
-            {
-                procinfo->triggertimeout.tv_sec  = 2;
-                procinfo->triggertimeout.tv_nsec = 0;
-            }
-            else
-            {
-                procinfo->triggertimeout = *tsptr;
-            }
+            procinfo->triggertimeout = *tsptr;
         }
     }
 

@@ -288,10 +288,12 @@
 #    define MILK_BUILD_BINNAME "unknown"
 #endif
 
-#ifdef MILK_NO_CLI
-#    define MILK_BUILD_CLI "0"
-#else
+/* CLI=1 when milk was configured with USE_CLI (read by python/moka/cliwrap.py) */
+#include "milk_config.h"
+#if USE_CLI
 #    define MILK_BUILD_CLI "1"
+#else
+#    define MILK_BUILD_CLI "0"
 #endif
 
 

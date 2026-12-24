@@ -178,6 +178,12 @@ errno_t help_command(const char *__restrict cmdkey)
                     case PROCESSINFO_TRIGGERMODE_CNT2:
                         printf("CNT2");
                         break;
+                    case PROCESSINFO_TRIGGERMODE_ON_CLOCK:
+                        printf("ON_CLOCK");
+                        break;
+                    case PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT:
+                        printf("SEM_PREDICT");
+                        break;
                     default:
                         printf("unknown");
                         break;

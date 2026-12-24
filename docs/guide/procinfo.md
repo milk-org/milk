@@ -54,7 +54,10 @@ correctly execute its while loop, and the framework pulses the heartbeat for you
 For custom usage without a `MILK_RUNNABLE` unit, here is how you initialize and use `PROCESSINFO`:
 
 ```c
-#include "CLIcore.h"
+#include <stdio.h>
+
+#include "libmilkcommon/milkDebugTools.h" // RETURN_SUCCESS, RETURN_FAILURE
+#include "libprocessinfo/processtools.h"
 
 int functiontemplate_usingprocessinfo() {
 
@@ -77,7 +80,6 @@ int functiontemplate_usingprocessinfo() {
 
 	// OPTIONAL SETTINGS
     processinfo->MeasureTiming = 1; // Measure timing
-    processinfo->RT_priority = 20;  // RT_priority, 0-99. Larger number = higher priority. If <0, ignore
     processinfo->loopcntMax = 100;  // -1 if infinite loop
 
     // =============================================
@@ -126,26 +128,26 @@ int functiontemplate_usingprocessinfo() {
 Beyond the fields set automatically by the framework, these commonly-used fields can be configured
 by the developer:
 
-| Field               | Type        | Description                              |
-| ------------------- | ----------- | ---------------------------------------- |
-| `name`              | `char[80]`  | Short process name (no spaces, no dots)  |
-| `description`       | `char[200]` | Human-readable description string        |
-| `unitname`          | `char[100]` | Unit the process runs (`MILK_UNIT_NAME`) |
-| `MeasureTiming`     | `int`       | Enable loop timing measurement           |
-| `RT_priority`       | `int`       | RT priority 0–99 (higher = more urgent)  |
-| `loopcntMax`        | `long`      | Max loop iterations (−1 = infinite)      |
-| `CPUmask`           | `cpu_set_t` | CPU affinity mask for core pinning       |
-| `triggermode`       | `int`       | Trigger type (semaphore, cnt, delay)     |
-| `triggerstreamname` | `char[80]`  | Name of input trigger stream             |
-| `triggersem`        | `int`       | Semaphore index for trigger              |
+| Field               | Type        | Description                                                                                                |
+| ------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `name`              | `char[80]`  | Short process name (no spaces, no dots)                                                                    |
+| `description`       | `char[200]` | Human-readable description string                                                                          |
+| `unitname`          | `char[100]` | Unit the process runs (`MILK_UNIT_NAME`)                                                                   |
+| `MeasureTiming`     | `int`       | Enable loop timing measurement                                                                             |
+| `RT_priority`       | `int`       | RT priority 0–99, display only: applied at process start from `.procinfo.RTprio` (FPS) or `..RTprio` (CLI) |
+| `loopcntMax`        | `int64_t`   | Max loop iterations (−1 = infinite)                                                                        |
+| `CPUmask`           | `cpu_set_t` | CPU affinity mask for core pinning                                                                         |
+| `triggermode`       | `int`       | Trigger type (semaphore, cnt, delay, on-clock, predict)                                                    |
+| `triggerstreamname` | `char[80]`  | Name of input trigger stream                                                                               |
+| `triggersem`        | `int`       | Semaphore index for trigger                                                                                |
 
 ## 7. Compute Function Macros
 
 For `MILK_RUNNABLE` compute units, `milk_runnable.h` provides macros that wrap the `processinfo` API
 for a standard compute loop; `self` is the `const MILK_RUNNABLE *` argument of the compute function:
 
-| Macro                          | Purpose                                                  |
-| ------------------------------ | -------------------------------------------------------- |
+| Macro                           | Purpose                                                  |
+| ------------------------------- | -------------------------------------------------------- |
 | `MILK_PROCINFO_INIT(self)`      | Allocate and register PROCESSINFO, set up signal handler |
 | `MILK_PROCINFO_LOOPSTART(self)` | Start the compute loop (opens the loop body), set loopOK |
 | `MILK_PROCINFO_END(self)`       | Per-iteration end (timing, counters), closes the loop    |
@@ -187,6 +189,34 @@ processinfo_waitoninputstream_init(
 // ... inside loop:
 processinfo_waitoninputstream(processinfo);
 ```
+
+Trigger modes (`PROCESSINFO_TRIGGERMODE_*`, FPS parameter `.procinfo.triggermode`):
+
+| Value | Constant                  | Waits for                                                          |
+| ----- | ------------------------- | ------------------------------------------------------------------ |
+| 0     | `IMMEDIATE`               | nothing                                                            |
+| 1     | `CNT0`                    | `cnt0` to change (busy-wait)                                       |
+| 2     | `CNT1`                    | `cnt1` to change (busy-wait)                                       |
+| 3     | `SEMAPHORE`               | a semaphore post, up to `triggertimeout`                           |
+| 4     | `DELAY`                   | fixed-period sleep of `triggerdelay`                               |
+| 5     | `SEMAPHORE_PROP_TIMEOUTS` | as `SEMAPHORE`, but the loop body also runs on timeout             |
+| 6     | `CNT2`                    | `cnt0 < cnt2` (downstream flow control)                            |
+| 7     | `ON_CLOCK`                | the next tick of a fixed grid of period `triggerdelay`             |
+| 8     | `SEMAPHORE_PREDICT`       | as `SEMAPHORE`, with lower wake-up latency on a steady-rate stream |
+
+`ON_CLOCK` anchors the grid on the previous tick, so a change of `triggerdelay` applies from
+the last tick. Ticks already passed when the wait starts are skipped and counted in
+`triggermissedframe`. It sleeps until 100 µs before the tick, then spins on the clock.
+A period of 0 triggers immediately (busy loop). The clock is `CLOCK_MILK`: a system time step
+causes one long wait or a burst of missed ticks.
+
+`SEMAPHORE_PREDICT` estimates the stream's frame period, sleeps until 50 µs before the
+predicted frame, spins on the semaphore for up to 200 µs, then falls back to a plain wait
+until `triggertimeout`. The estimate restarts when the rate changes by more than 2×.
+
+A timeout or signal skips the loop body, except with `SEMAPHORE_PROP_TIMEOUTS`.
+The trigger mode is set at setup: changing `.procinfo.triggermode` while the loop runs is
+not supported.
 
 ### Merging triggers
 

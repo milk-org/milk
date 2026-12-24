@@ -12,7 +12,7 @@
  *  - a standalone executable: EXPORT_FPSEXEC(prefix, "id", unit) marks it; CMake generates a
  *    minimal main() that calls milk_runnable_main().
  *
- * Source files using it are compiled ONCE (with -DMILK_NO_CLI) and never include CLIcore.h directly.
+ * Source files using it are compiled ONCE and never include CLIcore.h.
  * Several runnables may live in one file: every runnable owns its own parameter table, statics and
  * compute function, and nothing is named implicitly.
  *
@@ -44,11 +44,6 @@
 
 #include "milk_config.h"
 
-/* Same include order as CLIcore.h / CLIcore_standalone.h. Sources compiled with MILK_NO_CLI (the
- * single compile of a module) get the CLI-free stub header, as legacy standalone sources do. */
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#endif
 #include "libmilkdata/milkdata.h"
 
 #include "ImageStreamIO/ImageStreamIO.h"

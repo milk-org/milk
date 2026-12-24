@@ -11,33 +11,41 @@
 #include "fps_internal.h"
 
 /**
- * functionparameter_GetParamIndex() - index of parameter @paramname: its full keyword, or what follows the
- * FPS name (".gain" or "gain"). A keyword that only contains @paramname is taken when none matches exactly
- * (before, the first one containing it won: "n" found ".conf.timestring"). -1 if not found.
+ * @brief Look up a parameter index by its dot-separated
+ * keyword name.
+ *
+ * Exact match on the keyword chain. @paramname may be given
+ * as the full keyword ("fpsname.a.b"), relative to the FPS
+ * name with a leading dot (".a.b"), or without it ("a.b").
+ * Returns -1 if not found.
  */
 int functionparameter_GetParamIndex(FPS *fps, const char *paramname)
 {
-    const char *fname = fps->md->name;
-    size_t      flen  = strlen(fname);
-    const char *rel   = paramname + (paramname[0] == '.');
-    long        sub   = -1;
+    // Relative forms: skip a leading dot
+    const char *relname = (paramname[0] == '.') ? paramname + 1 : paramname;
 
-    for (long pindex = 0; pindex < fps->md->NBparamMAX; pindex++)
+    long NBparamMAX = fps->md->NBparamMAX;
+
+    for (long pindex = 0; pindex < NBparamMAX; pindex++)
     {
-        const char *kw = fps->parray[pindex].keywordfull;
         if (!(fps->parray[pindex].fpflag & FPFLAG_ACTIVE))
         {
             continue;
         }
-        if (strcmp(kw, paramname) == 0 ||
-            (strncmp(kw, fname, flen) == 0 && kw[flen] == '.' && strcmp(kw + flen + 1, rel) == 0))
+        const char *kwfull = fps->parray[pindex].keywordfull;
+        if (strcmp(kwfull, paramname) == 0)
         {
-            return (int) pindex;
+            return pindex;
         }
-        if (sub == -1 && strstr(kw, paramname) != NULL)
+
+        // keywordfull = keyword[0] "." rest
+        size_t len0 = strlen(fps->parray[pindex].keyword[0]);
+        if (strncmp(kwfull, fps->parray[pindex].keyword[0], len0) == 0 && kwfull[len0] == '.' &&
+            strcmp(kwfull + len0 + 1, relname) == 0)
         {
-            sub = pindex;
+            return pindex;
         }
     }
-    return (int) sub;
+
+    return -1;
 }

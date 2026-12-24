@@ -7,6 +7,10 @@
  * @brief   Pattern filtering and panel filter state management for milk-CTRL.
  */
 
+#ifndef _GNU_SOURCE
+#    define _GNU_SOURCE
+#endif
+
 #include "overview_render_internal.h"
 #include <string.h>
 

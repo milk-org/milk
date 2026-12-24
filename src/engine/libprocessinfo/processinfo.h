@@ -24,8 +24,6 @@
 
 #include "ImageStreamIO/ImageStruct.h"
 
-typedef long imageID;
-
 #define STRINGMAXLEN_PROCESSINFO_NAME 80
 #define STRINGMAXLEN_PROCESSINFO_SRCFUNC 200
 #define STRINGMAXLEN_PROCESSINFO_SRCFILE 200
@@ -73,9 +71,7 @@ typedef struct
 
 extern PROCESSINFOLIST *pinfolist;
 
-#ifndef MILK_NO_CLI
-extern pid_t CLIPID;
-#endif
+extern pid_t CLIPID; // command line interface PID
 
 /**
  *
@@ -135,7 +131,7 @@ typedef struct PROCESSINFO
     // Enables streamproctrace entry
     // Must be inialized by processinfo_waitoninputstream_init()
     int             triggermode;     // see TRIGGERMODE codes
-    imageID         triggerstreamID; // -1 if not initialized
+    long            triggerstreamID; // imageID, -1 if not initialized
     ino_t           triggerstreaminode;
     char            triggerstreamname[STRINGMAXLEN_IMAGE_NAME];
     int             triggersem;       // semaphore index
@@ -149,6 +145,10 @@ typedef struct PROCESSINFO
     //  2+ : frame(s) missed
     uint64_t triggermissedframe_cumul; // cumulative missed frames
     int      triggerstatus;            // see TRIGGERSTATUS codes
+    // ON_CLOCK: grid time of last tick; SEM_PREDICT: last sem arrival (0 = unset)
+    int64_t trigger_t0_ns;
+    // SEM_PREDICT: estimated inter-arrival period (0 = unknown)
+    int64_t trigger_period_ns;
 
     // Pointer to trigger image (process-local, not valid in SHM for other processes)
     // Used by libprocessinfo to wait on stream without depending on global data
@@ -169,6 +169,7 @@ typedef struct PROCESSINFO
     int             timingbuffercnt; // increments every cycle of the circular buffer
     struct timespec texecstart[PROCESSINFO_NBtimer]; // task starts
     struct timespec texecend[PROCESSINFO_NBtimer];   // task ends
+    struct timespec ttrigger[PROCESSINFO_NBtimer];   // trigger time (image writetime), 0 = n/a
 
     long dtmedian_iter_ns; // median time offset between iterations [nanosec]
     long dtmedian_exec_ns; // median compute/busy time [nanosec]

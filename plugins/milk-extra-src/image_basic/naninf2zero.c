@@ -10,14 +10,10 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "ImageStreamIO/ImageStreamIO.h"
-#    include "computeunit.h"
-#    include "libmilkdata/milkdata.h"
-#    include "milkDebugTools.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
+#include "computeunit.h"
+#include "ImageStreamIO/ImageStreamIO.h"
 
 #include "COREMOD_arith/image_stats.h"
 #include "libmilkcommon/milk_omp_team.h"

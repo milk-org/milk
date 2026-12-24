@@ -1,17 +1,14 @@
 # Layer guards: what each build layer may use. Included by the top-level CMakeLists.txt after the
 # engine targets; CTest runs this same file in script mode (-DSRC_DIR=<path/to/src>) as the check.
 #   - Includes: src/engine, src/coremods and src/prop never #include a header that exists only under
-#     src/calc or src/cli (except the MILK_NO_CLI stub CLIcore_standalone.h); src/calc never
-#     #includes one that exists only under src/cli.
+#     src/calc or src/cli; src/calc never #includes one that exists only under src/cli.
 #   - Engine libraries: they spawn no shell and drive no tmux, and only the files in
 #     MILK_ENGINE_NONPOSIX_SOURCES go beyond POSIX.1-2024 with XSI (docs/arch/unit_lifecycle.md,
 #     U13). That list only shrinks: a file leaves it in the change that removes its last use.
 
 # Conditional includes in engine/coremods that predate the guard (not active in engine/core builds)
 set(MILK_LAYER_GUARD_EXCEPTIONS
-    "engine/libfps/tools/milk-fps-info.c:overview_data.h"
-    "coremods/COREMOD_memory/stream_TCP_receive.c:CLIcore.h"
-    "coremods/COREMOD_memory/stream_UDP_receive.c:CLIcore.h")
+    "engine/libfps/tools/milk-fps-info.c:overview_data.h")
 
 # The MILK_STRICT_POSIX loop below names the same libraries by target
 set(MILK_ENGINE_DIRS libmilkcommon libprocessinfo libfps libcomputeunit libmilkdata)
@@ -20,6 +17,7 @@ set(MILK_ENGINE_DIRS libmilkcommon libprocessinfo libfps libcomputeunit libmilkd
 # compiles with -D_XOPEN_SOURCE=800 -U_GNU_SOURCE
 set(MILK_ENGINE_NONPOSIX_SOURCES
     libcomputeunit/core/fps_lifecycle.c
+    libcomputeunit/procinfo/fps_apply_process_settings.c
     libcomputeunit/state/fps_FPCONFloopstep.c
     libfps/io/fps_WriteParameterToDisk.c
     libfps/io/fps_save2disk.c
@@ -33,7 +31,7 @@ if(CMAKE_SCRIPT_MODE_FILE)
     message(FATAL_ERROR "milk_layer_guards.cmake requires -DSRC_DIR=<path/to/src>")
   endif()
 
-  set(_lower_basenames "CLIcore_standalone.h")
+  set(_lower_basenames "")
   foreach(_ldir engine coremods prop)
     file(GLOB_RECURSE _lhdrs "${SRC_DIR}/${_ldir}/*.h")
     foreach(_h ${_lhdrs})

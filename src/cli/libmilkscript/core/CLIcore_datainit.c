@@ -50,16 +50,11 @@ errno_t CLI_data_init()
 {
     DEBUG_TRACE_FSTART();
 
-    struct timeval t1;
-
-    /* Allocate core arrays (image, variable, FPS) */
+    /* Allocate core arrays (image, variable, FPS) and seed the RNG */
     milk_data_init();
 
     /* A start-up copy: its image/variable pointers go stale when memory_re_alloc() grows them */
     data.core = milk_data;
-
-    gettimeofday(&t1, NULL);
-    srand(t1.tv_usec * t1.tv_sec);
 
     DEBUG_TRACE_FEXIT();
     return RETURN_SUCCESS;

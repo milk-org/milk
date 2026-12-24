@@ -7,6 +7,10 @@
  * @brief   Help topics search scoring and visible rows calculation for milk-CTRL.
  */
 
+#ifndef _GNU_SOURCE
+#    define _GNU_SOURCE
+#endif
+
 #include "overview_render_help_internal.h"
 #include <ctype.h>
 #include <stdio.h>

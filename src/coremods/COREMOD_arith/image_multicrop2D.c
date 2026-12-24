@@ -29,8 +29,8 @@ static char     multicrop_outsname[FUNCTION_PARAMETER_STRMAXLEN] = "";
 static uint32_t multicrop_outxsize                               = 0;
 static uint32_t multicrop_outysize                               = 0;
 
-static int32_t  multicrop_wactive[MAXNB_CROPWINDOW];
-static int32_t  multicrop_waddmode[MAXNB_CROPWINDOW];
+static int64_t  multicrop_wactive[MAXNB_CROPWINDOW];
+static int64_t  multicrop_waddmode[MAXNB_CROPWINDOW];
 static uint32_t multicrop_wcropxstart[MAXNB_CROPWINDOW];
 static uint32_t multicrop_wcropxsize[MAXNB_CROPWINDOW];
 static uint32_t multicrop_wcropystart[MAXNB_CROPWINDOW];

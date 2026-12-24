@@ -12,6 +12,8 @@
 
 #include "fps_modulevars_resync.h"
 #include "fps_GetParamIndex.h"
+#include "processtools_trigger.h"
+#include "timeutils.h"
 
 
 /**
@@ -42,7 +44,7 @@ void sync_fps_to_local(FPS *fps, long pindex, FPS_CLI_BINDING *b)
     }
     else if (b->type == FPTYPE_ONOFF)
     {
-        *((int32_t *) b->ptr) = (fps->parray[pindex].fpflag & FPFLAG_ONOFF) ? 1 : 0;
+        *((int64_t *) b->ptr) = (fps->parray[pindex].val.i64[0]) ? 1 : 0;
     }
     else if (b->type == FPTYPE_UINT32)
     {
@@ -129,18 +131,10 @@ int sync_local_to_fps(FPS *fps, long pindex, FPS_CLI_BINDING *b)
     }
     else if (b->type == FPTYPE_ONOFF)
     {
-        int32_t newval = *((int32_t *) b->ptr) ? 1 : 0;
-        int32_t curval = (fps->parray[pindex].fpflag & FPFLAG_ONOFF) ? 1 : 0;
+        int64_t newval = *((int64_t *) b->ptr) ? 1 : 0;
+        int64_t curval = (fps->parray[pindex].val.i64[0]) ? 1 : 0;
         if (curval != newval)
         {
-            if (newval)
-            {
-                fps->parray[pindex].fpflag |= FPFLAG_ONOFF;
-            }
-            else
-            {
-                fps->parray[pindex].fpflag &= ~FPFLAG_ONOFF;
-            }
             fps->parray[pindex].val.i64[0] = newval;
             changed                        = 1;
         }
@@ -218,7 +212,7 @@ errno_t fpsresync_fps_to_modvar(FPS             *fps,
         }
         else if (b->_fps_pindex < 0)
         {
-            continue; // Not resolved once, won't try to resolve again.
+            continue; // -1: not found, won't try to resolve again.
         }
         else if ((int64_t) fps->parray[b->_fps_pindex].value_cnt == b->_fps_last_cnt)
         {
@@ -255,6 +249,12 @@ errno_t fps_to_modulevars_resync_bindings(FPS *fps, FPS_CLI_BINDING *bindings, i
 /**
  * @brief Push module-local C variable values into FPS
  *        parameter slots, for every binding.
+ *
+ * A binding whose value_cnt moved since fpsresync_fps_to_modvar()
+ * was written from outside during the iteration: it is not
+ * overwritten, and the next fpsresync_fps_to_modvar() picks it up.
+ * The check and the write are not atomic; a few-instruction
+ * window remains.
  */
 errno_t fpsresync_modvar_to_fps(FPS *fps, FPS_CLI_BINDING *bindings, int nb_b)
 {
@@ -263,18 +263,56 @@ errno_t fpsresync_modvar_to_fps(FPS *fps, FPS_CLI_BINDING *bindings, int nb_b)
         FPS_CLI_BINDING *b = &bindings[ii];
         if (b->_fps_pindex < 0)
         {
-            continue;
+            continue; // unresolved or not found
         }
+
+        // External write since the loop-start copy: it wins, the local value is dropped.
+        // _fps_last_cnt is left unchanged: the module has not seen that write yet.
         if ((int64_t) fps->parray[b->_fps_pindex].value_cnt != b->_fps_last_cnt)
         {
-            /* another process wrote it since this iteration read it (@set, a TUI): that value wins.
-             * _fps_last_cnt stays behind on purpose, so the next read sees the change and copies it */
             continue;
         }
-        sync_local_to_fps(fps, b->_fps_pindex, b);
-        // Must update the counter; if there was a concurrent upgrade it would otherwise supersede
-        // at the next iteration
-        b->_fps_last_cnt = (int64_t) fps->parray[b->_fps_pindex].value_cnt;
+
+        // Count our own write only, so that one landing in between is not marked as seen.
+        b->_fps_last_cnt += sync_local_to_fps(fps, b->_fps_pindex, b);
+    }
+
+    return RETURN_SUCCESS;
+}
+
+
+/** @brief Per-iteration resync of FPS trigger/loop settings into processinfo
+ *
+ * Called at the top of each loop iteration. Uses the cached fps->cmdset.*ptr
+ * pointers (cheap), unlike fps_to_processinfo(), which does name lookups at setup.
+ * A triggertimeout of 0/0 maps to PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS.
+ */
+errno_t fpsresync_fps_to_processinfo(FPS *fps, PROCESSINFO *processinfo)
+{
+    if (fps->cmdset.triggermodeptr != NULL)
+    {
+        // changing this at runtime is unsupported
+        processinfo->triggermode = *fps->cmdset.triggermodeptr;
+    }
+    if (fps->cmdset.procinfo_loopcntMax_ptr != NULL)
+    {
+        processinfo->loopcntMax = *fps->cmdset.procinfo_loopcntMax_ptr;
+    }
+    if (fps->cmdset.triggerdelayptr != NULL)
+    {
+        processinfo->triggerdelay = fps->cmdset.triggerdelayptr[0];
+    }
+    if (fps->cmdset.triggertimeoutptr != NULL)
+    {
+        if (fps->cmdset.triggertimeoutptr->tv_sec == 0 &&
+            fps->cmdset.triggertimeoutptr->tv_nsec == 0)
+        {
+            processinfo->triggertimeout = ns_to_timespec(PROCESSINFO_TRIGGERTIMEOUT_DEFAULT_NS);
+        }
+        else
+        {
+            processinfo->triggertimeout = *fps->cmdset.triggertimeoutptr;
+        }
     }
 
     return RETURN_SUCCESS;

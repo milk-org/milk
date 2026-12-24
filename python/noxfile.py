@@ -25,10 +25,11 @@ def milk_build_and_test(
     use_cuda: bool = False,
     lto_level: int = 1,
     use_cli: bool = False,
+    run_pyMilk_tests: bool = False,
 ):
 
     session.install("setuptools", "coverage", "pytest", "pytest-timeout")
-    session.install("-e", ".")  # install milk
+    session.install("-e", ".")  # install moka
 
     milk_build(
         session, PROJECT_ROOT, use_cuda=use_cuda, lto_level=lto_level, use_cli=use_cli
@@ -36,6 +37,16 @@ def milk_build_and_test(
 
     session.chdir(PROJECT_ROOT / "python")  # otherwise pytest is somewhat upset...
     session.run("pytest", str(PROJECT_ROOT / "python"))
+
+    if run_pyMilk_tests:
+        # Run from outside the source tree with a copy of tests/, as pyMilk's own
+        # non-editable session does.
+        tmp_dir = os.path.abspath(session.create_tmp())
+        pymilk_dir = str(PROJECT_ROOT / "python" / "pyMilk")
+        shutil.copytree(pymilk_dir + "/tests", tmp_dir + "/tests", dirs_exist_ok=True)
+        session.chdir(tmp_dir)
+        session.run("pytest", pymilk_dir)
+        shutil.rmtree(tmp_dir + "/tests")
 
 
 def milk_build(
@@ -56,12 +67,6 @@ def milk_build(
 
     tmp_dir = os.path.abspath(session.create_tmp())
     session.chdir(tmp_dir)
-
-    if not os.path.islink("./pyMilk"):
-        HOME = os.environ["HOME"]
-        PYMILK_ROOT = os.environ.get("PYMILK_ROOT", f"{HOME}/src/pyMilk")
-        session.run("ln", "-sf", PYMILK_ROOT, "./pyMilk", external=True)
-    session.install("./pyMilk")  # install pyMilk
 
     os.makedirs("./build", exist_ok=True)
     session.chdir("build")
@@ -89,18 +94,25 @@ def milk_build(
         session.run(*(f"make -j 30 install").split(), external=True, silent=True)
 
     session.chdir(tmp_dir)
+    milk_installdir = tmp_dir + "/milk-1.03.00"
 
     # Add default path's that the nox session doesn't see, but subprocessing to system tools
     # may require them (e.g. lsmod to detect nvidia driver)
     DEFAULT_PATHS = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
     session.env["PATH"] = (
-        tmp_dir + "/milk-1.03.00/bin:" + DEFAULT_PATHS + session.env.get("PATH", "")
+        f"{milk_installdir}/bin:{session.env.get('PATH', '')}:{DEFAULT_PATHS}"
     )  # type: ignore
     session.env["LD_LIBRARY_PATH"] = (
-        tmp_dir + "/milk-1.03.00/lib:" + session.env.get("LD_LIBRARY_PATH", "")
+        milk_installdir + "/lib:" + session.env.get("LD_LIBRARY_PATH", "")
     )  # type: ignore
-    session.env["MILK_INSTALLDIR"] = tmp_dir + "/milk-1.03.00"
+    session.env["MILK_INSTALLDIR"] = milk_installdir
+
+    # pyMilk from the source tree, against the milk just installed (SYSTEM engine).
+    session.install(
+        str(PROJECT_ROOT / "python" / "pyMilk"),
+        env={"PYMILK_ENGINE": "SYSTEM", **({} if use_cuda else {"CUDA_ROOT": None})},
+    )
 
 
 @nox.session(default=False)
@@ -114,7 +126,7 @@ def build_and_pytest_nocli_nolto(session: nox.Session):
 
 @nox.session(venv_backend=VENV_BACKEND)
 def build_and_pytest_nocli_lto(session: nox.Session):
-    milk_build_and_test(session, use_cli=False, lto_level=1)
+    milk_build_and_test(session, use_cli=False, lto_level=1, run_pyMilk_tests=True)
 
 
 @nox.session(venv_backend=VENV_BACKEND)

@@ -103,7 +103,7 @@
  *   uint32_t *, ...): the sync would write the value
  *   into the pointer itself.
  *
- * - ONOFF type: uses int32_t (0 = OFF, nonzero = ON)
+ * - ONOFF type: uses int64_t (0 = OFF, nonzero = ON)
  *
  * - TIMESPEC type: uses struct timespec
  *
@@ -131,7 +131,7 @@ static char param_dirname[FUNCTION_PARAMETER_STRMAXLEN]      = "/tmp";
 static char param_streamname[FUNCTION_PARAMETER_STRMAXLEN]   = "cam01";
 static char param_string[FUNCTION_PARAMETER_STRMAXLEN]       = "hello";
 
-static int32_t param_onoff = 0;
+static int64_t param_onoff = 0;
 
 static char param_processname[FUNCTION_PARAMETER_STRMAXLEN]       = "process_a";
 static char param_fpsname[FUNCTION_PARAMETER_STRMAXLEN]           = "otherfps";
@@ -326,7 +326,7 @@ static MILK_COLD errno_t customCONFcheck()
 
         if (idx_onoff >= 0 && idx_f64 >= 0)
         {
-            if (fps->parray[idx_onoff].fpflag & FPFLAG_ONOFF)
+            if (fps->parray[idx_onoff].val.i64[0])
             {
                 /* ON: show p_float64 */
                 fps->parray[idx_f64].fpflag |= FPFLAG_USED;

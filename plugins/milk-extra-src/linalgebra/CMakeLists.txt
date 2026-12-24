@@ -12,7 +12,7 @@ project(lib_${LIBNAME}_project)
 include_directories("${PROJECT_SOURCE_DIR}/src")
 include_directories("${PROJECT_SOURCE_DIR}/..")
 
-# Sources are compiled once (-DMILK_NO_CLI) into the shared library; mandates and requests
+# Sources are compiled once into the shared library; mandates and requests
 # are resolved per file by milk_apply_extensions().
 milk_add_runnable_module(${LIBNAME} SOURCES ${SOURCEFILES})
 

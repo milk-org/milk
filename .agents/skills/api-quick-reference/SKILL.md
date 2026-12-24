@@ -46,14 +46,14 @@ compute loop, are in
 
 These global variables are defined by the framework and are always available in compute functions.
 
-| Variable        | Type           | Defined By              | Description                                                                                                    |
-| --------------- | -------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `dcfpsptr`      | `FPS*`         | `milkdata_macros.h`     | Pointer to the current FPS instance.                                                                           |
-| `dcfpsname`     | `char[]`       | `milkdata_macros.h`     | Name of the current FPS instance.                                                                              |
-| `dcimg`         | `IMAGE*`       | `milkdata_macros.h`     | The global image array (used in `resolveIMGID`).                                                               |
-| `dcnimg`        | `long`         | `milkdata_macros.h`     | Size of the `dcimg` array.                                                                                     |
+| Variable        | Type           | Defined By              | Description                                                                                  |
+| --------------- | -------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| `dcfpsptr`      | `FPS*`         | `milkdata_macros.h`     | Pointer to the current FPS instance.                                                         |
+| `dcfpsname`     | `char[]`       | `milkdata_macros.h`     | Name of the current FPS instance.                                                            |
+| `dcimg`         | `IMAGE*`       | `milkdata_macros.h`     | The global image array (used in `resolveIMGID`).                                             |
+| `dcnimg`        | `long`         | `milkdata_macros.h`     | Size of the `dcimg` array.                                                                   |
 | `processinfo`   | `PROCESSINFO*` | `fps_procinfo_macros.h` | Struct tracking process timing, loop limits, and triggers. Injected by `MILK_PROCINFO_INIT`. |
-| `processloopOK` | `int`          | `fps_procinfo_macros.h` | Loop condition variable. Injected by `INIT`, checked in `LOOPSTART`.                                           |
+| `processloopOK` | `int`          | `fps_procinfo_macros.h` | Loop condition variable. Injected by `INIT`, checked in `LOOPSTART`.                         |
 
 ## 5. Stream Write Protocol
 
@@ -75,12 +75,12 @@ The `FPTYPE_*` types with their C types, the `FPFLAG_*` flags and the X-macro co
 Every `.c` file must explicitly include the headers
 it uses. Here are the common APIs and their headers:
 
-| API / Function                                                                                           | Required `#include`                                          |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `IMGID`, `imgid_make_from_name`, `imgid_copy`, `imgid_free`, `imcreateIMGID`, `resolveIMGID`             | `"COREMOD_memory/COREMOD_memory.h"`                          |
+| API / Function                                                                                                                              | Required `#include`                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `IMGID`, `imgid_make_from_name`, `imgid_copy`, `imgid_free`, `imcreateIMGID`, `resolveIMGID`                                                | `"COREMOD_memory/COREMOD_memory.h"`                              |
 | `MILK_RUNNABLE`, `MILK_PARAMS_DEFINE`, `EXPORT_FPSEXEC`, `MILK_PROCINFO_*`, `FPS_APP_INFO`, `FPS_CLI_BINDING`, `CLICMDDATA`, `CLICMDARGDEF` | `"milk_runnable.h"` (first include of a unit; never `CLIcore.h`) |
-| `processinfo_update_output_stream`                                                                       | `"processtools.h"` (via `milk_runnable.h`)                  |
-| `cblas_sgemv`, `cblas_sgemm`                                                                             | `<cblas.h>` (link `${BLAS_LIBRARIES}`)                       |
-| `sqrtf`, `powf`, `sinf`, `cosf`                                                                          | `<math.h>` (link `-lm`)                                      |
-| `MILK_HOT`, `MILK_COLD`, `UNLIKELY`, `MILK_ASSUME_ALIGNED`                                               | `"milkDebugTools.h"` (via `milk_runnable.h`)                 |
-| `DEBUG_TRACE_FSTART`, `DEBUG_TRACE_FEXIT`                                                                | `"milkDebugTools.h"` (via `milk_runnable.h`)                 |
+| `processinfo_update_output_stream`                                                                                                          | `"processtools.h"` (via `milk_runnable.h`)                       |
+| `cblas_sgemv`, `cblas_sgemm`                                                                                                                | `<cblas.h>` (link `${BLAS_LIBRARIES}`)                           |
+| `sqrtf`, `powf`, `sinf`, `cosf`                                                                                                             | `<math.h>` (link `-lm`)                                          |
+| `MILK_HOT`, `MILK_COLD`, `UNLIKELY`, `MILK_ASSUME_ALIGNED`                                                                                  | `"milkDebugTools.h"` (via `milk_runnable.h`)                     |
+| `DEBUG_TRACE_FSTART`, `DEBUG_TRACE_FEXIT`                                                                                                   | `"milkDebugTools.h"` (via `milk_runnable.h`)                     |

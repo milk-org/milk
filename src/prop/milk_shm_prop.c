@@ -1021,7 +1021,7 @@ int milk_shm_prop_get_num(const char *spec, double *out_d, long *out_l, int *is_
                                 *is_long = 1;
                                 return 0;
                             case FPTYPE_ONOFF:
-                                *out_l   = (p->fpflag & FPFLAG_ONOFF) ? 1L : 0L;
+                                *out_l   = (p->val.i64[0] != 0) ? 1L : 0L;
                                 *out_d   = (double) *out_l;
                                 *is_long = 1;
                                 return 0;

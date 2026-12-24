@@ -122,6 +122,6 @@ detached, with the FPS data file as argument; its output goes to `<name>.fps.d/e
 | `x`    | Exit fpsCTRL          |
 | Ctrl+C | Exit (signal handler) |
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

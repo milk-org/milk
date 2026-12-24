@@ -162,7 +162,7 @@ void mc_prog_load_vars(mcalc_prog_t *p)
             break;
         case FPTYPE_ONOFF:
             v->type    = 1;
-            v->value.l = (*(int32_t *) x != 0);
+            v->value.l = (*(int64_t *) x != 0);
             break;
         case FPTYPE_FLOAT64:
             v->type    = 0;
@@ -319,7 +319,7 @@ int mc_prog_store_vars(mcalc_prog_t *p, char *err, size_t errsz)
             }
             break;
         case FPTYPE_ONOFF:
-            *(int32_t *) x = (d != 0.0);
+            *(int64_t *) x = (d != 0.0) ? 1 : 0;
             break;
         case FPTYPE_FLOAT64:
             *(double *) x = d;

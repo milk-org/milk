@@ -212,7 +212,9 @@ images and streams as function arguments.
     ```
 
 <!-- prettier-ignore -->
+
 !!! tip
+
     Functions should prefer passing parameters using `IMGID` pointers and accessing pixels through
     `img.im->array.F` or similar data type unions based on `img.im->md->datatype`.
 
@@ -255,6 +257,6 @@ oldest ancestor in the chain.
   Right again until the TRACE page: each hop's process, trigger stream, mode and timing.
 - In `milk-CTRL` overview: the trace is used to draw stream→process→stream dependency graphs.
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

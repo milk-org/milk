@@ -55,7 +55,6 @@ long load_fitsimages_cube(const char *__restrict strfilter, const char *__restri
 
     if ((fp = fopen("flist.tmp", "r")) == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("fopen() error");
         exit(0);
     }
@@ -97,7 +96,6 @@ long load_fitsimages_cube(const char *__restrict strfilter, const char *__restri
     cnt = 0;
     if ((fp = fopen("flist.tmp", "r")) == NULL)
     {
-        C_ERRNO = errno;
         PRINT_ERROR("fopen() error");
         exit(0);
     }

@@ -169,9 +169,8 @@ static void test_restore(void)
     sa.sa_handler = on_int;
     sigaction(SIGINT, &sa, NULL);
 
-    processinfo_signal_INT = 1; // left over from an earlier loop of this process
     processinfo_CatchSignals();
-    CHECK(processinfo_signal_INT == 0);
+    CHECK(processinfo_stop_signal() == 0);
     processinfo_CatchSignals();
     processinfo_RestoreSignals();
     sigaction(SIGINT, NULL, &cur);

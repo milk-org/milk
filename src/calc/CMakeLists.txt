@@ -70,8 +70,7 @@ endif()
 
 target_compile_definitions(
   ${LIBNAME}
-  PRIVATE MILK_NO_CLI
-          MILK_DEFAULT_CC="${CMAKE_C_COMPILER}"
+  PRIVATE MILK_DEFAULT_CC="${CMAKE_C_COMPILER}"
           MILK_CC_FLAGS="${MILK_CC_FLAGS}")
 
 target_include_directories(
@@ -119,7 +118,6 @@ install(FILES milk_calc_ext.h DESTINATION include/milkscript)
 install(DIRECTORY DESTINATION lib/milk/calc.d)
 
 add_executable(milk-fpsexec-milk-calc units/milk_unit_calc.c)
-target_compile_definitions(milk-fpsexec-milk-calc PRIVATE MILK_NO_CLI)
 target_include_directories(
   milk-fpsexec-milk-calc PRIVATE $<TARGET_PROPERTY:${LIBNAME},INCLUDE_DIRECTORIES>)
 milk_configure_fpsexec(milk-fpsexec-milk-calc PREFIX milk)

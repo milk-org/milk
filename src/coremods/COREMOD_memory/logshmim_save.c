@@ -21,13 +21,9 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#    include "milkDebugTools.h"
-#    include "ImageStreamIO/ImageStreamIO.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
+#include "ImageStreamIO/ImageStreamIO.h"
 #include "computeunit.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 #include "milk_rt.h"

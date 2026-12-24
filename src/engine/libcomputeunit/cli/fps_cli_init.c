@@ -103,8 +103,8 @@ void fps_fill_farg_examples(CLICMDARGDEF *farg, FPS_CLI_BINDING *bindings, int n
                      *(double *) bindings[ii].ptr);
             break;
         case FPTYPE_ONOFF:
-            snprintf(farg[ii].example, STRINGMAXLEN_FPSCLIARG_EXAMPLE, "%d",
-                     *(int32_t *) bindings[ii].ptr ? 1 : 0);
+            snprintf(farg[ii].example, STRINGMAXLEN_FPSCLIARG_EXAMPLE, "%ld",
+                     (long) (*(int64_t *) bindings[ii].ptr ? 1 : 0));
             break;
         case FPTYPE_PID:
             snprintf(farg[ii].example, STRINGMAXLEN_FPSCLIARG_EXAMPLE, "%d",

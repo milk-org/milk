@@ -204,7 +204,7 @@ int ov_fcache_toggle_param(const char *fps_name,
     }
 
     FPS_PARAM *fp     = &fps.parray[pindex];
-    int        newval = (fp->fpflag & FPFLAG_ONOFF) ? 0 : 1;
+    int        newval = (fp->val.i64[0]) ? 0 : 1;
     functionparameter_SetParamValue_ONOFF(&fps, fp->keywordfull, newval);
     fps.md->signal |= FUNCTION_PARAMETER_STRUCT_SIGNAL_UPDATE;
     if (fp->fpflag & FPFLAG_SAVEONCHANGE)

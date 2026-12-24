@@ -23,9 +23,6 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64
 endif()
 
 # CUSTOM ===========
-# CLIcore does not exist at this tier: reuse the include dirs of libfps
-target_include_directories(
-  ${LIBNAME}_objs PRIVATE $<TARGET_PROPERTY:milkfps,INCLUDE_DIRECTORIES>)
 
 find_package(OpenMP)
 if(OpenMP_C_FOUND)
@@ -36,7 +33,7 @@ endif()
 find_package(PkgConfig REQUIRED)
 if(USE_CFITSIO)
   pkg_check_modules(CFITSIO cfitsio)
-  if(${CFITSIO_FOUND})
+  if(CFITSIO_FOUND)
     milk_runnable_module_usage(
       ${LIBNAME}
       DEFINITIONS USE_CFITSIO=1

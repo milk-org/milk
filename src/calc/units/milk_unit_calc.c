@@ -102,7 +102,7 @@ static union
     uint32_t u32;
     double   f;
     float    f32;
-    int32_t  b;
+    int64_t  b;
     char     s[FUNCTION_PARAMETER_STRMAXLEN];
 } pval[CALC_MAXPAR];
 static char          pkey[CALC_MAXPAR][FUNCTION_PARAMETER_KEYWORD_STRMAXLEN + 1];

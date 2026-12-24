@@ -15,10 +15,10 @@
 #include "examplefunc2_FPS.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 
-// Local variables
+// Parameters, bound to the FPS
 
 static char   inimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static double scoeff                                 = 0.0;
+static double scoeff                                 = 1.0;
 
 #define IMSUM2_PARAMS(X)                                                               \
     X(".in_name", inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \

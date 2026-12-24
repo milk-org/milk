@@ -8,7 +8,7 @@ render_macros: true
 
 # pyMilk
 
-[pyMilk](https://github.com/milk-org/pyMilk) is the Python side of milk's shared memory: the
+pyMilk is the Python side of milk's shared memory: the
 `SHM` class for streams and the `FPS` class for function parameter structures, with numpy
 arrays in and out. It is what scripts, viewers and offline analysis use to talk to a running
 system.
@@ -16,22 +16,45 @@ system.
 **Audience:** Operator · See also: [Streams](streams.md) · [FPS](fps.md) ·
 [Programmer's Guide](../arch/programmers_guide.md)
 
-To deploy and operate pipelines of milk compute units from Python (the `milk` package,
-`milk-pipeinit`, `milk-pipes`), see [Pipelines](pipelines.md).
+To deploy and operate pipelines of milk compute units from Python (the `moka` package,
+`mokainit`, `moka`), see [moka](../moka/moka.md).
 
 ## 1. Installation
 
-```bash
-git clone https://github.com/milk-org/pyMilk --recurse-submodules  # (1)!
-cd pyMilk
-pip install -e .
-```
+pyMilk lives in the milk repository, under `python/pyMilk`. Its three nanobind extensions
+(`ImageStreamIOWrap`, `FpsWrap`, `ProcessInfoWrap`) are compiled at install time, so `cmake`, a
+C/C++ compiler and the ImageStreamIO submodule are needed (`git submodule update --init` from the
+milk root). The `PYMILK_ENGINE` environment variable picks where the C engine comes from:
 
-1. `--recurse-submodules` fetches ImageStreamIO, which the bindings are compiled from.
+=== "SYSTEM (default): with an installed milk"
 
-The `-e` (developer mode) install is the supported one: the bindings are compiled in place
-from the ImageStreamIO submodule. Streams need nothing else. The `FPS` class needs a full
-milk installation, since it binds milk's own FPS library.
+    ```bash
+    export MILK_INSTALLDIR=/usr/local/milk  # (1)!
+    PYMILK_ENGINE=SYSTEM pip install $MILK_ROOT/python/pyMilk
+    ```
+
+    1. Or put `$MILK_INSTALLDIR/lib/pkgconfig` in `PKG_CONFIG_PATH`: the libraries are found
+       through `milk.pc` and `ImageStreamIO.pc`.
+
+    The extensions link milk's installed shared libraries, the same ones the fpsexecs use, with
+    an RPATH to `$MILK_INSTALLDIR/lib`. Install milk from the same checkout first: the build stops
+    if the checkout's ImageStreamIO version differs from the installed one. Reinstall pyMilk after
+    reinstalling milk. CUDA support follows the installed `libImageStreamIO`.
+
+    Use this mode on any machine that runs milk; the [`moka` package](../moka/moka.md#4-installing)
+    warns at import when pyMilk was built otherwise.
+
+=== "BUNDLED: without installing milk"
+
+    ```bash
+    PYMILK_ENGINE=BUNDLED pip install $MILK_ROOT/python/pyMilk
+    ```
+
+    The engine (`src/engine`) is compiled from the checkout into each extension, as private static
+    code. No milk installation is needed: for laptops and viewer-only machines. CUDA is off unless
+    `CUDA_ROOT` is set.
+
+Add `-e` for a developer (editable) install.
 
 `MILK_SHM_DIR` must be set: a stream named `mystream` is the file `$MILK_SHM_DIR/mystream.im.shm`.
 
@@ -62,7 +85,7 @@ frame = shm.get_data(check=True, timeout=None)   # wait forever
 
 `check=True` waits on one of the stream's semaphores, the same mechanism as the C API, with
 microsecond wake-up latency. The semaphore is flushed before waiting, so the frame returned was
-written *after* the call started: this is the way to wait for a fresh frame rather than take the
+written _after_ the call started: this is the way to wait for a fresh frame rather than take the
 latest one.
 
 ### 2.3. Grabbing many frames: `multi_recv_data()`
@@ -149,7 +172,7 @@ selects the transposed / flipped representation you get on the Python side; the 
 applied on write. `triDim` chooses how a 3D stream is ordered, and `autoSqueeze` removes
 singleton dimensions. Use the same values on both sides of a Python-to-Python exchange, and
 `symcode=0` when a stream must match a FITS file axis for axis, as the pipeline
-[data loads](pipelines_conf.md#32-data-loads) do.
+[data loads](../moka/conf.md#32-data-loads) do.
 
 ## 4. Real-time loop example
 
@@ -168,7 +191,9 @@ while True:
 ```
 
 <!-- prettier-ignore -->
+
 !!! warning
+
     The performance of PyMilk is good, it's generally successful e.g. at polling all frames without miss on 2kHz+ camera streams.
     Numpy operations are also accelerated on multiple CPUs by default.
     However, for true real-time efficiency,
@@ -194,7 +219,8 @@ parameters as attributes. `FPSManager("aol0_*")` finds and caches every FPS matc
 In a pipeline, FPS names are `<name>_<cu>`.
 
 !!! warning "FPS of a pipeline"
-    Start and stop a pipeline's processes through [tasks](pipelines_plans.md). Calling
+
+    Start and stop a pipeline's processes through [tasks](../moka/plans.md). Calling
     `conf_start()` / `run_start()` directly bypasses them and can leave the pipeline `mixed` or
     `inconsistent`. Use `FPS` only to read or tune parameters.
 

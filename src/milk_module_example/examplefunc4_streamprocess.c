@@ -16,16 +16,16 @@
 #include "examplefunc4_streamprocess.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 
-// Local variables
+// Parameters, bound to the FPS
 
 static char inimname[FUNCTION_PARAMETER_STRMAXLEN]  = "";
 static char outimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
 
 static uint32_t cntindex    = 0;
-static uint32_t cntindexmax = 0;
+static uint32_t cntindexmax = 10;
 
-static int32_t ex0mode = 0;
-static int32_t ex1mode = 0;
+static int64_t ex0mode = 0;
+static int64_t ex1mode = 0;
 
 #define STREAMPROCESS_PARAMS(X)                                                        \
     X(".in_name", inimname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input image") \
@@ -50,7 +50,7 @@ static MILK_COLD errno_t streamprocess_confcheck(void)
 
         if (fpi_ex0mode >= 0 && fpi_ex1mode >= 0)
         {
-            if (dcfpsptr->parray[fpi_ex0mode].fpflag & FPFLAG_ONOFF) // if ex0mode is in ON state
+            if (dcfpsptr->parray[fpi_ex0mode].val.i64[0]) // if ex0mode is in ON state
             {
                 // Then activate ex1mode argument
                 dcfpsptr->parray[fpi_ex1mode].fpflag |= FPFLAG_USED;

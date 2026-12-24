@@ -36,10 +36,13 @@ const char *processinfo_ctrlval_name(int ctrlval)
 /** processinfo_triggermode_name - PROCESSINFO_TRIGGERMODE_* name: short (3 chars, "CN0") or long ("CNT0"). */
 const char *processinfo_triggermode_name(int mode, int long_form)
 {
-    static const char *const sn[] = { "IMM", "CN0", "CN1", "SEM", "DLY", "SMP", "CN2" };
-    static const char *const ln[] = { "IMMEDIATE", "CNT0",         "CNT1", "SEMAPHORE",
-                                      "DELAY",     "SEM+TIMEOUTS", "CNT2" };
-    if (mode < PROCESSINFO_TRIGGERMODE_IMMEDIATE || mode > PROCESSINFO_TRIGGERMODE_CNT2)
+    static const char *const sn[] = { "IMM", "CN0", "CN1", "SEM", "DLY",
+                                      "SMP", "CN2", "CLK", "SPR" };
+    static const char *const ln[] = { "IMMEDIATE",    "CNT0",       "CNT1",
+                                      "SEMAPHORE",    "DELAY",      "SEM+TIMEOUTS",
+                                      "CNT2",         "ON_CLOCK",   "SEM_PREDICT" };
+    if (mode < PROCESSINFO_TRIGGERMODE_IMMEDIATE ||
+        mode > PROCESSINFO_TRIGGERMODE_SEMAPHORE_PREDICT)
     {
         return long_form ? "UNKNOWN" : " - ";
     }

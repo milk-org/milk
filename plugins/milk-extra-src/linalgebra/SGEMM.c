@@ -42,8 +42,8 @@
 
 static char    inmatA[FUNCTION_PARAMETER_STRMAXLEN] = "matA";
 static char    inmatB[FUNCTION_PARAMETER_STRMAXLEN] = "matA";
-static int32_t transpA                              = 0;
-static int32_t transpB                              = 0;
+static int64_t transpA                              = 0;
+static int64_t transpB                              = 0;
 static char    outM[FUNCTION_PARAMETER_STRMAXLEN]   = "out";
 static int32_t GPUdevice                            = -1;
 

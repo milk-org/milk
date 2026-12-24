@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from milk.cliwrap import HAVE_CLI, HAVE_TREESITTER
+from moka.cliwrap import HAVE_CLI, HAVE_TREESITTER
 from tests.cli.conftest import assert_no_crash, milk_bash, milk_proc, run_milk
 
 pytestmark = [

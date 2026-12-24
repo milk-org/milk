@@ -29,21 +29,22 @@ Every page starts with:
 
 How a confdir is laid out and what `conf.toml` can say.
 
-**Audience:** Integrator · See also: [Pipelines](pipelines.md) · [Glossary](pipelines_glossary.md)
+**Audience:** Integrator · See also: [moka](moka.md) · [Glossary](glossary.md)
 ```
 
 ### 2.1. Audiences
 
-| Audience | Reads | Example content |
-|---|---|---|
-| Operator | how to run a system | commands, states, failures |
-| Integrator | how to write and tune a configuration | file formats, keys, custom plans |
-| Internals | how the code works | package layout, contracts, C expansions of milk |
-| Developer | how to work on milk itself | build, coding standards, tooling, these rules |
-| Maintainers | governance and maintenance | TBC |
+| Audience    | Reads                                 | Example content                                 |
+| ----------- | ------------------------------------- | ----------------------------------------------- |
+| Operator    | how to run a system                   | commands, states, failures                      |
+| Integrator  | how to write and tune a configuration | file formats, keys, custom plans                |
+| Internals   | how the code works                    | package layout, contracts, C expansions of milk |
+| Developer   | how to work on milk itself            | build, coding standards, tooling, these rules   |
+| Maintainers | governance and maintenance            | TBC                                             |
 
-A page has one audience. Put it in the nav group that matches: user pages under User Guide
-(Internals as a subgroup of the topic), developer pages under Developer Guide, maintainer pages under Maintenance.
+A page has one audience. Put it in the nav group that matches: user pages under User Guide, or
+under their package's own top-level group and `docs/` folder (`moka/`), with Internals as a
+subgroup of the topic; developer pages under Developer Guide, maintainer pages under Maintenance.
 
 ### 2.2. Headings
 
@@ -68,8 +69,8 @@ Explain a line with a code annotation, `# (1)!`, and the numbered list right aft
 
 ````markdown
 ```bash
-milk-pipes state -p basic          # (1)!
-milk-pipeinit drift basic-rootdir  # (2)!
+moka state -p basic          # (1)!
+mokainit drift basic-rootdir  # (2)!
 ```
 
 1. Prints the state, then a one-line drift summary.
@@ -83,7 +84,7 @@ in its own `text` block titled `Output`, after the command:
 
 ````markdown
 ```bash
-milk-pipeinit drift basic-rootdir
+mokainit drift basic-rootdir
 ```
 
 ```text title="Output"
@@ -92,7 +93,7 @@ STRUCTURAL: compute unit delay2: added
 ```
 ````
 
-Walkthroughs show commands only.
+Walkthroughs show commands only, except Tutorial pages ([§10](#10-tutorial-pages)).
 
 ### 4.3. milk-cli scripts
 
@@ -108,14 +109,14 @@ pages.
 === "CLI"
 
     ```bash
-    milk-pipes deploy -p basic
+    moka deploy -p basic
     ```
 
 === "Python"
 
     ```python
-    from milk.operate.pipeline import Pipeline
-    from milk.operate.plans import run_plan
+    from moka.operate.pipeline import Pipeline
+    from moka.operate.plans import run_plan
 
     run_plan(Pipeline("basic"), "deploy")
     ```
@@ -128,18 +129,18 @@ admonition at the top of the page. The body is indented by four spaces:
 
 ```markdown
 !!! warning "Not yet implemented"
-    Pipeline kinds other than `generic` are planned.
+    Calibration store/load is planned.
 ```
 
 Syntax reference:
 [Material admonitions](https://squidfunk.github.io/mkdocs-material/reference/admonitions/).
 
-??? note "`<!-- prettier-ignore -->` comments"
-    Prettier reflows indentation-based Markdown: grid cards, admonitions, content tabs, and any
-    block whose body is indented. Older pages therefore put `<!-- prettier-ignore -->` (or a
-    `prettier-ignore-start`/`-end` pair) before such blocks. The prettier hook is currently
-    disabled in `.pre-commit-config.yaml`, so the comment is not needed until we settle on a
-    better Markdown formatting hook.
+??? note "Markdown formatting: `mdformat`"
+
+    The `mdformat` pre-commit hook (with the `mdformat-mkdocs` plugin, options in
+    `.mdformat.toml`) understands admonitions, content tabs and front matter, and its output
+    passes `.markdownlint.yml`. Nested lists use 4-space indents, as Python-Markdown requires.
+    Older pages still carry `<!-- prettier-ignore -->` comments: they are obsolete.
 
 ## 7. Diagrams
 
@@ -152,10 +153,10 @@ Diagrams are Mermaid, in a `mermaid` block.
 
 ## 8. Links
 
-- Between pages: relative links to the `.md` file, `[Drift](pipelines_conf.md#drift)`. Anchors
+- Between pages: relative links to the `.md` file, `[Drift](conf.md#drift)`. Anchors
   are the heading slugs, as shown by the heading permalinks.
 - To repository files outside `docs/`: the `github_blob_url` macro, for example
-  [scripts/mkdocs_macros.py]({{ github_blob_url }}/scripts/mkdocs_macros.py). Relative `../`
+  [scripts/mkdocs_macros.py](<{{ github_blob_url }}/scripts/mkdocs_macros.py>). Relative `../`
   links out of `docs/` break on the published site. Macros are rendered only on pages with
   `render_macros: true` in their front matter:
 
@@ -174,3 +175,39 @@ render_macros: true
 ## 9. C API reference
 
 Doxygen generation is currently removed; it may return.
+
+## 10. Tutorial pages
+
+A Tutorial is one page with one runnable path from nothing to a result, for a newcomer. It is the
+only page type that departs from §3 and §4.2; every other rule applies.
+
+- **Second person.** The reader is "you"; a Tutorial is the one place where second person is the
+  default (§3).
+- **Output after every stage.** Show the output of each command as text or as an SVG terminal
+  capture. Text output goes in a `text` block inside a collapsed `??? note "Output"` box, not in
+  the titled block of §4.2. Figures are PNG.
+- **Images.** Stored under `img/<page name>/` next to the page. Every image has alt text and a
+  one-line caption.
+- **Exploration** goes in `tip` boxes titled "Look around"; **explanations** go in `note` boxes
+  (§6).
+- **Generated, not pasted.** The commands on the page are the source. A script runs them and
+  writes the outputs and images; none is pasted by hand. The page footer names the script.
+
+````markdown
+??? note "Output"
+
+    ```text
+    basic: running
+    ```
+
+![A rendered DM map](img/moka_tutorial/dm_map.png)
+_Figure 1: The DM map after the first iteration._
+
+!!! tip "Look around"
+    Run `moka state -p basic` again and compare the compute units.
+
+!!! note
+    The state is read from shared memory, not from the confdir.
+
+_Outputs and images on this page are generated by `scripts/docs/tutorial_capture.py`._
+````

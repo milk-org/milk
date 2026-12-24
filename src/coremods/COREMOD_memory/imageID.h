@@ -9,6 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "libmilkdata/milkdata.h"
+#include "read_shmim.h"
+#include "create_image.h"
+#include "delete_image.h"
+#include "image_ID.h"
+
 #include "libfps/IMGID.h"
 #include "libmilkdata/milkdata.h"
 #include "milkDebugTools.h"
@@ -552,6 +558,13 @@ static inline IMGID _stream_connect_create_2D_impl(const char *__restrict imname
         arraytmp[1] = ysize;
 
         create_image_ID(imname, 2, arraytmp, datatype, 1, IMGID_NB_KEYWO_MAX, 0, &img.ID);
+        if (img.ID == -1)
+        {
+            /* Retry attach in case a concurrent creator won ImageStreamIO's
+             * shared *_tmpcreate rename race. */
+            read_sharedmem_image(imname, dcimg, dcnimg);
+            resolveIMGID(&img, ERRMODE_WARN, dcimg, dcnimg);
+        }
     }
 
 
@@ -664,6 +677,13 @@ static inline IMGID stream_connect_create_3D(const char *__restrict imname,
         printf("CREATING image size %u %u %u\n", xsize, ysize, zsize);
 
         create_image_ID(imname, 3, arraytmp, datatype, 1, IMGID_NB_KEYWO_MAX, 0, &img.ID);
+        if (img.ID == -1)
+        {
+            /* Retry attach in case a concurrent creator won ImageStreamIO's
+             * shared *_tmpcreate rename race. */
+            read_sharedmem_image(imname, dcimg, dcnimg);
+            resolveIMGID(&img, ERRMODE_WARN, dcimg, dcnimg);
+        }
     }
 
 

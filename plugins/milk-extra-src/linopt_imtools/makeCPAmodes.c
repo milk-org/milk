@@ -31,7 +31,7 @@
 static char     outimname[FUNCTION_PARAMETER_STRMAXLEN] = "out1";
 static uint32_t sizexout                                = 512;
 static uint32_t sizeyout                                = 512;
-static int32_t  centered                                = 1;
+static int64_t  centered                                = 1;
 static float    xcent                                   = 200;
 static float    ycent                                   = 200;
 static float    rCPAminval                              = -1.0;
@@ -587,7 +587,7 @@ static MILK_HOT errno_t makeCPAmodes_compute(const MILK_RUNNABLE *self)
     float x0 = 0.0;
     float y0 = 0.0;
 
-    printf("centered flag  :   %d\n", centered);
+    printf("centered flag  :   %ld\n", (long) centered);
     if (centered == 1)
     {
         printf("CENTERED      ");

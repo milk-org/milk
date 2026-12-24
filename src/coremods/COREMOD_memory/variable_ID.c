@@ -9,12 +9,8 @@
 
 #include <string.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#    include "COREMOD_memory/COREMOD_memory.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "COREMOD_memory/COREMOD_memory.h"
 
 /* One past the highest slot ever marked used (only grows): slots at or above it are all unused, so
  * a lookup stops there instead of scanning the whole table */

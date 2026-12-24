@@ -19,7 +19,7 @@
 #include "fps_streamname_parse.h"
 #include "fps_types.h"
 #include "imgid_slice.h"
-
+#include "milkDebugTools.h" // imageID
 
 typedef const char *__restrict CONST_WORD;
 

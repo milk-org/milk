@@ -76,7 +76,7 @@ typedef int64_t  milk_ctype_FPTYPE_INT64;
 typedef uint64_t milk_ctype_FPTYPE_UINT64;
 typedef float    milk_ctype_FPTYPE_FLOAT32;
 typedef double   milk_ctype_FPTYPE_FLOAT64;
-typedef int      milk_ctype_FPTYPE_ONOFF;
+typedef int64_t  milk_ctype_FPTYPE_ONOFF;
 typedef char     milk_ctype_FPTYPE_STRING[FUNCTION_PARAMETER_STRMAXLEN];
 typedef char     milk_ctype_FPTYPE_FILENAME[FUNCTION_PARAMETER_STRMAXLEN];
 typedef char     milk_ctype_FPTYPE_FITSFILENAME[FUNCTION_PARAMETER_STRMAXLEN];

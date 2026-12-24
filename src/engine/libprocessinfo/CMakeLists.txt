@@ -16,7 +16,6 @@ set(SOURCEFILES
     processinfo_shm_link.c
     processinfo_shm_list_create.c
     processinfo_timing.c
-    processinfo_SIGexit.c
     processinfo_signals.c
     processinfo_update_output_stream.c
     processinfo_WriteMessage.c
@@ -55,13 +54,13 @@ if(USE_STATIC_LTO)
   target_include_directories(
     ${LIBNAME}_static
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-           $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libmilkcommon>
-           $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libmilkdata>
-           $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>
-           $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src>
+           $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libmilkcommon>
+           $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libmilkdata>
+           $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libfps>
+           $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src>
            $<INSTALL_INTERFACE:include>)
   target_link_libraries(${LIBNAME}_static PUBLIC ImageStreamIO_static
-                                                      milkcommon rt pthread m)
+                                                      milkcommon_static rt pthread m)
 endif()
 
 if(BUILD_TESTING)
@@ -80,7 +79,7 @@ install(TARGETS milk-procinfo-help DESTINATION bin)
 add_executable(milk-procinfo-rm milk-procinfo-rm.c)
 target_include_directories(
   milk-procinfo-rm
-  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
+  PRIVATE $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libfps>)
 target_link_libraries(milk-procinfo-rm PUBLIC ${LIBNAME} ImageStreamIO
                                               pthread m)
 install(TARGETS milk-procinfo-rm DESTINATION bin)
@@ -88,7 +87,7 @@ install(TARGETS milk-procinfo-rm DESTINATION bin)
 add_executable(milk-procinfo-list milk-procinfo-list.c)
 target_include_directories(
   milk-procinfo-list
-  PRIVATE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libfps>)
+  PRIVATE $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libfps>)
 target_link_libraries(milk-procinfo-list PUBLIC ${LIBNAME} ImageStreamIO
                                                 pthread m)
 install(TARGETS milk-procinfo-list DESTINATION bin)
@@ -109,7 +108,6 @@ set(PROCESSINFO_HEADERS
     processinfo_shm_create.h
     processinfo_shm_link.h
     processinfo_shm_list_create.h
-    processinfo_SIGexit.h
     processinfo_signals.h
     processinfo_update_output_stream.h
     processinfo_WriteMessage.h

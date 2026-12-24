@@ -20,14 +20,10 @@
 #include <stdbool.h>
 #include <unistd.h>
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "libmilkdata/milkdata.h"
-#    include "milkDebugTools.h"
-#    include "computeunit.h"
-#    include "ImageStreamIO/ImageStreamIO.h"
-#endif
+#include "libmilkdata/milkdata.h"
+#include "milkDebugTools.h"
+#include "computeunit.h"
+#include "ImageStreamIO/ImageStreamIO.h"
 #include "COREMOD_iofits/COREMOD_iofits.h"
 #include "COREMOD_memory/COREMOD_memory.h"
 #include "COREMOD_tools/COREMOD_tools.h"

@@ -87,7 +87,7 @@ void MVMBackendCPU::matrixMul()
     {
 /* Extraction: out[j] = Σ_i M[j*mvm_size_in_ + i] * in[in_idx(i)]
          * in_idx(i) = masking_ ? mask_idx_[i] : i */
-#pragma omp      parallel for schedule(static) if (mvm_size_out_ > 64)
+#pragma omp          parallel for schedule(static) if (mvm_size_out_ > 64)
         for (uint64_t j = 0; j < mvm_size_out_; j++)
         {
             float acc = 0.0f;
@@ -100,7 +100,7 @@ void MVMBackendCPU::matrixMul()
             }
             else
             {
-#pragma omp simd reduction(+ : acc)
+#pragma omp simd     reduction(+ : acc)
                 for (uint64_t i = 0; i < mvm_size_in_; i++)
                 {
                     acc += matrix_[j * mvm_size_in_ + i] * inVec_[i];
@@ -111,18 +111,47 @@ void MVMBackendCPU::matrixMul()
     }
     else
     {
-/* Expansion: out[out_idx(i)] = Σ_j M[j*mvm_size_out_ + i] * in[j]
-         * out_idx(i) = masking_ ? mask_idx_[i] : i */
-#pragma omp      parallel for schedule(static) if (mvm_size_out_ > 64)
-        for (uint64_t i = 0; i < mvm_size_out_; i++)
+        /* Expansion: out[out_idx(i)] = Σ_j M[j*mvm_size_out_ + i] * in[j]
+         * out_idx(i) = masking_ ? mask_idx_[i] : i
+         *
+         * Mode-outermost (axpy) ordering: each mode is a contiguous row of
+         * matrix_, so the inner loop is unit-stride and vectorizes. Walking i
+         * outermost instead strides through matrix_ by mvm_size_out_ floats,
+         * missing cache on every access (~10x slower, and jittery).
+         * With masking, accumulate in the compact buffer then scatter. */
+        const uint64_t n_in         = mvm_size_in_;
+        const uint64_t n_out        = mvm_size_out_;
+        const float *__restrict in  = inVec_;
+        const float *__restrict mat = matrix_;
+        float *__restrict acc       = masking_ ? masked_array_storage_ : outVec_;
+
+        /* Every thread runs the j loop; the static schedule gives each thread
+         * the same i-chunk for every j, so there is no write overlap. */
+#pragma omp          parallel if (n_out > 64)
         {
-            float acc = 0.0f;
-#pragma omp simd reduction(+ : acc)
-            for (uint64_t j = 0; j < mvm_size_in_; j++)
+#pragma omp for simd schedule(static) nowait
+            for (uint64_t i = 0; i < n_out; i++)
             {
-                acc += matrix_[j * mvm_size_out_ + i] * inVec_[j];
+                acc[i] = 0.0f;
             }
-            outVec_[masking_ ? mask_idx_[i] : i] = acc;
+            for (uint64_t j = 0; j < n_in; j++)
+            {
+                const float coeff            = in[j];
+                const float *__restrict mode = mat + j * n_out;
+#pragma omp for simd schedule(static) nowait
+                for (uint64_t i = 0; i < n_out; i++)
+                {
+                    acc[i] += coeff * mode[i];
+                }
+            }
+        }
+
+        if (masking_)
+        {
+            for (uint64_t i = 0; i < n_out; i++)
+            {
+                outVec_[mask_idx_[i]] = acc[i];
+            }
         }
     }
 }

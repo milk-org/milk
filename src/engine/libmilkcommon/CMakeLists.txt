@@ -1,21 +1,35 @@
 set(LIBNAME "milkcommon")
 
-add_library(
-  ${LIBNAME} SHARED milk_compiler.c milk_omp_team.c milk_rt.c milk_path.c process/milk_spawn.c
-                    process/milk_syscalls_linux.c process/milk_detach.c process/milk_sdnotify.c
-                    process/milk_forkguard.c)
+set(SOURCEFILES
+    milk_compiler.c
+    milk_omp_team.c
+    milk_rt.c
+    milk_path.c
+    process/milk_spawn.c
+    process/milk_syscalls_linux.c
+    process/milk_detach.c
+    process/milk_sdnotify.c
+    process/milk_forkguard.c)
+set(INCLUDEDIRS
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libmilkdata>
+    $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/ImageStreamIO>
+    $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libprocessinfo>
+    $<INSTALL_INTERFACE:include>)
+
+add_library(${LIBNAME} SHARED ${SOURCEFILES})
 set_target_properties(${LIBNAME} PROPERTIES UNITY_BUILD ON)
 # milk_syscalls_linux.c defines _GNU_SOURCE before its first include, so it is compiled on its own
 set_source_files_properties(process/milk_syscalls_linux.c PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
-
-target_include_directories(
-  ${LIBNAME}
-  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libmilkdata>
-         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/ImageStreamIO>
-         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/engine/libprocessinfo>
-         $<INSTALL_INTERFACE:include>)
+target_include_directories(${LIBNAME} PUBLIC ${INCLUDEDIRS})
 target_link_libraries(${LIBNAME} PUBLIC pthread)
+
+if(USE_STATIC_LTO)
+  add_library(${LIBNAME}_static STATIC ${SOURCEFILES})
+  set_target_properties(${LIBNAME}_static PROPERTIES OUTPUT_NAME ${LIBNAME} UNITY_BUILD ON)
+  target_include_directories(${LIBNAME}_static PUBLIC ${INCLUDEDIRS})
+  target_link_libraries(${LIBNAME}_static PUBLIC pthread)
+endif()
 
 install(
   TARGETS ${LIBNAME}

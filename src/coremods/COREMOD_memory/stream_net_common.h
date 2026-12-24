@@ -24,7 +24,7 @@
 #include "ImageStreamIO/ImageStreamIO.h"
 #include "ImageStreamIO/ImageStruct.h"
 #include "processinfo.h"
-#include "processinfo_SIGexit.h"
+#include "processinfo_signals.h"
 #include "processinfo_WriteMessage.h"
 #include "milkDebugTools.h"
 #include "milkdata.h"
@@ -32,130 +32,6 @@
 #ifndef CLOCK_MILK
 #    define CLOCK_MILK CLOCK_REALTIME
 #endif
-
-
-/* ============================================================
- * Signal dispatch — replaces 7-way if/else if chain
- * calling processinfo_SIGexit() for each dcsig* flag.
- * ========================================================= */
-
-/**
- * DCSIG_PROCESS_EXIT - dispatch processinfo SIGexit
- * for the first set dcsig* flag.
- *
- * Must be called only when DCSIG_ANY_SET() is true
- * and dcprocinfo == 1.
- */
-#define DCSIG_PROCESS_EXIT(pinfo)                  \
-    do                                             \
-    {                                              \
-        if (dcsigTERM)                             \
-            processinfo_SIGexit((pinfo), SIGTERM); \
-        else if (dcsigINT)                         \
-            processinfo_SIGexit((pinfo), SIGINT);  \
-        else if (dcsigABRT)                        \
-            processinfo_SIGexit((pinfo), SIGABRT); \
-        else if (dcsigBUS)                         \
-            processinfo_SIGexit((pinfo), SIGBUS);  \
-        else if (dcsigSEGV)                        \
-            processinfo_SIGexit((pinfo), SIGSEGV); \
-        else if (dcsigHUP)                         \
-            processinfo_SIGexit((pinfo), SIGHUP);  \
-        else if (dcsigPIPE)                        \
-            processinfo_SIGexit((pinfo), SIGPIPE); \
-    } while (0)
-
-
-/* ============================================================
- * Signal handler installation
- * ========================================================= */
-
-#ifdef MILK_NO_CLI
-/**
- * stream_net_sig_handler_standalone - set dcsig* flag
- * for the received signal.
- *
- * Used only in MILK_NO_CLI builds where sig_handler()
- * from CLIcore_standalone.h is a no-op and does not
- * populate the dcsig* flags needed by DCSIG_ANY_SET().
- */
-static void stream_net_sig_handler_standalone(int signo)
-{
-    switch (signo)
-    {
-    case SIGTERM:
-        dcsigTERM = 1;
-        break;
-    case SIGINT:
-        dcsigINT = 1;
-        break;
-    case SIGABRT:
-        dcsigABRT = 1;
-        break;
-    case SIGBUS:
-        dcsigBUS = 1;
-        break;
-    case SIGSEGV:
-        dcsigSEGV = 1;
-        break;
-    case SIGHUP:
-        dcsigHUP = 1;
-        break;
-    case SIGPIPE:
-        dcsigPIPE = 1;
-        break;
-    default:
-        break;
-    }
-}
-#endif /* MILK_NO_CLI */
-
-/**
- * stream_net_signal_catch - install signal handlers
- *
- * In CLI builds delegates to set_signal_catch().
- * In standalone (MILK_NO_CLI) builds calls sigaction()
- * directly, since set_signal_catch() is a no-op there.
- */
-static inline void stream_net_signal_catch(void)
-{
-#ifdef MILK_NO_CLI
-    dcsigact.sa_handler = stream_net_sig_handler_standalone;
-    sigemptyset(&dcsigact.sa_mask);
-    dcsigact.sa_flags = 0;
-
-    if (sigaction(SIGTERM, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGTERM");
-    }
-    if (sigaction(SIGINT, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGINT");
-    }
-    if (sigaction(SIGABRT, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGABRT");
-    }
-    if (sigaction(SIGBUS, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGBUS");
-    }
-    if (sigaction(SIGSEGV, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGSEGV");
-    }
-    if (sigaction(SIGHUP, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGHUP");
-    }
-    if (sigaction(SIGPIPE, &dcsigact, NULL) == -1)
-    {
-        PRINT_ERROR("can't catch SIGPIPE");
-    }
-#else
-    set_signal_catch();
-#endif
-}
 
 
 /* ============================================================

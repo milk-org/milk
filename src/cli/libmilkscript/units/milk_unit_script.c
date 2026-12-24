@@ -86,7 +86,7 @@ static union
     int64_t  i;
     uint64_t u;
     double   f;
-    int32_t  b;
+    int64_t  b;
     char     s[FUNCTION_PARAMETER_STRMAXLEN];
 } pval[SCRIPT_MAXPAR];
 static char pkey[SCRIPT_MAXPAR][FUNCTION_PARAMETER_KEYWORD_STRMAXLEN + 1];
@@ -345,8 +345,7 @@ static int read_line(char *buf, size_t sz, double timeout, PROCESSINFO *pi)
         int           r = poll(&p, 1, 100);
         clock_gettime(CLOCK_MONOTONIC, &t);
         double dt = (double) (t.tv_sec - t0.tv_sec) + 1e-9 * (double) (t.tv_nsec - t0.tv_nsec);
-        if (!stop && (processinfo_signal_INT || processinfo_signal_TERM || processinfo_signal_HUP ||
-                      (pi != NULL && pi->CTRLval == 3)))
+        if (!stop && (processinfo_stop_signal() != 0 || (pi != NULL && pi->CTRLval == 3)))
         {
             stop = 1; /* interrupt the tick: the shell is in its own process group */
             kill(-sh_pid, SIGINT);

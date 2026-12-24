@@ -54,9 +54,9 @@
  * ============================================================= */
 
 static char     streamname[FUNCTION_PARAMETER_STRMAXLEN]  = "stream";
-static int32_t  saveON                                    = 0;
-static int32_t  lastcubeON                                = 0;
-static int32_t  nextcube                                  = 0;
+static int64_t  saveON                                    = 0;
+static int64_t  lastcubeON                                = 0;
+static int64_t  nextcube                                  = 0;
 static uint32_t cubesize                                  = 10000;
 static char     savedirname[FUNCTION_PARAMETER_STRMAXLEN] = ".";
 static uint64_t frameindex                                = 0;
@@ -65,7 +65,7 @@ static uint64_t maxframecnt                               = 0;
 static uint64_t filecnt                                   = 0;
 static uint64_t maxfilecnt                                = 0;
 static char     outfname[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static int32_t  compressON                                = 0;
+static int64_t  compressON                                = 0;
 static float    savetime                                  = 0.0;
 static uint32_t writerRTprio                              = 0;
 static int32_t  zslice                                    = -1;
@@ -344,7 +344,7 @@ static MILK_HOT errno_t logshmim_compute(const MILK_RUNNABLE *self)
                         saveON = 0;
                         if (fpi_saveON >= 0)
                         {
-                            dcfpsptr->parray[fpi_saveON].fpflag &= ~FPFLAG_ONOFF;
+                            dcfpsptr->parray[fpi_saveON].val.i64[0] = 0;
                         }
                     }
 
@@ -515,7 +515,7 @@ static MILK_HOT errno_t logshmim_compute(const MILK_RUNNABLE *self)
                 nextcube = 0;
                 if (fpi_nextcube >= 0)
                 {
-                    dcfpsptr->parray[fpi_nextcube].fpflag &= ~FPFLAG_ONOFF;
+                    dcfpsptr->parray[fpi_nextcube].val.i64[0] = 0;
                 }
                 SaveCube = 1;
             }
@@ -689,13 +689,13 @@ static MILK_HOT errno_t logshmim_compute(const MILK_RUNNABLE *self)
                     saveON = 0;
                     if (fpi_saveON >= 0)
                     {
-                        dcfpsptr->parray[fpi_saveON].fpflag &= ~FPFLAG_ONOFF;
+                        dcfpsptr->parray[fpi_saveON].val.i64[0] = 0;
                     }
 
                     lastcubeON = 0;
                     if (fpi_lastcubeON >= 0)
                     {
-                        dcfpsptr->parray[fpi_lastcubeON].fpflag &= ~FPFLAG_ONOFF;
+                        dcfpsptr->parray[fpi_lastcubeON].val.i64[0] = 0;
                     }
                 }
             }

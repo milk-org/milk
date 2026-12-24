@@ -32,7 +32,7 @@ static double   SVDeps                                  = 0.001;
 static double   reglambda                               = 0.001;
 static char     outPFname[FUNCTION_PARAMETER_STRMAXLEN] = "outPF";
 static float    loopgain                                = 0.2;
-static int32_t  out3Dwrite                              = 0;
+static int64_t  out3Dwrite                              = 0;
 static int32_t  GPUdevice __attribute__((unused))       = 0;
 
 

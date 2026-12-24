@@ -10,11 +10,7 @@
 #ifndef FFT_DOFFT_H
 #define FFT_DOFFT_H
 
-#ifdef MILK_NO_CLI
-#    include "CLIcore_standalone.h"
-#else
-#    include "CLIcore.h"
-#endif
+#include "libmilkdata/milkdata.h"
 
 imageID do1dfft(const char *in_name, const char *out_name);
 

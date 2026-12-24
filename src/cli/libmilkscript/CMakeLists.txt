@@ -77,7 +77,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
   target_compile_options(milkscript PRIVATE -fno-finite-math-only)
 endif()
 
-if(USE_CFITSIO AND ${CFITSIO_FOUND})
+if(USE_CFITSIO AND CFITSIO_FOUND)
   link_directories(${CFITSIO_LIBRARY_DIRS})
   target_compile_definitions(milkscript PUBLIC USE_CFITSIO=1)
   target_include_directories(milkscript PUBLIC ${CFITSIO_INCLUDE_DIRS})
@@ -151,7 +151,6 @@ install(
         client/milk_client.h
         server/milk_server.h
         bash/milk_bash.h
-        standalone_dependencies.h
         script_includes.h
         milkscript.h
   DESTINATION include/${SRCNAME})
@@ -208,7 +207,6 @@ install(TARGETS milkbash DESTINATION lib)
 # a bash snippet on each frame; the calculator and milk.bash come from libmilkscript.
 foreach(_unit script)
   add_executable(milk-fpsexec-milk-${_unit} units/milk_unit_${_unit}.c)
-  target_compile_definitions(milk-fpsexec-milk-${_unit} PRIVATE MILK_NO_CLI)
   milk_configure_fpsexec(milk-fpsexec-milk-${_unit} PREFIX milk)
   target_link_libraries(milk-fpsexec-milk-${_unit} PUBLIC milkscript)
 endforeach()

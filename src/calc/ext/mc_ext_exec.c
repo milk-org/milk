@@ -229,9 +229,14 @@ static void write_param_field(uint8_t *pbuf, const milk_calc_param_spec_t *sp, d
         break;
     }
     case FPTYPE_INT32:
-    case FPTYPE_ONOFF:
     {
         int32_t v = (int32_t) llround(val);
+        memcpy(dst, &v, sizeof(v));
+        break;
+    }
+    case FPTYPE_ONOFF:
+    {
+        int64_t v = (llround(val) != 0) ? 1 : 0;
         memcpy(dst, &v, sizeof(v));
         break;
     }

@@ -8,7 +8,7 @@ from pyMilk.interfacing.fps import FPS, FPSDoesntExistError
 from pyMilk.interfacing.shm import SHM
 import numpy as np
 
-from milk.operate.compute_unit import ComputeUnit
+from moka.operate.compute_unit import ComputeUnit
 
 from tests.conftestaux.compute_unit import fixt_fpsinit_factory
 from tests.conftestaux.polling import poll_until_or_fail
@@ -20,7 +20,7 @@ class StreamDelayComputeUnit(ComputeUnit):
         super().__init__("milk-fpsexec-mem-streamdelay", fpsname)
 
 
-fixt_fpsinit_pinfo = fixt_fpsinit_factory(StreamDelayComputeUnit, pinfo=True)
+fixt_fpsinit_pinfo = fixt_fpsinit_factory(StreamDelayComputeUnit)
 
 
 # ADD AFTER THIS LINE
@@ -119,9 +119,6 @@ def test_loops(fixt_fpsinit_pinfo, loopmode: int):
     out_shm.destroy()
 
 
-def test_loopd(): ...
-
-
 def test_raises_on_missing_fps(fixt_fpsinit_pinfo):
     compu: StreamDelayComputeUnit = fixt_fpsinit_pinfo
     assert compu.fps
@@ -132,9 +129,10 @@ def test_raises_on_missing_fps(fixt_fpsinit_pinfo):
         compu._trylink_fps(True)
 
 
-def test_str(fixt_fpsinit_pinfo):
+def test_describe(fixt_fpsinit_pinfo):
     compu: StreamDelayComputeUnit = fixt_fpsinit_pinfo
-    s = str(compu)
+    assert str(compu) == repr(compu)  # no subprocess
+    s = compu.describe()
     # Note that there are ANSI color chars everywhere in that string.
     assert "FPS Name" in s
     assert "streamdelay" in s

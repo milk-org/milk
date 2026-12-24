@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -42,21 +43,24 @@
 
 #define MCSR_DESC "move PID to cpuset and assign real-time priority"
 
-#define MCSR_DESC_LONG                                            \
-    "Move a process to a named cpuset (cgroup v1 or v2) and\n"    \
-    "optionally assign a SCHED_FIFO real-time priority and/or\n"  \
-    "set CPU affinity via taskset.\n"                             \
-    "\n"                                                          \
-    "cgroup v1: /sys/fs/cgroup/cpuset/<name>/tasks\n"             \
-    "  All thread IDs are written individually.\n"                \
-    "cgroup v2: /sys/fs/cgroup/<name>/cgroup.procs\n"             \
-    "  TGID written once; kernel moves all threads atomically.\n" \
-    "v1 is tried first; v2 is the fallback.\n"                    \
-    "\n"                                                          \
-    "RT scheduling is applied via sched_setscheduler(2).\n"       \
-    "CPU affinity is applied via sched_setaffinity(2).\n"         \
-    "\n"                                                          \
-    "Install SUID root to allow unprivileged callers to raise\n"  \
+#define MCSR_DESC_LONG                                             \
+    "Move a process to a named cpuset (cgroup v1 or v2) and\n"     \
+    "optionally assign a SCHED_FIFO real-time priority and/or\n"   \
+    "set CPU affinity via taskset.\n"                              \
+    "\n"                                                           \
+    "cgroup v1: /sys/fs/cgroup/cpuset/<name>/tasks\n"              \
+    "  All thread IDs are written individually.\n"                 \
+    "cgroup v2: /sys/fs/cgroup/<name>/cgroup.procs\n"              \
+    "  TGID written once; kernel moves all threads atomically.\n"  \
+    "v1 is tried first; v2 is the fallback.\n"                     \
+    "\n"                                                           \
+    "RT scheduling is applied via sched_setscheduler(2).\n"        \
+    "With a SCHED_FIFO priority (-p > 0), RLIMIT_MEMLOCK of the\n" \
+    "target is also lifted via prlimit(2) so that it can call\n"   \
+    "mlockall(2) on itself.\n"                                     \
+    "CPU affinity is applied via sched_setaffinity(2).\n"          \
+    "\n"                                                           \
+    "Install SUID root to allow unprivileged callers to raise\n"   \
     "scheduling priority (requires CAP_SYS_NICE or root)."
 
 /* ------------------------------------------------------------------ */
@@ -119,7 +123,7 @@ static void print_help(const char *progname, int mh_color)
     printf("  %s\n\n", MCSR_DESC_LONG);
     milk_help_section("Options", mh_color);
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-p <rtprio>", mh_color ? MH_RST : "",
-           "SCHED_FIFO priority 1-99 (0 for SCHED_OTHER)");
+           "SCHED_FIFO priority 1-99 (0 for SCHED_OTHER); >0 also lifts RLIMIT_MEMLOCK");
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-t <tsetspec>", mh_color ? MH_RST : "",
            "CPU affinity list (e.g. '0-3', '1,3')");
     printf("  %s%-25s%s %s\n", mh_color ? MH_OPT : "", "-c <csetname>", mh_color ? MH_RST : "",
@@ -381,6 +385,36 @@ static int set_rt_priority(pid_t pid, int rtprio)
 }
 
 /* ------------------------------------------------------------------ */
+/* lift_memlock_limit()                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * lift_memlock_limit() - Remove the locked-memory limit of a process
+ * @pid: process ID
+ *
+ * Sets RLIMIT_MEMLOCK to unlimited via prlimit(2), so that the target
+ * can mlockall(2) itself. Locking cannot be done from here: mlockall
+ * only ever applies to the calling process.
+ * Requires CAP_SYS_RESOURCE or root.
+ *
+ * Returns 0 on success, 1 on error.
+ */
+static int lift_memlock_limit(pid_t pid)
+{
+    const struct rlimit unlimited = { RLIM_INFINITY, RLIM_INFINITY };
+
+    if (prlimit(pid, RLIMIT_MEMLOCK, &unlimited, NULL) != 0)
+    {
+        fprintf(stderr, ANSI_RED "ERROR" ANSI_RST ": prlimit RLIMIT_MEMLOCK for PID %d: %s\n",
+                (int) pid, strerror(errno));
+        return 1;
+    }
+
+    printf("  RLIMIT_MEMLOCK unlimited set for PID %d\n", (int) pid);
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
 /* main()                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -486,6 +520,12 @@ int main(int argc, char *argv[])
     if (rtprio >= 0)
     {
         if (set_rt_priority(pid, rtprio) != 0)
+        {
+            ret = EXIT_FAILURE;
+        }
+
+        /* An RT process is expected to lock its memory: let it. */
+        if (rtprio > 0 && lift_memlock_limit(pid) != 0)
         {
             ret = EXIT_FAILURE;
         }

@@ -134,7 +134,7 @@ For complete keyboard shortcuts and display modes, see [fpsCTRL Reference](fpsCT
     | `FPTYPE_UINT64`            | `uint64_t`                           | 64-bit unsigned integer     |
     | `FPTYPE_FLOAT32`           | `float`                              | 32-bit float                |
     | `FPTYPE_FLOAT64`           | `double`                             | 64-bit double               |
-    | `FPTYPE_ONOFF`             | `int32_t`                            | Boolean (0=OFF, nonzero=ON) |
+    | `FPTYPE_ONOFF`             | `int64_t`                            | Boolean (0=OFF, nonzero=ON) |
     | `FPTYPE_STRING`            | `char[FUNCTION_PARAMETER_STRMAXLEN]` | Generic text string         |
     | `FPTYPE_STREAMNAME`        | `char[FUNCTION_PARAMETER_STRMAXLEN]` | SHM stream name             |
     | `FPTYPE_FILENAME`          | `char[FUNCTION_PARAMETER_STRMAXLEN]` | File path                   |
@@ -156,15 +156,15 @@ For complete keyboard shortcuts and display modes, see [fpsCTRL Reference](fpsCT
 
     **Input/Output presets:**
 
-    | Flag                            | Effect                                            |
-    | ------------------------------- | ------------------------------------------------- |
-    | `FPFLAG_DEFAULT_INPUT`          | Active, used, visible, writable, writeconf,       |
-    |                                 | saveonchange, feedback, writestatus                |
-    | `FPFLAG_DEFAULT_OUTPUT`         | Active, used, visible (read-only)                  |
-    | `FPFLAG_DEFAULT_INPUT_STREAM`   | `DEFAULT_INPUT` + run-required + stream-check      |
-    | `FPFLAG_DEFAULT_TRIGGER_STREAM` | `DEFAULT_INPUT_STREAM` + trigger                   |
-    | `FPFLAG_DEFAULT_OUTPUT_STREAM`  | `DEFAULT_INPUT` + stream-check (writable, saveable)|
-    | `FPFLAG_DEFAULT_STATUS`         | Active, used, visible (read-only status display)   |
+    | Flag                            | Effect                                              |
+    | ------------------------------- | --------------------------------------------------- |
+    | `FPFLAG_DEFAULT_INPUT`          | Active, used, visible, writable, writeconf,         |
+    |                                 | saveonchange, feedback, writestatus                 |
+    | `FPFLAG_DEFAULT_OUTPUT`         | Active, used, visible (read-only)                   |
+    | `FPFLAG_DEFAULT_INPUT_STREAM`   | `DEFAULT_INPUT` + run-required + stream-check       |
+    | `FPFLAG_DEFAULT_TRIGGER_STREAM` | `DEFAULT_INPUT_STREAM` + trigger                    |
+    | `FPFLAG_DEFAULT_OUTPUT_STREAM`  | `DEFAULT_INPUT` + stream-check (writable, saveable) |
+    | `FPFLAG_DEFAULT_STATUS`         | Active, used, visible (read-only status display)    |
 
     **Modifiers (combine with presets):**
 
@@ -260,6 +260,6 @@ Units whose parameters are declared at run time (`milk-fpsexec-milk-calc`, `milk
 see [Scripting](scripting.md#compute-units-without-c)) take their program as unit options, listed
 under **Unit Options** in their `-h`; the values then set the declared parameters.
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

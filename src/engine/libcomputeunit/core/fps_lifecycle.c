@@ -46,21 +46,12 @@ void fps_autopopulate_trigger_stream(FPS *fps, FPS_CLI_BINDING *bindings, int nb
         if ((bindings[ii].fpflag & FPFLAG_TRIGGER_STREAM) &&
             (bindings[ii].type == FPTYPE_STREAMNAME))
         {
-            /*
-             * ptr holds the default stream name
-             * buffer (char[]) for string types.
-             */
             trigger_name = (const char *) bindings[ii].ptr;
             break;
         }
     }
 
-    if (trigger_name == NULL)
-    {
-        return;
-    }
-
-    if (trigger_name[0] == '\0')
+    if (trigger_name == NULL || trigger_name[0] == '\0')
     {
         return;
     }
@@ -156,10 +147,12 @@ int fps_generic_init(const char      *fps_name,
         }
     }
 
-    FPS fps;
-    // So the FPS v2 init macro inject code that calls this function that injects more macro code ?
-    // As I was saying, WTF?
-    FPS_INIT_STD_PREAMBLE(fps, fps_name, "", app_info->description, app_info->description);
+    FPS fps = function_parameter_FPCONFsetup(fps_name, FPSCMDCODE_FPSINIT);
+    strncpy(fps.md->sourcefname, __FILE__, FPS_SRCDIR_STRLENMAX - 1);
+    fps.md->sourceline      = __LINE__;
+    fps.md->keywordarray[0] = '\0';
+    strncpy(fps.md->description, app_info->description, FPS_DESCR_STRMAXLEN - 1);
+    strncpy(fps.md->helptext, app_info->description, FPS_HELPTEXT_STRMAXLEN - 1);
 
     if (procinfo)
     {
@@ -579,10 +572,6 @@ int fps_generic_run(const char      *fps_name,
      * to pick up all FPS-derived settings
      * (triggermode, loopcntMax, MeasureTiming...)
      * at its own processinfo_setup time.
-     *
-     * Do NOT wrap compute_fn() in a second
-     * FPS_RUN_PROCESSINFO_LOOP: that would
-     * multiply iterations by loopcntMax^2.
      */
     /*
      * Set FPS_name (the global that dcfpsname
@@ -596,7 +585,14 @@ int fps_generic_run(const char      *fps_name,
     dcfpsbindings  = bindings;
     dcfpsnbindings = nb_b;
 
+    /* fpsexec only (the milk CLI keeps its own handlers): SIGINT/SIGTERM/SIGHUP make
+     * processinfo_loopstep() end the loop, then MILK_PROCINFO_END cleans up processinfo.
+     * A stuck process is SIGKILLed 200 ms after the first signal; a second signal kills at once. */
+    processinfo_CatchSignals();
+
     int rc = (compute_fn() == RETURN_SUCCESS) ? 0 : 1;
+
+    processinfo_RestoreSignals();
 
     dcfpsptr       = NULL;
     dcfpsbindings  = NULL;
