@@ -324,15 +324,15 @@ typedef struct
 
 } DATA;
 
-#    ifdef MILK_BASH_CLIENT /* libmilkbash, the bash client: no server state, no images of its own */
+#ifdef MILK_BASH_CLIENT /* libmilkbash, the bash client: no server state, no images of its own */
 extern DATA data;
-#        define MILK_LOCAL_IMAGES ((IMAGE *) NULL)
-#        define MILK_NB_LOCAL_IMAGES 0L
-#    else
+#    define MILK_LOCAL_IMAGES ((IMAGE *) NULL)
+#    define MILK_NB_LOCAL_IMAGES 0L
+#else
 __attribute__((weak)) DATA data = { .core = { 0 } };
-#        define MILK_LOCAL_IMAGES (dcimg)
-#        define MILK_NB_LOCAL_IMAGES (dcnimg)
-#    endif
+#    define MILK_LOCAL_IMAGES (dcimg)
+#    define MILK_NB_LOCAL_IMAGES (dcnimg)
+#endif
 
 #include "CLIcore_utils.h"
 

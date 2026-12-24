@@ -38,7 +38,7 @@ to read and modify a running module's parameters simultaneously without overhead
    (TUI) to interact with FPS instances in real-time. This provides an instant "dashboard" for any
    correctly built compute module.
 
-4. **Units:** an FPS made by an fpsexec binary is a *unit*. Its conf and run processes run detached
+4. **Units:** an FPS made by an fpsexec binary is a _unit_. Its conf and run processes run detached
    from whoever started them, each in its own session and process group, and write their output to
    files. A crash takes down that process only, and its last output is kept.
 
@@ -213,38 +213,38 @@ go before the command, the command goes last.
 <summary><b>Options and commands</b></summary>
 
 - **Options**:
-  - `-h`, `--help`: detailed parameter bindings and command help.
-  - `-h1`, `--help-oneline`: one-line description and exit.
-  - `-h2`, `--help-description`: verbose description only (no color) and exit.
-  - `-hm`, `--help-mono`: full help, forced monochrome.
-  - `-n`, `--name <fpsname>`: override the default FPS shared memory name.
-  - `--fg`: `confstart`/`runstart` in the foreground (also `MILK_UNIT_FG=1`).
-  - `--timeout S`: readiness timeout of `confstart`/`runstart` (default 10 s).
-  - `--no-procinfo`: a one-shot unit, without processinfo entries (`fpsinit`, `exec`); processinfo
-    is on by default.
-  - `-loops`: infinite loop with stream semaphore trigger.
-  - `-loopd <sec>`: infinite loop with delay trigger (seconds).
-  - `-tmux` is gone (status 2): units start in the background.
+    - `-h`, `--help`: detailed parameter bindings and command help.
+    - `-h1`, `--help-oneline`: one-line description and exit.
+    - `-h2`, `--help-description`: verbose description only (no color) and exit.
+    - `-hm`, `--help-mono`: full help, forced monochrome.
+    - `-n`, `--name <fpsname>`: override the default FPS shared memory name.
+    - `--fg`: `confstart`/`runstart` in the foreground (also `MILK_UNIT_FG=1`).
+    - `--timeout S`: readiness timeout of `confstart`/`runstart` (default 10 s).
+    - `--no-procinfo`: a one-shot unit, without processinfo entries (`fpsinit`, `exec`); processinfo
+      is on by default.
+    - `-loops`: infinite loop with stream semaphore trigger.
+    - `-loopd <sec>`: infinite loop with delay trigger (seconds).
+    - `-tmux` is gone (status 2): units start in the background.
 - **Commands**:
-  - `fpsinit [values]`: create the FPS shared memory segment, then set values.
-  - `confstart`, `confstep`, `confstop`: manage the configuration loop.
-  - `runstart [values]`, `runstop`: start the execution loop in the background, stop it.
-  - `run [values]`: run the loop in the foreground.
-  - `set [values]`: set values in the existing FPS.
-  - `fps`: print the content of the FPS.
-  - `fpslist`: list all FPS instances matching this executable.
-  - `exec [values]`: auto-init, set values and run in the foreground.
+    - `fpsinit [values]`: create the FPS shared memory segment, then set values.
+    - `confstart`, `confstep`, `confstop`: manage the configuration loop.
+    - `runstart [values]`, `runstop`: start the execution loop in the background, stop it.
+    - `run [values]`: run the loop in the foreground.
+    - `set [values]`: set values in the existing FPS.
+    - `fps`: print the content of the FPS.
+    - `fpslist`: list all FPS instances matching this executable.
+    - `exec [values]`: auto-init, set values and run in the foreground.
 
 </details>
 
 The words after the command set FPS parameters, as the arguments of module commands do
 ([Arguments](scripting.md#arguments): the same values, numbers and bools, and the same rules):
 
-| Value | Sets |
-| --- | --- |
-| `value` | the next parameter that has an index (`Idx`) in `-h`, in index order |
-| `.name=value` | any parameter, by its keyword, in any order |
-| `.` | nothing: the parameter keeps its value (also `.name=.`) |
+| Value         | Sets                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| `value`       | the next parameter that has an index (`Idx`) in `-h`, in index order |
+| `.name=value` | any parameter, by its keyword, in any order                          |
+| `.`           | nothing: the parameter keeps its value (also `.name=.`)              |
 
 Positional values fill the indexed parameters that are not set by name. Negative numbers (`-0.5`)
 are values, options such as `-loopd 0.5` may also come after the command, and after `--` every word

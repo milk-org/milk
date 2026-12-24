@@ -51,11 +51,11 @@ rebuild (step 1) to confirm compilation still
 succeeds.
 
 7. Report the result to the user:
-   - Number of compiler warnings (if any)
-   - Test results (pass/fail count)
-   - Formatting check result (pass/fail)
-   - If a new standalone executable was added,
-     verify it appears in `milk-fpsexec-list` output:
-     ```bash
-     milk-fpsexec-list | grep <new-exe-name>
-     ```
+    - Number of compiler warnings (if any)
+    - Test results (pass/fail count)
+    - Formatting check result (pass/fail)
+    - If a new standalone executable was added,
+      verify it appears in `milk-fpsexec-list` output:
+        ```bash
+        milk-fpsexec-list | grep <new-exe-name>
+        ```

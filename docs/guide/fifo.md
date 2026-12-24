@@ -11,7 +11,9 @@ tags:
 commands into a running interactive `milk-cli` process.
 
 <!-- prettier-ignore -->
+
 !!! tip
+
     To share images, variables, and commands across multiple shells or scripts without a named pipe,
     use named sessions (`@session new NAME` / `@session use NAME`; see
     [Sessions](sessions.md)).
@@ -61,10 +63,10 @@ write; `milk-cli` leaves it in place.
 
 FIFOs can also be enabled at startup:
 
-| Flag        | Description                                                             |
-| ----------- | ----------------------------------------------------------------------- |
-| `-f`        | Auto-create a FIFO (`$MILK_SHM_DIR/.<processname>.fifo.<07d-PID>`)      |
-| `-F <path>` | Create a FIFO at the specified path                                     |
+| Flag        | Description                                                        |
+| ----------- | ------------------------------------------------------------------ |
+| `-f`        | Auto-create a FIFO (`$MILK_SHM_DIR/.<processname>.fifo.<07d-PID>`) |
+| `-F <path>` | Create a FIFO at the specified path                                |
 
 These are equivalent to running `milk.fifo create` or `milk.fifo create <path>` immediately after
 startup.

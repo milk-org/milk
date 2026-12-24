@@ -519,8 +519,9 @@ void MVMBackendCUDAGraph::build_graph_()
     cudaError_t err = cudaStreamBeginCapture(stream_, cudaStreamCaptureModeThreadLocal);
     if (err != cudaSuccess)
     {
-        fprintf(stderr, "MVMBackendCUDAGraph: cudaStreamBeginCapture failed (%s); "
-                        "falling back to async stream\n",
+        fprintf(stderr,
+                "MVMBackendCUDAGraph: cudaStreamBeginCapture failed (%s); "
+                "falling back to async stream\n",
                 cudaGetErrorString(err));
         graph_valid_ = false;
         return;
@@ -551,8 +552,9 @@ void MVMBackendCUDAGraph::build_graph_()
     err = cudaStreamEndCapture(stream_, &graph_);
     if (err != cudaSuccess || graph_ == nullptr)
     {
-        fprintf(stderr, "MVMBackendCUDAGraph: cudaStreamEndCapture failed (%s); "
-                        "falling back to async stream\n",
+        fprintf(stderr,
+                "MVMBackendCUDAGraph: cudaStreamEndCapture failed (%s); "
+                "falling back to async stream\n",
                 cudaGetErrorString(err));
         graph_       = nullptr;
         graph_valid_ = false;
@@ -562,8 +564,9 @@ void MVMBackendCUDAGraph::build_graph_()
     err = cudaGraphInstantiate(&graph_exec_, graph_, nullptr, nullptr, 0);
     if (err != cudaSuccess || graph_exec_ == nullptr)
     {
-        fprintf(stderr, "MVMBackendCUDAGraph: cudaGraphInstantiate failed (%s); "
-                        "falling back to async stream\n",
+        fprintf(stderr,
+                "MVMBackendCUDAGraph: cudaGraphInstantiate failed (%s); "
+                "falling back to async stream\n",
                 cudaGetErrorString(err));
         cudaGraphDestroy(graph_);
         graph_       = nullptr;

@@ -1,8 +1,6 @@
 ---
 name: debug-cli-behavior
-description: Systematic investigation of milk-cli
-  runtime issues (crashes, display bugs, missing
-  errors, unexpected behavior)
+description: Systematic investigation of milk-cli runtime issues (crashes, display bugs, missing errors, unexpected behavior)
 ---
 
 # Debug CLI Behavior
@@ -163,9 +161,10 @@ found" issues.
 
 3. **Duplicate commands**: two modules register
    the same `cmdkey`. Check with:
-   ```bash
-   echo "m?" | milk-cli 2>&1 | sort | uniq -d
-   ```
+
+    ```bash
+    echo "m?" | milk-cli 2>&1 | sort | uniq -d
+    ```
 
 ## CLI Pipeline Architecture
 
@@ -182,12 +181,12 @@ CLIcore_UI_execute.c → milk_bash_exec.c (translation) → milk_bash_coproc.c (
 
 ### Debugging each stage
 
-| Stage           | How to trace                                                        |
-| --------------- | ------------------------------------------------------------------- |
-| Translation     | the same line in plain bash after `source milk.bash`                |
-| Keyword         | `type -t @get` (builtin or function), `@get --help`                 |
-| Module command  | `<cmd> --no-run ...` prints the resolved call; usage errors exit 2 |
-| Server request  | `@log -n 5` shows the session's last requests, status and timing   |
+| Stage          | How to trace                                                       |
+| -------------- | ------------------------------------------------------------------ |
+| Translation    | the same line in plain bash after `source milk.bash`               |
+| Keyword        | `type -t @get` (builtin or function), `@get --help`                |
+| Module command | `<cmd> --no-run ...` prints the resolved call; usage errors exit 2 |
+| Server request | `@log -n 5` shows the session's last requests, status and timing   |
 
 ## Display / Prompt Issues
 
@@ -219,15 +218,15 @@ Stale SHM files from crashed processes can cause unexpected behavior: list and r
 
 Key files for CLI debugging:
 
-| File                                 | Role                                        |
-| ------------------------------------ | ------------------------------------------- |
-| `src/cli/CLIcore/CLIcore.c`                          | Main entry, module loading                  |
-| `libmilkscript/core/CLIcore_modules.c`               | `load_module_shared()`, module registration |
-| `libmilkscript/core/CLIcore_UI_execute.c`            | Prompt line execution                       |
-| `libmilkscript/bash/milk_bash_exec.c`                | `@{…}` translation, bash co-process         |
-| `libmilkscript/server/milk_server_dispatch.c`        | Command dispatch on the session server      |
-| `libmilkscript/core/CLIcore_checkargs.c`             | Argument binding and validation             |
-| `src/calc/mc_eval.c`                 | Arithmetic expression entry point           |
-| `src/calc/front/mc_lex.c`                  | Expression tokenizer                        |
-| `src/calc/front/mc_parse.c`                | Pratt parser                                |
+| File                                          | Role                                        |
+| --------------------------------------------- | ------------------------------------------- |
+| `src/cli/CLIcore/CLIcore.c`                   | Main entry, module loading                  |
+| `libmilkscript/core/CLIcore_modules.c`        | `load_module_shared()`, module registration |
+| `libmilkscript/core/CLIcore_UI_execute.c`     | Prompt line execution                       |
+| `libmilkscript/bash/milk_bash_exec.c`         | `@{…}` translation, bash co-process         |
+| `libmilkscript/server/milk_server_dispatch.c` | Command dispatch on the session server      |
+| `libmilkscript/core/CLIcore_checkargs.c`      | Argument binding and validation             |
+| `src/calc/mc_eval.c`                          | Arithmetic expression entry point           |
+| `src/calc/front/mc_lex.c`                     | Expression tokenizer                        |
+| `src/calc/front/mc_parse.c`                   | Pratt parser                                |
 | `src/calc/run/mc_scalar_eval.c`               | Built-in scalar math & string functions     |

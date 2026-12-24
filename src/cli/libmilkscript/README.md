@@ -22,7 +22,7 @@ Shared-memory property & action access (`s.NAME.*`, `l.NAME.*`, `f.NAME.*`,
 calculator, `milk_calc_ext.h` C extension SDK, and `milk-fpsexec-milk-calc`
 compute unit live in `src/calc/` (`libmilkcalc`).
 
----
+______________________________________________________________________
 
 ## Directory Organization
 

@@ -120,12 +120,12 @@ To look at 2D or 3D stream pixels in the terminal, use [`milk-termview`](termvie
 
 Standalone C utilities manage and synchronize shared-memory streams from outside a session:
 
-| Tool | Purpose |
-| --- | --- |
-| `milk-stream-list`, `milk-stream-info` | List active streams or inspect a stream's metadata, readers/writers, and lineage |
-| `milk-stream-create`, `milk-stream-rm` | Create streams, or remove streams (`-r` regex, `--ignore-missing`, multi-target) |
-| `milk-stream-link` | Create or atomically swap `.im.shm` symlinks (`-s <src> <link>`, `<src>=<link>...`, `-b <file\|->`) |
-| `milk-stream-wait` | Block via `inotify` and semaphores until `<stream>[:WxH[xD]][+N]` exists, matches geometry, and advances `N` frames |
+| Tool                                   | Purpose                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `milk-stream-list`, `milk-stream-info` | List active streams or inspect a stream's metadata, readers/writers, and lineage                                    |
+| `milk-stream-create`, `milk-stream-rm` | Create streams, or remove streams (`-r` regex, `--ignore-missing`, multi-target)                                    |
+| `milk-stream-link`                     | Create or atomically swap `.im.shm` symlinks (`-s <src> <link>`, `<src>=<link>...`, `-b <file\|->`)                 |
+| `milk-stream-wait`                     | Block via `inotify` and semaphores until `<stream>[:WxH[xD]][+N]` exists, matches geometry, and advances `N` frames |
 
 ## 5. C API (`IMGID`)
 
@@ -163,11 +163,11 @@ images and streams as function arguments.
 
     Three functions create the image an `IMGID`'s template (`mdt`) describes:
 
-    | Function | In the image table | Use |
-    | -------- | ------------------ | --- |
-    | `imgid_create_registered(&img)` | yes | module code; a compatible image of the same name is reused and cleared |
-    | `imcreateIMGID(&img)` | yes | the same, but nothing happens if `img` already resolved to an image, and a reused image keeps its pixels |
-    | `imgid_mkimage(&img)` | no | an owner that keeps the image to itself, or engine code without the table: allocate `img.im` first; `RegisterIMGID()` adds it to the table |
+    | Function                        | In the image table | Use                                                                                                                                        |
+    | ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+    | `imgid_create_registered(&img)` | yes                | module code; a compatible image of the same name is reused and cleared                                                                     |
+    | `imcreateIMGID(&img)`           | yes                | the same, but nothing happens if `img` already resolved to an image, and a reused image keeps its pixels                                   |
+    | `imgid_mkimage(&img)`           | no                 | an owner that keeps the image to itself, or engine code without the table: allocate `img.im` first; `RegisterIMGID()` adds it to the table |
 
     Other commands find an image by name only if it is in the table.
 

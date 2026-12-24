@@ -2146,7 +2146,7 @@ int main(int argc, char *argv[])
             {
                 continue;
             }
-            tp->has_pinfo   = 1;
+            tp->has_pinfo = 1;
             if (op->active && op->loopstat != PROCESSINFO_LOOPSTAT_STOP &&
                 op->loopstat != PROCESSINFO_LOOPSTAT_ERROR &&
                 op->loopstat != PROCESSINFO_LOOPSTAT_CRASHED)
@@ -2243,7 +2243,7 @@ int main(int argc, char *argv[])
             {
                 st->cl_nb_readers = os->nb_read_pids;
             }
-            st->write_pid  = os->write_pid;
+            st->write_pid = os->write_pid;
             shm_bytes += (double) st->frame_bytes;
             if (st->has_prev && dt_tick > 0.01 && os->cnt0 >= st->prev_cnt0)
             {

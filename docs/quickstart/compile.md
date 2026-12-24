@@ -42,24 +42,24 @@ ______________________________________________________________________
 
     ### Core & CLI Options
 
-    | Dependency      | CMake option     | Default | Purpose                                          |
-    | --------------- | ---------------- | ------- | ------------------------------------------------ |
-    | **cfitsio**     | `USE_CFITSIO`    | ON      | FITS file I/O (`COREMOD_iofits`)                 |
-    | **readline**    | `USE_READLINE`   | ON      | Interactive CLI line editing                     |
-    | **tree-sitter** | `USE_TREESITTER` | ON      | Bundled CLI syntax highlighting and formatter    |
+    | Dependency      | CMake option     | Default | Purpose                                                                                          |
+    | --------------- | ---------------- | ------- | ------------------------------------------------------------------------------------------------ |
+    | **cfitsio**     | `USE_CFITSIO`    | ON      | FITS file I/O (`COREMOD_iofits`)                                                                 |
+    | **readline**    | `USE_READLINE`   | ON      | Interactive CLI line editing                                                                     |
+    | **tree-sitter** | `USE_TREESITTER` | ON      | Bundled CLI syntax highlighting and formatter                                                    |
     | **fftw3**       | —                | auto    | Calculator `fft`/`ifft` (threaded in units with the FFTW threads libraries) and the `fft` plugin |
-    | **openMP**      | —                | auto    | Parallel loop execution                          |
+    | **openMP**      | —                | auto    | Parallel loop execution                                                                          |
 
     ### Linear Algebra & GPU Options
 
-    | Dependency          | CMake option   | Default | Purpose                                                     |
-    | ------------------- | -------------- | ------- | ----------------------------------------------------------- |
-    | **OpenBLAS**        | `USE_OPENBLAS` | ON      | Linear algebra on CPU (auto-disabled if not found)          |
-    | **LAPACKE**         | `USE_LAPACKE`  | ON      | Linear algebra routines (auto-disabled if not found)        |
-    | **MKL** (`mkl-sdl`) | `USE_MKL`      | OFF     | Intel linear algebra; takes priority over OpenBLAS when ON  |
-    | **CUDA**            | `USE_CUDA`     | OFF     | NVIDIA GPU computation                                      |
-    | **rsync**           | runtime        | —       | File sync: moka provisioning, `milkFits2shm`, pyMilk tests  |
-    | **fpack/funpack**   | runtime        | —       | FITS (de)compression, only for some cacao example configs   |
+    | Dependency          | CMake option   | Default | Purpose                                                    |
+    | ------------------- | -------------- | ------- | ---------------------------------------------------------- |
+    | **OpenBLAS**        | `USE_OPENBLAS` | ON      | Linear algebra on CPU (auto-disabled if not found)         |
+    | **LAPACKE**         | `USE_LAPACKE`  | ON      | Linear algebra routines (auto-disabled if not found)       |
+    | **MKL** (`mkl-sdl`) | `USE_MKL`      | OFF     | Intel linear algebra; takes priority over OpenBLAS when ON |
+    | **CUDA**            | `USE_CUDA`     | OFF     | NVIDIA GPU computation                                     |
+    | **rsync**           | runtime        | —       | File sync: moka provisioning, `milkFits2shm`, pyMilk tests |
+    | **fpack/funpack**   | runtime        | —       | FITS (de)compression, only for some cacao example configs  |
 
     **LAPACKE** is often provided by either MKL or OpenBLAS.
     If using neither, standalone LAPACKE can be installed (`apt install liblapacke-dev` or `yum install lapacke-devel`).
@@ -67,6 +67,7 @@ ______________________________________________________________________
     **fpack/funpack** are not pulled in by `libcfitsio-dev`: `apt install libcfitsio-bin`.
 
 !!! tip
+
     For a minimal build, all optional dependencies can be skipped. See
     [Build Tiers](build_tiers.md) for details.
 
@@ -79,6 +80,7 @@ ______________________________________________________________________
 **Clone:**
 
 **Clone:**
+
 ```bash
 git clone --recursive https://github.com/milk-org/milk.git
 cd milk
@@ -87,7 +89,7 @@ cd milk
 
 1. Clones the cacao plugin into `plugins/cacao-src`, so that the build below includes it. moka
    and the [moka Tutorial](moka_tutorial.md) need cacao.
-**Build:**
+   **Build:**
 
 ```bash
 mkdir _build && cd _build

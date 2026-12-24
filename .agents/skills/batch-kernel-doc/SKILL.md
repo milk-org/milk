@@ -1,7 +1,6 @@
 ---
 name: batch-kernel-doc
-description: Systematically add Kernel-Doc comments
-  to undocumented C functions across the codebase
+description: Systematically add Kernel-Doc comments to undocumented C functions across the codebase
 ---
 
 # Batch Kernel-Doc Documentation

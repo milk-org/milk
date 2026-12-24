@@ -73,12 +73,14 @@ Mathematical function calls like `sinf()`, `cosf()`, `pow()`, and `sqrtf()` insi
 Milk streams can contain many different datatypes. Do not use generic fallback paths for hot streams.
 
 - **Typed Fast-Paths:** If a stream-processing loop handles a common case (`_DATATYPE_FLOAT` or `_DATATYPE_UINT16`), write an explicit `else if` branch for that type, using `restrict` and SIMD.
+
 - **`else if` Dispatch:** Always use `else if` chains (not bare `if`) for datatype dispatch to skip redundant checks.
+
 - **Data Copying:** In fallback paths that handle any datatype, do not copy pixel-by-pixel. Use `__builtin_memcpy` via the `.raw` union member to let GCC emit optimal inline move instructions:
 
-  ```c
-  __builtin_memcpy(outimg.im->array.raw, inimg.im->array.raw, byte_copy_size);
-  ```
+    ```c
+    __builtin_memcpy(outimg.im->array.raw, inimg.im->array.raw, byte_copy_size);
+    ```
 
 ## 6. What NOT to Do
 

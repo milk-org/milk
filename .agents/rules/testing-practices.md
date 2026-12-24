@@ -1,6 +1,5 @@
 ---
-description: Ensure tests are run after code changes
-  and regression tests are added for bug fixes.
+description: Ensure tests are run after code changes and regression tests are added for bug fixes.
 ---
 
 # Testing Practices

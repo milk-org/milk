@@ -1,6 +1,5 @@
 ---
-description: Safe practices for shared memory
-  streams, FPS, and processinfo files.
+description: Safe practices for shared memory streams, FPS, and processinfo files.
 ---
 
 # Shared Memory Safety

@@ -27,14 +27,14 @@ See also: [Calculator & Compute Units](calculator.md) · [Sessions](sessions.md)
 
 ## The Language at a Glance
 
-| You write                     | It is                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `word args`                   | bash                                                                      |
-| `module.command args`         | a module command: a bash function defined from the install catalog       |
-| `@keyword args`               | one of the 27 [keywords](#keywords)                                      |
-| `@{expr}` inside a word       | an entity path reads a property, anything else goes to the calculator    |
-| `\@{`                         | a literal `@{`                                                            |
-| `<anything> -h`, `--help`     | help                                                                      |
+| You write                 | It is                                                                 |
+| ------------------------- | --------------------------------------------------------------------- |
+| `word args`               | bash                                                                  |
+| `module.command args`     | a module command: a bash function defined from the install catalog    |
+| `@keyword args`           | one of the 27 [keywords](#keywords)                                   |
+| `@{expr}` inside a word   | an entity path reads a property, anything else goes to the calculator |
+| `\@{`                     | a literal `@{`                                                        |
+| `<anything> -h`, `--help` | help                                                                  |
 
 `@` has no other meaning. `user@host`, `curl -d @file`, `git checkout @{-1}` and `"HEAD@{1}"` are
 passed to bash as written: an `@{` right after a letter, digit or `_` is not expanded, nor is one
@@ -42,23 +42,23 @@ that holds only an integer (git's `@{1}`, `@{-1}`). To expand right after a lett
 expansion: `img"@{n}"`. Inside calculator text, entities are written without `@`:
 `@calc "x = s.cam.xsize * 2"`.
 
-| Guide Page | What It Covers |
-| --- | --- |
-| **[Scripting (this page)](scripting.md)** | Language rules, module commands, `@args`, entities (`s.`, `l.`, `f.`, `p.`), waiting/events (`@waitfor`, `@grab`, `@on`, `@defer`), exit codes, cost summary, migration, and complete examples |
-| **[Calculator & Compute Units](calculator.md)** | `@calc` / `@test` / `@pipe` expressions, full operator & function tables (math, reductions, stencils, BLAS/LAPACK), `milk-fpsexec-milk-calc` / `milk-fpsexec-milk-script` units, and SIMD/OpenMP fusion rules |
-| **[Sessions](sessions.md)** | `@session` lifecycle (`new`, `use`, `leave`, `ls`, `end`, `save`/`restore`), `source milk.bash`, multi-shell concurrency, and `@snapshot`/`@diff`/`@restore`/`@log` |
-| **[Stream Slicing](slicing.md)** | Zero-copy image and stream views (`im[x0:x1, :]`, strided/binned slices) in calculator expressions and stream modifiers |
-| **[C Extensions (`milk_calc_ext.h` & `milk-cc`)](calc_c_extensions.md)** | Extending `@calc` and `milk.calc` with auto-compiled `.c` kernels (`-l file.c`) and compiling standalone `MILK_RUNNABLE` units (`milk-cc`) |
+| Guide Page                                                               | What It Covers                                                                                                                                                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[Scripting (this page)](scripting.md)**                                | Language rules, module commands, `@args`, entities (`s.`, `l.`, `f.`, `p.`), waiting/events (`@waitfor`, `@grab`, `@on`, `@defer`), exit codes, cost summary, migration, and complete examples                |
+| **[Calculator & Compute Units](calculator.md)**                          | `@calc` / `@test` / `@pipe` expressions, full operator & function tables (math, reductions, stencils, BLAS/LAPACK), `milk-fpsexec-milk-calc` / `milk-fpsexec-milk-script` units, and SIMD/OpenMP fusion rules |
+| **[Sessions](sessions.md)**                                              | `@session` lifecycle (`new`, `use`, `leave`, `ls`, `end`, `save`/`restore`), `source milk.bash`, multi-shell concurrency, and `@snapshot`/`@diff`/`@restore`/`@log`                                           |
+| **[Stream Slicing](slicing.md)**                                         | Zero-copy image and stream views (`im[x0:x1, :]`, strided/binned slices) in calculator expressions and stream modifiers                                                                                       |
+| **[C Extensions (`milk_calc_ext.h` & `milk-cc`)](calc_c_extensions.md)** | Extending `@calc` and `milk.calc` with auto-compiled `.c` kernels (`-l file.c`) and compiling standalone `MILK_RUNNABLE` units (`milk-cc`)                                                                    |
 
 ## Running Scripts
 
-| How                                 | What happens                                                    |
-| ----------------------------------- | --------------------------------------------------------------- |
-| `milk-cli -s script.milk [args]`    | runs the file and exits with its status                         |
-| `milk-cli -c 'commands'`            | runs the string and exits with its status                       |
-| `cmds \| milk-cli`                  | runs each input line; `$?` carries over from line to line       |
-| `#!/usr/bin/env milk-script`        | standalone runner, no readline (`milk-script -e` stops on errors) |
-| `@source [--once] file.milk [args]` | runs a file in the current shell, `$1`... set, `@{…}` expanded  |
+| How                                 | What happens                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `milk-cli -s script.milk [args]`    | runs the file and exits with its status                                                  |
+| `milk-cli -c 'commands'`            | runs the string and exits with its status                                                |
+| `cmds \| milk-cli`                  | runs each input line; `$?` carries over from line to line                                |
+| `#!/usr/bin/env milk-script`        | standalone runner, no readline (`milk-script -e` stops on errors)                        |
+| `@source [--once] file.milk [args]` | runs a file in the current shell, `$1`... set, `@{…}` expanded                           |
 | `source milk.bash`                  | adds milk to an ordinary bash shell ([Sessions](sessions.md#using-milk-from-plain-bash)) |
 
 A plain `source file.milk` runs the file as bash: its `@{…}` stay as written. `~/.milkrc` runs only
@@ -70,13 +70,13 @@ log they come from, `~/.milk_history_log`, is never trimmed: delete it to start 
 
 ## Keywords
 
-| Group         | Keywords                                                                        |
-| ------------- | ------------------------------------------------------------------------------- |
-| values        | `@calc` `@test` `@assert` `@get` `@set` `@exists` `@ls`                         |
-| events        | `@waitfor` `@waitany` `@on` `@sleep`                                            |
-| data          | `@grab` `@replay` `@snapshot` `@diff` `@restore` `@pipe`                        |
-| program       | `@source` `@defer` `@args` `@module` `@config` `@session` `@unload`              |
-| introspection | `@help` `@log` `@history`                                                       |
+| Group         | Keywords                                                            |
+| ------------- | ------------------------------------------------------------------- |
+| values        | `@calc` `@test` `@assert` `@get` `@set` `@exists` `@ls`             |
+| events        | `@waitfor` `@waitany` `@on` `@sleep`                                |
+| data          | `@grab` `@replay` `@snapshot` `@diff` `@restore` `@pipe`            |
+| program       | `@source` `@defer` `@args` `@module` `@config` `@session` `@unload` |
+| introspection | `@help` `@log` `@history`                                           |
 
 `@help` with no argument lists them; `@help <keyword>` and `<keyword> --help` describe one. The
 keywords that read or write shared memory and evaluate scalars are bash builtins (`type -t @get`),
@@ -178,12 +178,12 @@ cam.average -h               # the usage, from the declaration
 
 An entity path is `<namespace>.<name>.<property>`:
 
-| Namespace        | Refers to                                   |
-| ---------------- | ------------------------------------------- |
-| `s.` `stream.`   | shared-memory stream (`$MILK_SHM_DIR`)      |
-| `l.` `local.`    | image local to the milk-cli process         |
-| `f.` `fps.`      | function parameter structure (FPS)          |
-| `p.` `proc.`     | processinfo loop                            |
+| Namespace      | Refers to                              |
+| -------------- | -------------------------------------- |
+| `s.` `stream.` | shared-memory stream (`$MILK_SHM_DIR`) |
+| `l.` `local.`  | image local to the milk-cli process    |
+| `f.` `fps.`    | function parameter structure (FPS)     |
+| `p.` `proc.`   | processinfo loop                       |
 
 Images created by `mem.mk2Dim` and other commands are shared streams by default.
 
@@ -385,20 +385,19 @@ for `@restore --undo`, `@session save`, and `@log` details.
 
 ## Errors and Exit Status
 
-| Status | Meaning                                                         |
-| ------ | --------------------------------------------------------------- |
-| 0      | success                                                         |
-| 1      | the command failed                                              |
-| 2      | usage error: bad or missing argument, invalid value, syntax     |
-| 124    | timeout (`@waitfor`, `@waitany`, `@grab -t`)                    |
-| 127    | unknown command (the message names the replacement of an old spelling) |
-| 130    | interrupted (Ctrl-C)                                            |
+| Status | Meaning                                                                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0      | success                                                                                                                                                      |
+| 1      | the command failed                                                                                                                                           |
+| 2      | usage error: bad or missing argument, invalid value, syntax                                                                                                  |
+| 124    | timeout (`@waitfor`, `@waitany`, `@grab -t`)                                                                                                                 |
+| 127    | unknown command (the message names the replacement of an old spelling)                                                                                       |
+| 130    | interrupted (Ctrl-C)                                                                                                                                         |
 | 255    | the session cannot be reached (it was ended), or speaks another protocol version; `@get`, `@exists` and `@ls` read shared memory directly and do not need it |
 
 - `milk-cli -s`, `milk-cli -c` and piped input exit with the status of the last command, and `$?`
   carries over from one input line to the next.
-- A failed `@{…}` expands to an empty string after its message: `@get`'s for an entity (`milk:
-  s.cam.xsize: no such stream`), the calculator's error for an expression. An assignment such as
+- A failed `@{…}` expands to an empty string after its message: `@get`'s for an entity (`milk: s.cam.xsize: no such stream`), the calculator's error for an expression. An assignment such as
   `x=@{s.cam.xsize}` also returns its status. With `MILK_STRICT=1`
   the failure ends the script with that status, as with `set -u`; at a prompt it is only reported
   (note: on bash older than 5.3 or with `MILK_BASH_NO_FUNSUB=1`, `@{…}` inside a larger word falls back to
@@ -422,18 +421,18 @@ for `@restore --undo`, `@session save`, and `@log` details.
 Measured on a recent desktop machine (see `test_perf_latency_ceilings` in
 `python/tests/cli/perf_ceilings_test.py` and `python/tests/perf/calc_bash_bench.py`):
 
-| Form                                  | Time per call | Note                                     |
-| ------------------------------------- | ------------- | ---------------------------------------- |
-| `@calc -v y "1+2"` (scalar only)      | ~2 µs         | evaluated in the shell                   |
-| `@get -v x s.cam.xsize`               | ~3 µs         | read from shared memory, no request      |
-| `@set s.cam.kw.FOO=1`                 | ~5 µs         |                                          |
-| `cmds \| milk-cli -q` (per line)      | ~2–5 µs       | non-TTY stdin lines batched without readline |
-| `f() { @defer …; }; f`                | ~15 µs        | registered, then run when `f` returns    |
-| `x=@{s.cam.xsize}`, `y=@{1+2}`        | ~2–3 µs       | a statement of its own: bound with `-v`  |
-| `"frame @{s.cam.cnt0}"` (in a word)   | ~15 µs        | bash's `${\| …; }` substitution, no fork |
-| `@calc "cam = cam * 2"` (images)      | ~30 µs        | one request to the server (64-entry LRU statement cache) |
-| `mem.listim`, other milk commands     | ~40 µs        | one request to the server                |
-| `y=$(@calc 1+2)`                      | ~0.8 ms       | `$( )` forks a subshell: avoid in loops  |
+| Form                                | Time per call | Note                                                     |
+| ----------------------------------- | ------------- | -------------------------------------------------------- |
+| `@calc -v y "1+2"` (scalar only)    | ~2 µs         | evaluated in the shell                                   |
+| `@get -v x s.cam.xsize`             | ~3 µs         | read from shared memory, no request                      |
+| `@set s.cam.kw.FOO=1`               | ~5 µs         |                                                          |
+| `cmds \| milk-cli -q` (per line)    | ~2–5 µs       | non-TTY stdin lines batched without readline             |
+| `f() { @defer …; }; f`              | ~15 µs        | registered, then run when `f` returns                    |
+| `x=@{s.cam.xsize}`, `y=@{1+2}`      | ~2–3 µs       | a statement of its own: bound with `-v`                  |
+| `"frame @{s.cam.cnt0}"` (in a word) | ~15 µs        | bash's `${\| …; }` substitution, no fork                 |
+| `@calc "cam = cam * 2"` (images)    | ~30 µs        | one request to the server (64-entry LRU statement cache) |
+| `mem.listim`, other milk commands   | ~40 µs        | one request to the server                                |
+| `y=$(@calc 1+2)`                    | ~0.8 ms       | `$( )` forks a subshell: avoid in loops                  |
 
 Prefer `-v`, `-a`, `-A` and `NAME=@{…}` over `$(…)` and over `@{…}` inside longer words in loops,
 group work with `@pipe`, and use `@sleep` rather than `sleep` for short waits. On bash older than
@@ -499,8 +498,7 @@ fpsCTRL scheduler screen) was removed: a queued workflow is a milk script. The o
 | `wait_seq S idle`                            | `wait` for a background script                                   |
 
 A workflow that `seq.start` ran in the background is a background script (`./flow.milk &`). Instead
-of `seq.submit` or `seq_send`, other shells send commands to a named session (`@session use
-<name>`), and scripts in different shells synchronize with `@waitfor` on an FPS parameter that one
+of `seq.submit` or `seq_send`, other shells send commands to a named session (`@session use <name>`), and scripts in different shells synchronize with `@waitfor` on an FPS parameter that one
 of them sets.
 
 ## Examples
@@ -589,18 +587,18 @@ Lua config snippet at `~/.config/nvim/plugin/milkcli-treesitter.lua`.
 
 ### What Gets Highlighted
 
-| Syntax Element  | Highlight Group        | Example                                  |
-| --------------- | ---------------------- | ---------------------------------------- |
-| Flow control    | `@keyword`             | `if`, `for`, `while`, `fi`               |
-| Shell builtins  | `@function.builtin`    | `echo`, `export`, `source`               |
-| milk keywords   | `@function.macro`      | `@calc`, `@waitfor`, `@source`           |
-| Module commands | `@function.call`       | `mem.listim` (builtin color, see below)  |
-| Entity paths    | `@property`            | `s.cam.xsize`, `"@{f.${loop}.gain}"`     |
-| Expansion       | `@punctuation.special` | `@{imean(cam)}`                          |
-| Variables       | `@variable.builtin`    | `$VAR`, `${VAR}`                         |
-| Strings         | `@string`              | `"hello"`, `'literal'`                   |
-| Numbers         | `@number`              | `42`, `3.14`                             |
-| Comments        | `@comment`             | `# comment`                              |
+| Syntax Element  | Highlight Group        | Example                                 |
+| --------------- | ---------------------- | --------------------------------------- |
+| Flow control    | `@keyword`             | `if`, `for`, `while`, `fi`              |
+| Shell builtins  | `@function.builtin`    | `echo`, `export`, `source`              |
+| milk keywords   | `@function.macro`      | `@calc`, `@waitfor`, `@source`          |
+| Module commands | `@function.call`       | `mem.listim` (builtin color, see below) |
+| Entity paths    | `@property`            | `s.cam.xsize`, `"@{f.${loop}.gain}"`    |
+| Expansion       | `@punctuation.special` | `@{imean(cam)}`                         |
+| Variables       | `@variable.builtin`    | `$VAR`, `${VAR}`                        |
+| Strings         | `@string`              | `"hello"`, `'literal'`                  |
+| Numbers         | `@number`              | `42`, `3.14`                            |
+| Comments        | `@comment`             | `# comment`                             |
 
 Heredocs are not parsed by the grammar: their body is highlighted as ordinary commands.
 
@@ -633,18 +631,20 @@ generator script after installing new milk modules:
 ```
 
 <!-- prettier-ignore -->
+
 !!! info "Requirements"
+
     - **Node.js** — for the `tree-sitter-cli` build tool
     - **Neovim ≥ 0.9** — with built-in tree-sitter support
     - **nvim-treesitter** plugin — installed automatically by `nvim-install.sh`
 
----
+______________________________________________________________________
 
 ## Bringing Your Own Compiled C Code (`milk_calc_ext.h` & `milk-cc`)
 
 `@calc --lib file.c` and `milk-fpsexec-milk-calc -l` load C extensions, and `milk-cc unit.c` builds a
 standalone unit: see **[C Extensions (`milk_calc_ext.h` & `milk-cc`)](calc_c_extensions.md)**.
 
----
+______________________________________________________________________
 
 ← [CLI Syntax](CLIcore.md) · [Calculator & Compute Units](calculator.md) · [Sessions](sessions.md) · [C Extensions (`milk_calc_ext.h`)](calc_c_extensions.md) · [Documentation Index](../index.md)

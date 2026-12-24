@@ -8,7 +8,7 @@ process starts.
 See also: [FPS](../guide/fps.md) · [Unit Lifecycle](../arch/unit_lifecycle.md) ·
 [Performance Tuning](performance.md)
 
----
+______________________________________________________________________
 
 ## 1. Quick Start (User Units)
 
@@ -38,15 +38,15 @@ StandardOutput=append:/other/shm/%i.fps.d/run.out
 
 ## 2. What the Template Does
 
-| Setting | Why |
-| --- | --- |
-| `Type=notify` | `systemctl start` returns once the unit's loop runs (`READY=1`), or fails with the worker's reason |
-| `ExecStart=milk-fps-run %i` | checks the unit (an fpsexec's FPS, owned by the service's user, not running), then runs its fpsexec as `NAME:runstart --fg` in its work directory |
-| `EnvironmentFile=<shm>/%i.fps.d/env` | the environment of the shell that ran `fpsinit`, as for any start (`milk-fps-info --env NAME`) |
+| Setting                                        | Why                                                                                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Type=notify`                                  | `systemctl start` returns once the unit's loop runs (`READY=1`), or fails with the worker's reason                                                                 |
+| `ExecStart=milk-fps-run %i`                    | checks the unit (an fpsexec's FPS, owned by the service's user, not running), then runs its fpsexec as `NAME:runstart --fg` in its work directory                  |
+| `EnvironmentFile=<shm>/%i.fps.d/env`           | the environment of the shell that ran `fpsinit`, as for any start (`milk-fps-info --env NAME`)                                                                     |
 | `StandardOutput=append:<shm>/%i.fps.d/run.out` | the output goes where `milk-fps-log`, fpsCTRL's `Ctrl+a` and milk-CTRL's OUTPUT read it; it is rotated as at a milk start. systemd's own lines stay in the journal |
-| `Restart=on-failure` | a crash restarts the unit; a stop does not |
-| `TimeoutStopSec=5` | systemd's stop is SIGTERM, which ends the loop cleanly, then SIGKILL |
-| `#WatchdogSec=5` | see [Watchdog](#5-watchdog) |
+| `Restart=on-failure`                           | a crash restarts the unit; a stop does not                                                                                                                         |
+| `TimeoutStopSec=5`                             | systemd's stop is SIGTERM, which ends the loop cleanly, then SIGKILL                                                                                               |
+| `#WatchdogSec=5`                               | see [Watchdog](#5-watchdog)                                                                                                                                        |
 
 A unit run by `milk-fps-run` tells the service manager what it tells a milk starter: `STATUS=`
 while it connects, `READY=1` once its loop runs, `ERRNO=` and `STATUS=` when it cannot start, the

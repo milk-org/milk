@@ -5,8 +5,8 @@
 **Goal**: [One-sentence description of the feature]
 **Scope**: [Engine / Core / Plugins / Calc & JIT / Full] ·
 [New module / Extension / Modification]
-**Template**: [MILK_RUNNABLE unit / stream processor /
-plain function / CLI builtin / none]
+**Template**: \[MILK_RUNNABLE unit / stream processor /
+plain function / CLI builtin / none\]
 
 ## Architecture Impact
 
@@ -14,8 +14,8 @@ plain function / CLI builtin / none]
 
 - **Affected tier(s)**: [Engine / Core / Plugins / Calc & JIT / Full]
 - **New dependencies**: [list or "none"]
-- **Dependency direction valid**: [yes/no — check
-  `docs/arch/dependency_graph.md`]
+- **Dependency direction valid**: \[yes/no — check
+  `docs/arch/dependency_graph.md`\]
 
 ### Shared Memory Objects
 

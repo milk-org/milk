@@ -12,7 +12,7 @@ diving into code.
 
 See also: [Programmer's Guide](programmers_guide.md) · [Dependency Graph](dependency_graph.md)
 
----
+______________________________________________________________________
 
 ## 1. Purpose
 
@@ -20,7 +20,7 @@ See also: [Programmer's Guide](programmers_guide.md) · [Dependency Graph](depen
 high-performance scientific computing. It orchestrates many small, independent compute units that
 communicate through zero-copy shared memory, enabling microsecond-latency data pipelines.
 
----
+______________________________________________________________________
 
 ## 2. Design Philosophy
 
@@ -31,7 +31,7 @@ communicate through zero-copy shared memory, enabling microsecond-latency data p
 | **Live reconfiguration**        | Parameters live in shared memory (FPS); any process, CLI, or TUI can change them while the pipeline runs.              |
 | **Layered build**               | The build system is tiered (Engine → Core → Full) so embedded or headless deployments only compile the minimal subset. |
 
----
+______________________________________________________________________
 
 ## 3. The Three Pillars
 
@@ -65,13 +65,13 @@ graph TD
     class CLI,TUI,SCTRL ui
 ```
 
-| Pillar                               | Shared Memory Path          | Deep-Dive Doc                       |
-| ------------------------------------ | --------------------------- | ----------------------------------- |
-| **ImageStreamIO** (Streams)          | `*.im.shm`                  | [streams.md](../guide/streams.md)   |
-| **FPS** (Function Processing System) | `*.fps.shm`, `*.fps.d/`     | [fps.md](../guide/fps.md)           |
-| **processinfo**                      | `proc.*.shm`                | [procinfo.md](../guide/procinfo.md) |
+| Pillar                               | Shared Memory Path      | Deep-Dive Doc                       |
+| ------------------------------------ | ----------------------- | ----------------------------------- |
+| **ImageStreamIO** (Streams)          | `*.im.shm`              | [streams.md](../guide/streams.md)   |
+| **FPS** (Function Processing System) | `*.fps.shm`, `*.fps.d/` | [fps.md](../guide/fps.md)           |
+| **processinfo**                      | `proc.*.shm`            | [procinfo.md](../guide/procinfo.md) |
 
----
+______________________________________________________________________
 
 ## 4. Layered Architecture
 
@@ -105,19 +105,19 @@ ones.
 
 Each layer corresponds to a **build tier** that can be compiled independently:
 
-| Tier            | CMake Flags                                                        | What is built                                                                                        |
-| --------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| **Engine**      | `-DUSE_COREMODS=OFF -DUSE_CLI=OFF`                                 | ImageStreamIO, milkcommon, milkfps, milkcomputeunit, milkdata, milkprocessinfo, standalone tools     |
-| **Core − FITS** | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF -DUSE_CFITSIO=OFF` | Engine + COREMOD arith, memory, tools                                                                |
-| **Core**        | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF`                   | Core − FITS + `COREMOD_iofits`                                                                       |
-| **Plugins**     | `-DUSE_CLI=OFF -DUSE_CALC=OFF`                                     | Core + `milk-extra` and `cacao` plugins + plugin `fpsexec` binaries                                  |
-| **Calc & JIT**  | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF`                                  | Core + `milkprop` + `milkcalc` (JIT + `milk-fpsexec-milk-calc`)                                      |
-| **Standalone**  | `-DUSE_CLI=OFF`                                                    | Core + Plugins + Calc & JIT (all standalone `fpsexec` binaries, no CLI)                              |
-| **Full**        | _(defaults)_                                                       | Everything: Standalone + `milk-cli`, `milk-script`, `milk.bash`, `milk-CTRL`, `milk-termview`        |
+| Tier            | CMake Flags                                                        | What is built                                                                                    |
+| --------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| **Engine**      | `-DUSE_COREMODS=OFF -DUSE_CLI=OFF`                                 | ImageStreamIO, milkcommon, milkfps, milkcomputeunit, milkdata, milkprocessinfo, standalone tools |
+| **Core − FITS** | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF -DUSE_CFITSIO=OFF` | Engine + COREMOD arith, memory, tools                                                            |
+| **Core**        | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF`                   | Core − FITS + `COREMOD_iofits`                                                                   |
+| **Plugins**     | `-DUSE_CLI=OFF -DUSE_CALC=OFF`                                     | Core + `milk-extra` and `cacao` plugins + plugin `fpsexec` binaries                              |
+| **Calc & JIT**  | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF`                                  | Core + `milkprop` + `milkcalc` (JIT + `milk-fpsexec-milk-calc`)                                  |
+| **Standalone**  | `-DUSE_CLI=OFF`                                                    | Core + Plugins + Calc & JIT (all standalone `fpsexec` binaries, no CLI)                          |
+| **Full**        | _(defaults)_                                                       | Everything: Standalone + `milk-cli`, `milk-script`, `milk.bash`, `milk-CTRL`, `milk-termview`    |
 
 → Details: [Build Tiers](../quickstart/build_tiers.md) · [Dependency Graph](dependency_graph.md)
 
----
+______________________________________________________________________
 
 ## 5. Source Tree
 
@@ -186,7 +186,7 @@ milk/
 └── _build/                            ← Build output
 ```
 
----
+______________________________________________________________________
 
 ## 6. Data Flow
 
@@ -221,7 +221,7 @@ Each box in this pipeline is an independent process:
 - Monitored via processinfo heartbeats
 - Running detached, its output in `NAME.fps.d/run.out`
 
----
+______________________________________________________________________
 
 ## 7. Compute Units (Standalone Executables)
 
@@ -262,7 +262,7 @@ They can run in two modes:
 
 → Details: [Programmer's Guide](programmers_guide.md)
 
----
+______________________________________________________________________
 
 ## 8. Plugin System
 
@@ -335,24 +335,24 @@ graph TD
 
 → Details: [Adding Plugins](../developer/plugins.md)
 
----
+______________________________________________________________________
 
 ## 9. User Interfaces
 
-| Tool                         | Purpose                                                                      | Interacts with            |
-| ---------------------------- | ---------------------------------------------------------------------------- | ------------------------- |
-| `milk-cli`                   | Interactive shell for running commands, loading modules, scripting pipelines | FPS, Streams, processinfo |
-| `milk-script` / `milk.bash`  | Script interpreter and plain-bash integration                                | FPS, Streams, processinfo |
-| `milk-CTRL` (`milk-streamCTRL`) | Unified TUI dashboard for processes, FPS, and streams                     | FPS, Streams, processinfo |
-| `milk-fpsCTRL`               | Engine-tier TUI dashboard for monitoring and editing FPS parameters          | FPS, processinfo          |
-| `milk-procCTRL`              | Engine-tier TUI for process health monitoring                                | processinfo               |
-| `milk-termview`              | Terminal live stream and FITS image viewer                                   | Streams                   |
-| `milk-fpsexec-*`             | Standalone compute executables (one per function)                            | FPS, Streams, processinfo |
-| `milk-fps-*`                 | CLI utilities for FPS operations (`set`, `list`, `search`, `info`, `log`, `rm`, `runstart`, `runstop`, `confstart`, `confstop`) | FPS |
+| Tool                            | Purpose                                                                                                                         | Interacts with            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `milk-cli`                      | Interactive shell for running commands, loading modules, scripting pipelines                                                    | FPS, Streams, processinfo |
+| `milk-script` / `milk.bash`     | Script interpreter and plain-bash integration                                                                                   | FPS, Streams, processinfo |
+| `milk-CTRL` (`milk-streamCTRL`) | Unified TUI dashboard for processes, FPS, and streams                                                                           | FPS, Streams, processinfo |
+| `milk-fpsCTRL`                  | Engine-tier TUI dashboard for monitoring and editing FPS parameters                                                             | FPS, processinfo          |
+| `milk-procCTRL`                 | Engine-tier TUI for process health monitoring                                                                                   | processinfo               |
+| `milk-termview`                 | Terminal live stream and FITS image viewer                                                                                      | Streams                   |
+| `milk-fpsexec-*`                | Standalone compute executables (one per function)                                                                               | FPS, Streams, processinfo |
+| `milk-fps-*`                    | CLI utilities for FPS operations (`set`, `list`, `search`, `info`, `log`, `rm`, `runstart`, `runstop`, `confstart`, `confstop`) | FPS                       |
 
 → Details: [CLI Overview](../quickstart/CLI_Overview.md) · [Scripts Reference](../guide/scripts.md)
 
----
+______________________________________________________________________
 
 ## 10. Multi-Host Operation
 
@@ -368,25 +368,25 @@ Host A  ←──►  Valkey Server  ←──►  Host B
 
 → Details: [Valkey Integration](../guide/valkey.md)
 
----
+______________________________________________________________________
 
 ## 11. Document Map
 
-| Document                                            | Scope                                               |
-| --------------------------------------------------- | --------------------------------------------------- |
-| **This document**                                   | System-level architecture overview                  |
-| [Programmer's Guide](programmers_guide.md)          | Writing compute units, C API, CMake conventions     |
-| [Dependency Graph](dependency_graph.md)             | Library-level build dependencies (mermaid diagrams) |
-| [Unit Lifecycle](unit_lifecycle.md)                 | How units start, stop and report their state        |
-| [Streams](../guide/streams.md)                      | ImageStreamIO API, IMGID, semaphore model           |
-| [FPS](../guide/fps.md)                              | Parameter types, fpsCTRL, fpsexec command line      |
-| [Process Info](../guide/procinfo.md)                | Heartbeat API, loop profiling                       |
-| [Performance Tuning](../operations/performance.md)  | CPU pinning, RT scheduling, GPU, network            |
-| [Debugging](../operations/debugging.md)             | GDB, unit output, common failures                   |
-| [Valkey Integration](../guide/valkey.md)            | Multi-host parameter sync                           |
-| [Build Tiers](../quickstart/build_tiers.md)         | Compilation tier configuration                      |
-| [Adding Plugins](../developer/plugins.md)           | Plugin module creation guide                        |
+| Document                                           | Scope                                               |
+| -------------------------------------------------- | --------------------------------------------------- |
+| **This document**                                  | System-level architecture overview                  |
+| [Programmer's Guide](programmers_guide.md)         | Writing compute units, C API, CMake conventions     |
+| [Dependency Graph](dependency_graph.md)            | Library-level build dependencies (mermaid diagrams) |
+| [Unit Lifecycle](unit_lifecycle.md)                | How units start, stop and report their state        |
+| [Streams](../guide/streams.md)                     | ImageStreamIO API, IMGID, semaphore model           |
+| [FPS](../guide/fps.md)                             | Parameter types, fpsCTRL, fpsexec command line      |
+| [Process Info](../guide/procinfo.md)               | Heartbeat API, loop profiling                       |
+| [Performance Tuning](../operations/performance.md) | CPU pinning, RT scheduling, GPU, network            |
+| [Debugging](../operations/debugging.md)            | GDB, unit output, common failures                   |
+| [Valkey Integration](../guide/valkey.md)           | Multi-host parameter sync                           |
+| [Build Tiers](../quickstart/build_tiers.md)        | Compilation tier configuration                      |
+| [Adding Plugins](../developer/plugins.md)          | Plugin module creation guide                        |
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

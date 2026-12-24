@@ -740,8 +740,8 @@ static MILK_HOT errno_t logshmim_compute(const MILK_RUNNABLE *self)
             }
             snprintf(tmsg->fname, sizeof(tmsg->fname), "%s", FITSffilename);
             snprintf(tmsg->fnameascii, sizeof(tmsg->fnameascii), "%s", ASCIITIMEffilename);
-            snprintf(tmsg->fname_auxFITSheader, sizeof(tmsg->fname_auxFITSheader),
-                     "%s/%s.aux.fits", dcshmdir, streamname);
+            snprintf(tmsg->fname_auxFITSheader, sizeof(tmsg->fname_auxFITSheader), "%s/%s.aux.fits",
+                     dcshmdir, streamname);
             tmsg->saveascii = 1;
             tmsg->cubesize  = frameindex;
             tmsg->partial   = (frameindex != cubesize) ? 1 : 0;

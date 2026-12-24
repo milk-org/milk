@@ -13,13 +13,13 @@
 As discussed in [Build Tiers](../quickstart/build_tiers.md), optional dependencies are detected by
 MILK and enable additional features:
 
-| Option         | Default | Extension Token `<X>` | Description                                       |
-| -------------- | ------- | --------------------- | ------------------------------------------------- |
-| `USE_CFITSIO`  | ON      | `CFITSIO`             | FITS file I/O                                     |
-| `USE_OPENBLAS` | ON      | `BLAS`, `LAPACKE`     | BLAS (and optionally LAPACKE) via OpenBLAS        |
-| `USE_LAPACKE`  | ON      | `LAPACKE`             | LAPACKE linear algebra routines                   |
-| `USE_MKL`      | OFF     | `BLAS`, `LAPACKE`     | Intel MKL (provides both `BLAS` and `LAPACKE`)    |
-| `USE_CUDA`     | OFF     | `CUDA`                | CUDA GPU computations                             |
+| Option         | Default | Extension Token `<X>` | Description                                    |
+| -------------- | ------- | --------------------- | ---------------------------------------------- |
+| `USE_CFITSIO`  | ON      | `CFITSIO`             | FITS file I/O                                  |
+| `USE_OPENBLAS` | ON      | `BLAS`, `LAPACKE`     | BLAS (and optionally LAPACKE) via OpenBLAS     |
+| `USE_LAPACKE`  | ON      | `LAPACKE`             | LAPACKE linear algebra routines                |
+| `USE_MKL`      | OFF     | `BLAS`, `LAPACKE`     | Intel MKL (provides both `BLAS` and `LAPACKE`) |
+| `USE_CUDA`     | OFF     | `CUDA`                | CUDA GPU computations                          |
 
 The four valid `<X>` extension tokens recognized by `// MILK_CMAKE_REQUEST_<X>` and
 `// MILK_CMAKE_MANDATE_<X>` are:

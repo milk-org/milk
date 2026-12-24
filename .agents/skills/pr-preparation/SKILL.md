@@ -1,8 +1,6 @@
 ---
 name: pr-preparation
-description: End-to-end pull request packaging with
-  templated title, body, AI authorship, and prompt
-  summary sections
+description: End-to-end pull request packaging with templated title, body, AI authorship, and prompt summary sections
 ---
 
 # PR Preparation
@@ -57,8 +55,7 @@ types and the 72-character limit of the
 `git-workflow` rule, *Commit Messages* (the type
 matches the branch prefix).
 
-Example: `refactor: split CLIcore_script.c into
-logical sub-modules`
+Example: `refactor: split CLIcore_script.c into logical sub-modules`
 
 ## Step 3 — Draft the PR Body
 
@@ -121,9 +118,9 @@ Only after the user approves:
 
 1. Push the branch if not already pushed:
 
-   ```bash
-   git push -u origin ${BRANCH}
-   ```
+    ```bash
+    git push -u origin ${BRANCH}
+    ```
 
 2. Create the PR using the approved title and
    body.

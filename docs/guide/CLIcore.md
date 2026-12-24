@@ -10,14 +10,16 @@ The interactive CLI is provided by the `milk-cli` executable (typically aliased 
 code is in `src/cli/CLIcore/`.
 
 <!-- prettier-ignore -->
+
 !!! note
+
     Standalone executables (`milk-fpsexec-*`) have their own command-line interfaces. See
     [FPS](fps.md#5-standalone-executables-fpsexec).
 
 See also: [FPS](fps.md) · [Streams](streams.md) · [FAQ](../quickstart/faq.md) ·
 [Build Tiers](../quickstart/build_tiers.md)
 
----
+______________________________________________________________________
 
 ## Starting & Configuring
 
@@ -27,36 +29,36 @@ This section covers launching `milk-cli`, configuring its behavior, and loading 
 
 When launching `milk-cli`, the following arguments are available:
 
-| Option                      | Description                                         |
-| --------------------------- | --------------------------------------------------- |
-| `-h`, `--help`              | Print help and exit                                 |
-| `-h1`, `--help-oneline`     | Print one-line description and exit                 |
-| `-v`, `--version`           | Print version and exit                              |
-| `-i`, `--info`              | Print version, settings, info and exit              |
-| `-q`, `--quiet`             | Start without the banner and startup messages       |
-| `--verbose`                 | Be verbose                                          |
-| `-d`, `--debug=LEVEL`       | Set debug level at startup                          |
-| `-o`, `--overwrite`         | Auto-overwrite FITS files (**use with caution**)    |
-| `-e`, `--errorexit`         | Exit on command error                               |
-| `--listimf`                 | Write image list to `imlist.txt`                    |
-| `-n`, `--pname=NAME`        | Rename process                                      |
-| `--session NAME`            | Commands run in session NAME, started if it does not run (`@session`) |
-| `--server SOCKET`           | Run as a session's server on abstract socket SOCKET (how milk.bash and [systemd](../operations/systemd.md#7-a-named-session-as-a-service) start one) |
-| `--idle-timeout S`          | With `--server`: end after S seconds without a command while no shell uses it |
-| `-p`, `--priority=PR`       | Set RT priority (0–99, higher = higher)             |
-| `-f`, `--fifoflag`          | Enable fifo input; auto-generate fifo path          |
-| `-F`, `--fifoname=PATH`     | Enable fifo input; use custom fifo path             |
-| `-c`, `--command=CMD`       | Execute single command and exit                     |
-| `-s`, `--startup=FILE`      | Run a script file and exit (with `-f`/`-F`: feed it through the fifo, then run until `exit`) |
-| `-A`, `--autocomplete`      | Enable autocomplete preview                         |
-| `--no-autocomplete`         | Disable autocomplete                                |
-| `--no-history-suggest`      | Disable ghost history suggestions                   |
-| `--no-arg-hints`            | Disable argument hint bar                           |
-| `--no-fuzzy`                | Disable fuzzy matching in completions               |
-| `--catalog`                 | Write the install's command catalog (`share/milk/catalog.d`, `catalog.bash`) and exit |
-| `--format FILE`             | Format a `.milk` script to stdout and exit          |
-| `--format-in-place FILE`    | Format a `.milk` script in place and exit           |
-| `--outline FILE`            | Print structural outline of a `.milk` script        |
+| Option                   | Description                                                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`           | Print help and exit                                                                                                                                  |
+| `-h1`, `--help-oneline`  | Print one-line description and exit                                                                                                                  |
+| `-v`, `--version`        | Print version and exit                                                                                                                               |
+| `-i`, `--info`           | Print version, settings, info and exit                                                                                                               |
+| `-q`, `--quiet`          | Start without the banner and startup messages                                                                                                        |
+| `--verbose`              | Be verbose                                                                                                                                           |
+| `-d`, `--debug=LEVEL`    | Set debug level at startup                                                                                                                           |
+| `-o`, `--overwrite`      | Auto-overwrite FITS files (**use with caution**)                                                                                                     |
+| `-e`, `--errorexit`      | Exit on command error                                                                                                                                |
+| `--listimf`              | Write image list to `imlist.txt`                                                                                                                     |
+| `-n`, `--pname=NAME`     | Rename process                                                                                                                                       |
+| `--session NAME`         | Commands run in session NAME, started if it does not run (`@session`)                                                                                |
+| `--server SOCKET`        | Run as a session's server on abstract socket SOCKET (how milk.bash and [systemd](../operations/systemd.md#7-a-named-session-as-a-service) start one) |
+| `--idle-timeout S`       | With `--server`: end after S seconds without a command while no shell uses it                                                                        |
+| `-p`, `--priority=PR`    | Set RT priority (0–99, higher = higher)                                                                                                              |
+| `-f`, `--fifoflag`       | Enable fifo input; auto-generate fifo path                                                                                                           |
+| `-F`, `--fifoname=PATH`  | Enable fifo input; use custom fifo path                                                                                                              |
+| `-c`, `--command=CMD`    | Execute single command and exit                                                                                                                      |
+| `-s`, `--startup=FILE`   | Run a script file and exit (with `-f`/`-F`: feed it through the fifo, then run until `exit`)                                                         |
+| `-A`, `--autocomplete`   | Enable autocomplete preview                                                                                                                          |
+| `--no-autocomplete`      | Disable autocomplete                                                                                                                                 |
+| `--no-history-suggest`   | Disable ghost history suggestions                                                                                                                    |
+| `--no-arg-hints`         | Disable argument hint bar                                                                                                                            |
+| `--no-fuzzy`             | Disable fuzzy matching in completions                                                                                                                |
+| `--catalog`              | Write the install's command catalog (`share/milk/catalog.d`, `catalog.bash`) and exit                                                                |
+| `--format FILE`          | Format a `.milk` script to stdout and exit                                                                                                           |
+| `--format-in-place FILE` | Format a `.milk` script in place and exit                                                                                                            |
+| `--outline FILE`         | Print structural outline of a `.milk` script                                                                                                         |
 
 **Examples:**
 
@@ -102,7 +104,7 @@ Module commands are called as `<module>.<command>`; an installed module loads at
 one of its commands. `@module`, `MILKCLI_ADD_LIBS` and `milk-cli-all` are described in
 [Scripting](scripting.md#module-commands).
 
----
+______________________________________________________________________
 
 ## Input & Editing
 
@@ -126,9 +128,9 @@ The prompt and bash (after `source milk.bash`) complete with the same completer:
 
 - **First word:** module commands, `@` keywords and bash words
 - **Arguments of a module command:** by the command's parameter types:
-  - `FILENAME` / `FITSFILENAME` args → filesystem paths
-  - `FPSNAME` args → FPS instances
-  - Other args → image and stream names, and entity paths (`s.cam.`, `f.loop.`, `p.loop.`)
+    - `FILENAME` / `FITSFILENAME` args → filesystem paths
+    - `FPSNAME` args → FPS instances
+    - Other args → image and stream names, and entity paths (`s.cam.`, `f.loop.`, `p.loop.`)
 - **Arguments of a keyword:** its options after `-`, and its words (`@config` settings, `@session`
   subcommands); the arguments of `@calc`, `@test`, `@assert`, calc mode lines and `@{...}`
   complete calculator functions, variables and images
@@ -182,7 +184,9 @@ milk-cli > @config synhl on             # enable (default)
 ```
 
 <!-- prettier-ignore -->
+
 !!! tip
+
     If you encounter rendering issues with syntax highlighting, disable it with `@config synhl off`.
 
 ### Auto-Correction
@@ -198,7 +202,7 @@ Command 'mem.lisim' not found. Did you mean:
   - mem.listim
 ```
 
----
+______________________________________________________________________
 
 ## Help & Discovery
 
@@ -208,7 +212,7 @@ Command 'mem.lisim' not found. Did you mean:
 editing keys. Command names are shown in cyan, descriptions in green, examples in yellow and source
 file paths dim.
 
----
+______________________________________________________________________
 
 ## History
 
@@ -264,7 +268,7 @@ Each entry is `[<time>] [<ms since logging started>] <line>`. Lines that arrive 
 as they are read, before they run, so the ones that follow `@config sessionlog on` in the same
 batch are not.
 
----
+______________________________________________________________________
 
 ## Shell Features
 
@@ -282,7 +286,7 @@ Scripts, `@source` and the keywords are described in [Scripting](scripting.md); 
 `@{expr}` and the calculator mode that a bare `@calc` enters, in [Calculator](calculator.md).
 Aliases and functions put in `~/.milkrc` are there at every interactive start.
 
----
+______________________________________________________________________
 
 ## External Integration
 
@@ -319,6 +323,6 @@ milk-cli > awk '{if ($5>200) print $1}' imlist.txt \
         | xargs -I {} echo "iofits.saveFITS {} {}_tmp.fits" > /tmp/myctl.fifo
 ```
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

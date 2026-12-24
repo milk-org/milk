@@ -1,6 +1,5 @@
 ---
-description: Argument errors of module commands, units and @args are usage errors (exit status 2)
-  reported in one line, the way usage_error() does.
+description: Argument errors of module commands, units and @args are usage errors (exit status 2) reported in one line, the way usage_error() does.
 ---
 
 # CLI Argument Errors

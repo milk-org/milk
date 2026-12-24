@@ -1,7 +1,9 @@
 # Dependency Graph
 
 <!-- prettier-ignore -->
+
 !!! note
+
     Generated from CMakeLists.txt. See [Build Tiers](../quickstart/build_tiers.md) for cmake
     commands.
 
@@ -19,7 +21,7 @@
 | 🟡 Gold             | Executables                     |
 | `-.->` dashed arrow | Conditional link                |
 
----
+______________________________________________________________________
 
 ## 1. Core Stack
 
@@ -164,7 +166,7 @@ graph TD
     classDef exe fill:#b7950b,stroke:#a80,color:#000
 ```
 
----
+______________________________________________________________________
 
 ## 2. Plugins & Cacao (`USE_PLUGINS`)
 
@@ -276,7 +278,7 @@ graph TD
     classDef cacao fill:#d35400,stroke:#a00,color:#fff
 ```
 
----
+______________________________________________________________________
 
 ## 3. Standalone Executables (`fpsexec`)
 
@@ -367,7 +369,7 @@ graph TD
     classDef exe fill:#b7950b,stroke:#a80,color:#000
 ```
 
----
+______________________________________________________________________
 
 ## 4. Calculator & JIT Runtime (`USE_CALC`)
 
@@ -406,19 +408,19 @@ flowchart LR
     classDef jit fill:#9c640c,stroke:#7e5109,color:#fff
 ```
 
----
+______________________________________________________________________
 
 ## 5. Build Tiers at a Glance
 
-| Tier            | CMake flags                                                        | What is built                                                                                                |
-| --------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Tier            | CMake flags                                                        | What is built                                                                                                   |
+| --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | **Engine**      | `-DUSE_COREMODS=OFF -DUSE_CLI=OFF`                                 | ImageStreamIO, milkcommon, milkprocessinfo, milkfps, milkcomputeunit, milkdata, `milk-fpsCTRL`, `milk-procCTRL` |
-| **Core − FITS** | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF -DUSE_CFITSIO=OFF` | Engine + COREMODs (arith, memory, tools) + core `fpsexec` binaries                                           |
-| **Core**        | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF`                   | Core − FITS + `COREMOD_iofits`                                                                               |
-| **Plugins**     | `-DUSE_CLI=OFF -DUSE_CALC=OFF`                                     | Core + `milk-extra` and `cacao` plugins + plugin `fpsexec` binaries                                          |
-| **Calc & JIT**  | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF`                                  | Core + `milkprop` + `milkcalc` (JIT + `milk-fpsexec-milk-calc`)                                              |
-| **Standalone**  | `-DUSE_CLI=OFF`                                                    | Core + Plugins + Calc & JIT (all standalone `fpsexec` binaries, no CLI)                                      |
-| **Full**        | _(defaults)_                                                       | Standalone + CLI (`milk-cli`, `milk-script`, `milk.bash`, `milk-CTRL`, `milk-termview`)                      |
+| **Core − FITS** | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF -DUSE_CFITSIO=OFF` | Engine + COREMODs (arith, memory, tools) + core `fpsexec` binaries                                              |
+| **Core**        | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF -DUSE_CALC=OFF`                   | Core − FITS + `COREMOD_iofits`                                                                                  |
+| **Plugins**     | `-DUSE_CLI=OFF -DUSE_CALC=OFF`                                     | Core + `milk-extra` and `cacao` plugins + plugin `fpsexec` binaries                                             |
+| **Calc & JIT**  | `-DUSE_CLI=OFF -DUSE_PLUGINS=OFF`                                  | Core + `milkprop` + `milkcalc` (JIT + `milk-fpsexec-milk-calc`)                                                 |
+| **Standalone**  | `-DUSE_CLI=OFF`                                                    | Core + Plugins + Calc & JIT (all standalone `fpsexec` binaries, no CLI)                                         |
+| **Full**        | _(defaults)_                                                       | Standalone + CLI (`milk-cli`, `milk-script`, `milk.bash`, `milk-CTRL`, `milk-termview`)                         |
 
 ```text
 cfitsio (headers only, optional)
@@ -438,21 +440,21 @@ cfitsio (headers only, optional)
                                 └─ CLIcore / milkscript   ← USE_CLI (full CLI & milk.bash)
 ```
 
----
+______________________________________________________________________
 
 ## 6. Detailed Dependency Tables
 
 <details markdown="1">
 <summary><b>Engine Tier — Core Libraries</b></summary>
 
-| Target          | Links to                                                       | Optional                |
-| --------------- | -------------------------------------------------------------- | ----------------------- |
-| ImageStreamIO   | _(none at link time)_                                          | cfitsio (headers), CUDA |
-| milkcommon      | pthread                                                        |                         |
-| milkprocessinfo | ImageStreamIO, milkcommon                                      |                         |
-| milkfps         | ImageStreamIO, milkprocessinfo, milkcommon                     |                         |
-| milkdata        | ImageStreamIO, milkcommon                                      |                         |
-| milkcomputeunit | milkfps, milkdata, milkprocessinfo, milkcommon, ImageStreamIO  |                         |
+| Target          | Links to                                                      | Optional                |
+| --------------- | ------------------------------------------------------------- | ----------------------- |
+| ImageStreamIO   | _(none at link time)_                                         | cfitsio (headers), CUDA |
+| milkcommon      | pthread                                                       |                         |
+| milkprocessinfo | ImageStreamIO, milkcommon                                     |                         |
+| milkfps         | ImageStreamIO, milkprocessinfo, milkcommon                    |                         |
+| milkdata        | ImageStreamIO, milkcommon                                     |                         |
+| milkcomputeunit | milkfps, milkdata, milkprocessinfo, milkcommon, ImageStreamIO |                         |
 
 </details>
 
@@ -481,11 +483,11 @@ cfitsio (headers only, optional)
 <details markdown="1">
 <summary><b>Framework & CLI Libraries (`USE_CLI`)</b></summary>
 
-| Target     | Links to                                                                                                                       | Optional                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| milkscript | milkcalc, milkprop, milkCOREMODarith, milkCOREMODmemory, milkCOREMODtools, milkfps, milkcomputeunit, milkdata, milkprocessinfo | milkCOREMODiofits (USE_CFITSIO), cfitsio (USE_CFITSIO), OpenMP, OpenBLAS, MKL, lapacke |
-| milkbash   | milkprop, milkfps, milkcomputeunit, milkprocessinfo, milkdata _(compiles scalar calc subset in-tree)_                          |                                                                                        |
-| CLIcore    | milkscript, milkCOREMODarith, milkCOREMODmemory, milkCOREMODtools, milkfps, milkcomputeunit, milkdata, milkprocessinfo, milkcommon | milkCOREMODiofits (USE_CFITSIO), cfitsio, readline, tree-sitter, OpenMP            |
+| Target     | Links to                                                                                                                           | Optional                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| milkscript | milkcalc, milkprop, milkCOREMODarith, milkCOREMODmemory, milkCOREMODtools, milkfps, milkcomputeunit, milkdata, milkprocessinfo     | milkCOREMODiofits (USE_CFITSIO), cfitsio (USE_CFITSIO), OpenMP, OpenBLAS, MKL, lapacke |
+| milkbash   | milkprop, milkfps, milkcomputeunit, milkprocessinfo, milkdata _(compiles scalar calc subset in-tree)_                              |                                                                                        |
+| CLIcore    | milkscript, milkCOREMODarith, milkCOREMODmemory, milkCOREMODtools, milkfps, milkcomputeunit, milkdata, milkprocessinfo, milkcommon | milkCOREMODiofits (USE_CFITSIO), cfitsio, readline, tree-sitter, OpenMP                |
 
 </details>
 
@@ -496,22 +498,22 @@ All plugins link the runnable base set (`milkfps`, `milkcomputeunit`, `milkproce
 `ImageStreamIO`, `milkdata`, `milkCOREMODmemory`, `milkCOREMODtools`, `milkCOREMODarith`, and
 `milkCOREMODiofits` when `USE_CFITSIO=ON`). Additional links per plugin:
 
-| Target              | Additional Links                 | Optional                            |
-| ------------------- | -------------------------------- | ----------------------------------- |
-| milkfft             | fftw3, fftw3f                    |                                     |
-| milklinalgebra      | OpenBLAS                         | CUDA, MKL, lapacke                  |
-| milklinoptimtools   | OpenBLAS, lapacke                | MKL                                 |
-| milkimagegen        | milkstatistic                    |                                     |
-| milkstatistic       | _(runnable base)_                |                                     |
-| milkimagebasic      | milkimagefilter                  | cfitsio                             |
-| milkimagefilter     | milkfft                          | cfitsio                             |
-| milkimageformat     | _(runnable base)_                | milkimagefilter, cfitsio            |
-| milkinfo            | _(runnable base)_                |                                     |
-| milkZernikePolyn    | milkimagegen                     | cfitsio                             |
-| milklinARfilterPred | milklinalgebra, OpenBLAS         | CUDA, MKL, lapacke, cfitsio         |
-| milkkdtree          | _(runnable base)_                |                                     |
-| milkimgreduce       | _(runnable base)_                | CUDA                                |
-| milkpsf             | _(runnable base)_                | cfitsio                             |
+| Target              | Additional Links         | Optional                    |
+| ------------------- | ------------------------ | --------------------------- |
+| milkfft             | fftw3, fftw3f            |                             |
+| milklinalgebra      | OpenBLAS                 | CUDA, MKL, lapacke          |
+| milklinoptimtools   | OpenBLAS, lapacke        | MKL                         |
+| milkimagegen        | milkstatistic            |                             |
+| milkstatistic       | _(runnable base)_        |                             |
+| milkimagebasic      | milkimagefilter          | cfitsio                     |
+| milkimagefilter     | milkfft                  | cfitsio                     |
+| milkimageformat     | _(runnable base)_        | milkimagefilter, cfitsio    |
+| milkinfo            | _(runnable base)_        |                             |
+| milkZernikePolyn    | milkimagegen             | cfitsio                     |
+| milklinARfilterPred | milklinalgebra, OpenBLAS | CUDA, MKL, lapacke, cfitsio |
+| milkkdtree          | _(runnable base)_        |                             |
+| milkimgreduce       | _(runnable base)_        | CUDA                        |
+| milkpsf             | _(runnable base)_        | cfitsio                     |
 
 </details>
 
@@ -520,38 +522,38 @@ All plugins link the runnable base set (`milkfps`, `milkcomputeunit`, `milkproce
 
 All cacao modules link the runnable base set. Additional links per module:
 
-| Target                              | Additional Links                                                                 | Optional                            |
-| ----------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
-| cacaoAOloopControl                  | milklinoptimtools                                                                |                                     |
-| cacaoAOloopControlDM                | milkfft, milkimagegen, milkimagefilter, milkstatistic, cacaoAOloopControl        |                                     |
-| cacaoAOloopControlIOtools           | milkinfo, milkstatistic, cacaoAOloopControl                                      |                                     |
-| cacaoAOloopControlacquireCalib      | milkinfo, cacaoAOloopControl, milkCOREMODiofits                                  |                                     |
-| cacaoAOloopControlPredictiveControl | milklinoptimtools, cacaoAOloopControl                                            |                                     |
-| cacaoAOloopControlcompTools         | cacaoAOloopControl                                                               |                                     |
-| cacaoAOloopControlperfTest          | milkstatistic, cacaoAOloopControl                                                |                                     |
-| cacaocomputeCalib                   | milkinfo, milklinoptimtools, milkstatistic, milkZernikePolyn, cacaoAOloopControl | CUDA, OpenBLAS, MKL, lapacke        |
-| cacaopyramidWFStools                | milkinfo, cacaoAOloopControl                                                     |                                     |
+| Target                              | Additional Links                                                                 | Optional                     |
+| ----------------------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
+| cacaoAOloopControl                  | milklinoptimtools                                                                |                              |
+| cacaoAOloopControlDM                | milkfft, milkimagegen, milkimagefilter, milkstatistic, cacaoAOloopControl        |                              |
+| cacaoAOloopControlIOtools           | milkinfo, milkstatistic, cacaoAOloopControl                                      |                              |
+| cacaoAOloopControlacquireCalib      | milkinfo, cacaoAOloopControl, milkCOREMODiofits                                  |                              |
+| cacaoAOloopControlPredictiveControl | milklinoptimtools, cacaoAOloopControl                                            |                              |
+| cacaoAOloopControlcompTools         | cacaoAOloopControl                                                               |                              |
+| cacaoAOloopControlperfTest          | milkstatistic, cacaoAOloopControl                                                |                              |
+| cacaocomputeCalib                   | milkinfo, milklinoptimtools, milkstatistic, milkZernikePolyn, cacaoAOloopControl | CUDA, OpenBLAS, MKL, lapacke |
+| cacaopyramidWFStools                | milkinfo, cacaoAOloopControl                                                     |                              |
 
 </details>
 
 <details markdown="1">
 <summary><b>Executables</b></summary>
 
-| Target                            | Links to                                                                          |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| milk-cli                          | CLIcore                                                                           |
-| milk-script, milk-call            | milkscript, milkprocessinfo, milkdata                                             |
-| milk-fpsexec-milk-calc            | milkcalc + fpsexec base                                                           |
-| milk-fpsexec-milk-script          | milkscript + fpsexec base                                                         |
-| milk-termview                     | ImageStreamIO                                                                     |
-| milk-fpsCTRL                      | milkcomputeunit, milkfps, milkprocessinfo, ImageStreamIO                          |
-| milk-procCTRL                     | milkprocessinfo, ImageStreamIO                                                    |
-| milk-streamCTRL                   | a link to milk-CTRL (opens its streams view)                                      |
-| milk-CTRL                         | milkctrl_model (milkfps, milkcomputeunit, milkprocessinfo, milkdata, ImageStreamIO) |
-| milk-fps-list/search/set/track    | milkfps                                                                           |
-| milk-fps-info                     | milkfps, ImageStreamIO, milkprocessinfo, milkdata                                 |
-| milk-fps-init/wait/log/rm/conf*/run* | milkcomputeunit                                                                |
-| milk-stream-create/link/list/rm/wait | ImageStreamIO                                                                  |
+| Target                                 | Links to                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| milk-cli                               | CLIcore                                                                             |
+| milk-script, milk-call                 | milkscript, milkprocessinfo, milkdata                                               |
+| milk-fpsexec-milk-calc                 | milkcalc + fpsexec base                                                             |
+| milk-fpsexec-milk-script               | milkscript + fpsexec base                                                           |
+| milk-termview                          | ImageStreamIO                                                                       |
+| milk-fpsCTRL                           | milkcomputeunit, milkfps, milkprocessinfo, ImageStreamIO                            |
+| milk-procCTRL                          | milkprocessinfo, ImageStreamIO                                                      |
+| milk-streamCTRL                        | a link to milk-CTRL (opens its streams view)                                        |
+| milk-CTRL                              | milkctrl_model (milkfps, milkcomputeunit, milkprocessinfo, milkdata, ImageStreamIO) |
+| milk-fps-list/search/set/track         | milkfps                                                                             |
+| milk-fps-info                          | milkfps, ImageStreamIO, milkprocessinfo, milkdata                                   |
+| milk-fps-init/wait/log/rm/conf\*/run\* | milkcomputeunit                                                                     |
+| milk-stream-create/link/list/rm/wait   | ImageStreamIO                                                                       |
 
 </details>
 
@@ -572,6 +574,6 @@ these libraries are linked instead, enabling cross-module Link-Time Optimization
 
 </details>
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

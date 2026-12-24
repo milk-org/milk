@@ -123,6 +123,6 @@ For each new `.c` file:
   to the `.h` file or a shared header.
 - **Include order**: runnable sources include `milk_runnable.h` first and never `CLIcore.h`
   ([Header Hierarchy](../../../docs/arch/programmers_guide.md#header-hierarchy)); then:
-  1. Own header (`"myfile.h"`)
-  2. Project headers (`"fps.h"`)
-  3. System headers (`<stdio.h>`, `<math.h>`)
+    1. Own header (`"myfile.h"`)
+    2. Project headers (`"fps.h"`)
+    3. System headers (`<stdio.h>`, `<math.h>`)

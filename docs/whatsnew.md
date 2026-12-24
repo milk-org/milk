@@ -150,20 +150,20 @@ ______________________________________________________________________
   use the same code.
   See [Calculator](guide/calculator.md) `#cli` `#performance`
 - **2026-11-10** — Calculator and command-line fixes.
-  - Calculator: a unit maps again, within half a second, an input stream that another process
-    deleted and created again (it kept reading the old file). `@S:name` after `if` and `elif` is
-    a stream; `L:name[...]` no longer attaches the shared stream `name`; a loop or comprehension
-    variable may be as long as any name; a string variable holds 1023 bytes (it was cut at 511)
-    and a longer literal is an error; an SVD or eigendecomposition that does not converge is an
-    error. A number in the environment of the session or the unit is no longer a name: use a
-    bash variable or a `-p` parameter.
-  - `im[mask] *= flat[mask]` was never accepted: the slicing guide now shows `im[mask] *= flat`.
-  - Command line: `milk-cli -F PATH` uses PATH (it removed the file there and used an
-    auto-named FIFO), makes a new FIFO for its user only, and refuses a path that is not a FIFO
-    of that user; a failed `@grab` shows its message in the calling shell; `@{s.dm*.xsize}` is
-    not matched against file names; `@args -h` typed at a prompt keeps the shell; a file named
-    `STOPCLI` no longer ends `milk-cli`; a command sent with another `MILK_SHM_DIR` leaves the
-    session's log in place. `#cli` `#streams`
+    - Calculator: a unit maps again, within half a second, an input stream that another process
+      deleted and created again (it kept reading the old file). `@S:name` after `if` and `elif` is
+      a stream; `L:name[...]` no longer attaches the shared stream `name`; a loop or comprehension
+      variable may be as long as any name; a string variable holds 1023 bytes (it was cut at 511)
+      and a longer literal is an error; an SVD or eigendecomposition that does not converge is an
+      error. A number in the environment of the session or the unit is no longer a name: use a
+      bash variable or a `-p` parameter.
+    - `im[mask] *= flat[mask]` was never accepted: the slicing guide now shows `im[mask] *= flat`.
+    - Command line: `milk-cli -F PATH` uses PATH (it removed the file there and used an
+      auto-named FIFO), makes a new FIFO for its user only, and refuses a path that is not a FIFO
+      of that user; a failed `@grab` shows its message in the calling shell; `@{s.dm*.xsize}` is
+      not matched against file names; `@args -h` typed at a prompt keeps the shell; a file named
+      `STOPCLI` no longer ends `milk-cli`; a command sent with another `MILK_SHM_DIR` leaves the
+      session's log in place. `#cli` `#streams`
 - **2026-11-10** — `@calc --list` prints the calculator's own function table, one line per
   function with its signature, and the operators, statements and constants; it showed a second,
   hand-written table in the words of the removed engine, without the string functions. `--json`
@@ -175,8 +175,7 @@ ______________________________________________________________________
   arguments, and `zeros` a fourth one: these are errors now (a transposed operand is `A.T`). The
   guide lists the limits of the grammar and the arguments of `roll`, `vec` and `posv` it left
   out. See [Calculator](guide/calculator.md) `#cli` `#docs`
-- **2026-11-10** — Two session fixes. The bash prompt shows a watched value (`@config prompt
-  watch`) and the session name as text: a `$(...)` in a stream keyword, an FPS value or the shell's
+- **2026-11-10** — Two session fixes. The bash prompt shows a watched value (`@config prompt watch`) and the session name as text: a `$(...)` in a stream keyword, an FPS value or the shell's
   session record ran as a command at the next prompt. The record is read only if it is a regular
   file of the user. Ctrl-C, or a shell that goes away, during a keyword the session runs itself
   (`@pipe`, `@ls`, `@assert`, `@snapshot`…) stops that keyword with status 130: it ended a session
@@ -291,58 +290,68 @@ ______________________________________________________________________
   of `@test`, `@assert`, `@waitfor` or `if` is an error with a hint (`imin(...)`, `imax(...)`), no
   longer always true. An image that cannot be assigned (`u, v = a, b` onto a stream of another size,
   or onto a variable) is an error, not "Cannot change name" and status 0. Parameters bound at a call
-  site stay out of a unit's FPS, as documented. `@session save` keeps string variables, `@config
-  sessionlog` logs again, `@session new` names the MILK_SHM_DIR of a session that runs from another
+  site stay out of a unit's FPS, as documented. `@session save` keeps string variables, `@config sessionlog` logs again, `@session new` names the MILK_SHM_DIR of a session that runs from another
   one, and session names hold at most 63 characters. `milk-cli -h` lists the options milk-cli takes.
   The guides and the help now describe calc mode, result types, the `@assert` options, every
   function, the limits, and what child scripts and sessions share `#cli` `#docs`
+
 - **2026-10-26** — An `@{…}` that holds only an integer is git's and is passed to bash as written, so
   `git checkout @{-1}` works in a milk script. `@get p.<proc>` and `@ls` read processinfo from
   MILK_PROC_DIR, where processes write it: they read MILK_SHM_DIR when MILK_PROC_DIR was `/dev/shm`,
   under `/milk/shm` or unset. A failed `@set` prints its error once, not twice `#cli`
+
 - **2026-10-26** — The calculator keeps up to four temporary images (256 MiB) when a statement ends
   and gives them to the next statements of the same shape and type, so a statement run again in a
   loop or a unit's frames allocates nothing: `zC = zA * conj(zB)` on 512×512 complex images takes
   205 µs instead of 310 µs, and on 2100×2100 images 6.1 ms instead of 20.5 ms (it faulted in a fresh
   35 MB temporary each time). `mem.listim` lists the kept images as `_tmpcalcpool<k>` `#performance`
+
 - **2026-10-26** — milk-cli, milk-script and compute units keep the memory they free for reuse: blocks
   up to 32 MiB come from the heap, which is not trimmed while less than 256 MiB of it is free. A
   buffer freed and allocated again in a loop is no longer faulted in each time: a complex calculator
   statement ran up to 2.2× slower depending on what had been allocated before. Malloc settings in
   `GLIBC_TUNABLES` take precedence (Performance Tuning §4.3) `#performance`
+
 - **2026-10-26** — Unit properties: `f.X.ok`, `f.X.errors` and `f.X.msg` give the last parameter
   check; trigger modes are read and set by name (`@set f.X.procinfo.triggermode=delay`,
   `p.X.trigmode`); `p.X.dt` and `p.X.dtmax` give the loop interval in µs. `@get --json p.X`, `@ls -l`
   and `@ls --json` show the real loop rate (they showed 0), and `@waitfor p.X` returns once the
   process has exited cleanly instead of waiting out its timeout `#cli` `#fps`
+
 - **2026-10-26** — `milk-demopipeline` is a milk script: each unit starts once the one before it has
   written a frame (`@waitfor`), with no fixed sleep, so its nine units start in under a second
   instead of 16 s. It is installed with the CLI, and the scripting guide shows the pattern `#cli`
   `#fps`
+
 - **2026-10-26** — An ON/OFF parameter that a unit declares ON is ON in the FPS that `fpsinit`
   creates; it was OFF. `streamave` (`.comp.ave`) now writes its average, and `MVMextractModes`
   normalizes its modes by default (`.option.MODENORM`, off in practice since 2026-05-30) `#fps`
+
 - **2026-10-26** — `@get --watch [T] <spec>...` shows values every T s until Ctrl-C: in place at a
   terminal, one line per refresh in a log. The scripting guide shows a parameter sweep as a loop
   with `@set --restore` and `@calc -v` `#cli`
+
 - **2026-10-26** — Shared sessions run one command at a time: a command that another shell sends
   while a long one runs waits for it, and no longer runs in a copy whose changes were lost;
   `milkcall --nowait` fails at once with `busy: <command> for N s`. History is per session: each
   line typed at a milk-cli prompt is appended to `~/.milk_history` (no exit-time rewrite drops
   other sessions' lines), the log records its session, and `@history` shows the current session's
   lines from any front-end (`--global`: all). milk-script's session is labelled as such `#cli`
+
 - **2026-10-26** — `milk-cli --session NAME` runs the commands of its REPL in session NAME, started
   if it does not run; the prompt reads `milk:NAME`, `@session leave` returns to milk-cli's own
   session, and `@history` and the REPL settings of `@config` stay milk-cli's. `@session save FILE`
   writes a session's settings, variables, command defaults and local images (FITS, in `FILE.d/`) as
   a milk script, and `@session restore FILE` runs it; the units the session started are listed, not
   started `#cli`
+
 - **2026-10-26** — Session owners and lifetimes: the shell that runs `@session new` owns the session,
   and `@session ls` lists it ORPHANED once that shell has exited. `@session new NAME --idle T` ends a
   session once it has had no command for T and no shell uses it. `@on` watchers end with the shell
   that started them, even a killed one, and no longer keep its own session alive. The file in which a
   shell records the session it uses is named after its PID and start time, so a later shell with the
   same PID no longer inherits that choice `#cli`
+
 - **2026-10-26** — Sessions: `@session` replaces `@server` (see
   [Sessions](guide/sessions.md)). `@session new NAME` starts a named session and fails if
   it runs; `@session use NAME` joins one and fails if it does not; `leave`, `who`, `ls` (with the
@@ -350,11 +359,13 @@ ______________________________________________________________________
   session: a shell whose session was ended gets a hint instead of a new, empty one. milk.bash takes
   `--session NAME` (`-s` and `--server` are gone), `@log` takes `--session`, and `@session end` from
   another shell ends a milk-cli session. `@server` and its verbs fail with the `@session` form `#cli`
+
 - **2026-10-26** — milk-cli servers start like units: `@server start` (and a shell's private server)
   reports why a server failed to start, with the end of its output, which now goes to a file next to
   its log (`@server status` names it); a crash message stays there. `@server stop` sends the
   shutdown command, then signals a server that ignores it. A server run by systemd (`Type=notify`)
   says when it is ready. `@server start --tmux` is removed, with a hint `#cli`
+
 - **2026-10-26** — Units as systemd services (optional): `share/milk/systemd/milk-unit@.service` runs
   any unit through `milk-fps-run NAME`; `systemctl start` returns once the loop runs, the status
   line shows the loop rate, and `WatchdogSec=` restarts a loop that stops iterating. Once systemd
@@ -362,164 +373,175 @@ ______________________________________________________________________
   `milk-fps-run --release NAME`. The output stays in `run.out`; the environment file is in
   `EnvironmentFile=` format; `.procinfo.cset` is skipped under systemd (`AllowedCPUs=`). See
   [systemd Services](operations/systemd.md) `#fps` `#cli`
+
 - **2026-10-25** — Units without tmux: an fpsexec binary and its FPS form a unit, whose conf and run
   processes start in the background, detached from whoever starts them:
-  - `runstart` and `confstart` return once the loop runs (status 0), with the worker's messages
-    when it fails (1), or 124 when it is not ready in time (`--timeout S`); `run` (or `--fg`) keeps
-    the loop in the terminal. Stops ask the loop to exit and wake it, then signal it.
-  - Output in `NAME.fps.d/run.out` and `conf.out`, rotated (`milk-fps-log [-f] NAME`); `run.info`
-    records how each run started and ended; the environment is the one of the shell that ran
-    `fpsinit` (`milk-fps-info --env NAME`). Processinfo is on by default (`--no-procinfo`).
-  - One state for every front-end: `stopped` `starting` `running` `stopping` `exited` `failed`
-    (`milk-fps-list`, `@get f.NAME.status`, `@waitfor f.NAME running`, fpsCTRL, milk-CTRL).
-  - fpsCTRL and milk-CTRL start and stop units without freezing and show their output (`Ctrl+a`,
-    the OUTPUT sub-tab); `@set f.NAME.run=start|stop`, `f.NAME.run.out`.
-  - SIGTERM ends a loop; a crash records `CRASHED` in processinfo and ends the process.
-  - Removed, with a hint: `-tmux`, the tmux API, milk-cli's `_CONFSTART_` … `_TMUXSTOP_`
-    arguments, fpsCTRL `-f`/`-s`, `T` and `Ctrl+t`, `milk-fpsinit`, `milk-fpsmkcmd`,
-    `milk-fpslist-addentry`, `tmuxsessionname`, `tmuxkillall`; `p.X.tmux` is `p.X.unit`. An FPS
-    made by milk-cli is a parameter set, not a unit.
-  - `milk-streamFITSlog` runs its logger as a unit (`milk-fpsexec-mem-streamFITSlog`). See
-    [FPS](guide/fps.md) and [Unit Lifecycle](arch/unit_lifecycle.md) `#fps` `#cli` `#refactor`
+
+    - `runstart` and `confstart` return once the loop runs (status 0), with the worker's messages
+      when it fails (1), or 124 when it is not ready in time (`--timeout S`); `run` (or `--fg`) keeps
+      the loop in the terminal. Stops ask the loop to exit and wake it, then signal it.
+    - Output in `NAME.fps.d/run.out` and `conf.out`, rotated (`milk-fps-log [-f] NAME`); `run.info`
+      records how each run started and ended; the environment is the one of the shell that ran
+      `fpsinit` (`milk-fps-info --env NAME`). Processinfo is on by default (`--no-procinfo`).
+    - One state for every front-end: `stopped` `starting` `running` `stopping` `exited` `failed`
+      (`milk-fps-list`, `@get f.NAME.status`, `@waitfor f.NAME running`, fpsCTRL, milk-CTRL).
+    - fpsCTRL and milk-CTRL start and stop units without freezing and show their output (`Ctrl+a`,
+      the OUTPUT sub-tab); `@set f.NAME.run=start|stop`, `f.NAME.run.out`.
+    - SIGTERM ends a loop; a crash records `CRASHED` in processinfo and ends the process.
+    - Removed, with a hint: `-tmux`, the tmux API, milk-cli's `_CONFSTART_` … `_TMUXSTOP_`
+      arguments, fpsCTRL `-f`/`-s`, `T` and `Ctrl+t`, `milk-fpsinit`, `milk-fpsmkcmd`,
+      `milk-fpslist-addentry`, `tmuxsessionname`, `tmuxkillall`; `p.X.tmux` is `p.X.unit`. An FPS
+      made by milk-cli is a parameter set, not a unit.
+    - `milk-streamFITSlog` runs its logger as a unit (`milk-fpsexec-mem-streamFITSlog`). See
+      [FPS](guide/fps.md) and [Unit Lifecycle](arch/unit_lifecycle.md) `#fps` `#cli` `#refactor`
+
 - **2026-10-25** — The FPS sequencer is removed: `milk-seq`, `milk-seq-help`, the `milksequencer`
   module (`seq.*`, `USE_SEQ`), the `q.`/`fpsseq.` entity namespace and fpsCTRL's scheduler screen.
   Queued workflows are milk scripts; the old commands and `q.` lookups fail with a hint. See
   [From milk-seq](guide/scripting.md#from-milk-seq) `#cli` `#fps` `#refactor`
+
 - **2026-10-25** — User-compiled C extensions for `milk.calc` / `@calc` (`milk_calc_ext.h`) and
   single-command `MILK_RUNNABLE` compilation (`milk-cc`):
-  - **Tier 1a (`MILK_CALC_REG_BLK`, `MILK_CALC_REG_BLK2`)**: 1D SIMD block kernels fused directly
-    into the L1 cache tile loop (`FUSE_BLK = 1024`) with typed parameter structs (`MILK_CALC_PARAMS`).
-  - **Tier 1b (`MILK_CALC_REG_STENCIL`)**: 2D $(2R+1)\times(2R+1)$ row-strip stencil kernels
-    ($R \in \{1, 2, 3\}$) receiving pre-clamped row pointers of length $N + 2R$.
-  - **Tier 1c (`MILK_CALC_REG_IMG`)**: Single-function whole-image kernels (`IMAGE *out`,
-    `const IMAGE *in`, `const struct par *P`) that compose inside fused expressions.
-  - **Tier 2 (`MILK_CALC_OP_DECLARE`, `MILK_CALC_REG_OP`)**: Stateful multi-input / multi-output
-    operators (`init` / `exec` / `free`) with named image and scalar ports, custom output dimensions
-    (`milk_op_set_out_shape`), CONF-time re-initialization on shape or non-`WRITERUN` parameter
-    changes, and automatic FPS exposure of scalar output ports (`FPFLAG_DEFAULT_OUTPUT`).
-  - **Auto-compiler & FPS binding (`-l <file.c|file.so>`)**: Both `@calc` and
-    `milk-fpsexec-milk-calc` accept `-l` / `--lib` (stored in `.unit.libs`), auto-compiling `.c`
-    sources into `${TMPDIR:-/tmp}/milk-calc-cache-<uid>/ext_<hash>.so`. Unbound C parameters are
-    exposed in FPS under `.<func>.<param>` (or `.<label>.<param>` for `func:label(...)`), while
-    call-site bound arguments (`th = 3 * rms`) stay internal to the `.calc` program.
-  - **Tier 3 (`milk-cc`)**: Single-command compiler driver that builds standalone `MILK_RUNNABLE`
-    `.c` files into `<prefix>-fpsexec-<id>` executables (or Tier 1/2 `.c` files into `.so`
-    plugins) without CMake boilerplate. See
-    [Bringing Your Own Compiled C Code](guide/calc_c_extensions.md)
-    `#cli` `#fps` `#api` `#performance`
+
+    - **Tier 1a (`MILK_CALC_REG_BLK`, `MILK_CALC_REG_BLK2`)**: 1D SIMD block kernels fused directly
+      into the L1 cache tile loop (`FUSE_BLK = 1024`) with typed parameter structs (`MILK_CALC_PARAMS`).
+    - **Tier 1b (`MILK_CALC_REG_STENCIL`)**: 2D $(2R+1)\times(2R+1)$ row-strip stencil kernels
+      ($R \in \{1, 2, 3\}$) receiving pre-clamped row pointers of length $N + 2R$.
+    - **Tier 1c (`MILK_CALC_REG_IMG`)**: Single-function whole-image kernels (`IMAGE *out`,
+      `const IMAGE *in`, `const struct par *P`) that compose inside fused expressions.
+    - **Tier 2 (`MILK_CALC_OP_DECLARE`, `MILK_CALC_REG_OP`)**: Stateful multi-input / multi-output
+      operators (`init` / `exec` / `free`) with named image and scalar ports, custom output dimensions
+      (`milk_op_set_out_shape`), CONF-time re-initialization on shape or non-`WRITERUN` parameter
+      changes, and automatic FPS exposure of scalar output ports (`FPFLAG_DEFAULT_OUTPUT`).
+    - **Auto-compiler & FPS binding (`-l <file.c|file.so>`)**: Both `@calc` and
+      `milk-fpsexec-milk-calc` accept `-l` / `--lib` (stored in `.unit.libs`), auto-compiling `.c`
+      sources into `${TMPDIR:-/tmp}/milk-calc-cache-<uid>/ext_<hash>.so`. Unbound C parameters are
+      exposed in FPS under `.<func>.<param>` (or `.<label>.<param>` for `func:label(...)`), while
+      call-site bound arguments (`th = 3 * rms`) stay internal to the `.calc` program.
+    - **Tier 3 (`milk-cc`)**: Single-command compiler driver that builds standalone `MILK_RUNNABLE`
+      `.c` files into `<prefix>-fpsexec-<id>` executables (or Tier 1/2 `.c` files into `.so`
+      plugins) without CMake boilerplate. See
+      [Bringing Your Own Compiled C Code](guide/calc_c_extensions.md)
+      `#cli` `#fps` `#api` `#performance`
 
 - **2026-10-23** — Synchronised input reads and a round of small fixes:
-  - Every stream a kept statement reads is covered by a torn-frame guard: a pass is re-run when an
-    input's counter moved under it or a writer started a frame during it (at most three passes),
-    and a writer caught mid-frame is given 100 µs to finish; `_torn` counts both in a unit.
-  - `imin`, `imax` and the axis forms skip NaN pixels (NaN only when every pixel is NaN) on every
-    path; before, a NaN first pixel gave NaN for small images and the finite extreme for large.
-  - A kept scalar statement types its variable as the interactive calculator does (`n = icount(a) + 1`
-    stays `int`; comparisons are `int`; `/` and functions give `float`), and checks the identity of
-    the variables it reads by name, not only by slot.
-  - `@grab`, `@waitany` and a second `@waitfor` on the same stream take semaphore slots of their own
-    instead of sharing the pinned waiter's; a `@waitfor` that finds all 64 stream mappings pinned
-    reports it instead of "absent"; `s.<im>.stats` adds a `torn` flag and the attempts back off 20 µs.
-  - Piped `milk-cli` input logs every line to the history (one flush per batch), and an open
-    construct holds a batch back only in bash mode (`@calc` lines are not bash).
-  - `randn` images no longer depend on the block size they were generated with; rows wider than
-    2^31 pixels no longer overflow the coordinate kernels.
-  - `milk-cli` and `milk-script` set `MILK_INSTALLDIR` from their own path when it is unset, so the
-    modules they load, the `milk.bash` their bash co-process sources and the units they launch come
-    from the install the binary belongs to, whatever `PATH` holds (the tests' `milk-cli` helpers use the
-    install under test too)
-    `#cli` `#fps` `#performance`
+
+    - Every stream a kept statement reads is covered by a torn-frame guard: a pass is re-run when an
+      input's counter moved under it or a writer started a frame during it (at most three passes),
+      and a writer caught mid-frame is given 100 µs to finish; `_torn` counts both in a unit.
+    - `imin`, `imax` and the axis forms skip NaN pixels (NaN only when every pixel is NaN) on every
+      path; before, a NaN first pixel gave NaN for small images and the finite extreme for large.
+    - A kept scalar statement types its variable as the interactive calculator does (`n = icount(a) + 1`
+      stays `int`; comparisons are `int`; `/` and functions give `float`), and checks the identity of
+      the variables it reads by name, not only by slot.
+    - `@grab`, `@waitany` and a second `@waitfor` on the same stream take semaphore slots of their own
+      instead of sharing the pinned waiter's; a `@waitfor` that finds all 64 stream mappings pinned
+      reports it instead of "absent"; `s.<im>.stats` adds a `torn` flag and the attempts back off 20 µs.
+    - Piped `milk-cli` input logs every line to the history (one flush per batch), and an open
+      construct holds a batch back only in bash mode (`@calc` lines are not bash).
+    - `randn` images no longer depend on the block size they were generated with; rows wider than
+      2^31 pixels no longer overflow the coordinate kernels.
+    - `milk-cli` and `milk-script` set `MILK_INSTALLDIR` from their own path when it is unset, so the
+      modules they load, the `milk.bash` their bash co-process sources and the units they launch come
+      from the install the binary belongs to, whatever `PATH` holds (the tests' `milk-cli` helpers use the
+      install under test too)
+      `#cli` `#fps` `#performance`
 
 - **2026-10-23** — The unit program language: conditionals, frame metadata, history, outputs:
-  - `if <scalar>: <statement>` (the condition kept as a scalar program), `skip` (end the tick),
-    `post(name)` (post an output this tick without writing it).
-  - `_cnt0`, `_ts`, `_missed`: the trigger frame's counter, write time and skipped frames, next to
-    `_n`, `_t`, `_dt`.
-  - `hist(s, N)` declares the ring stream `s_hist` of the last N frames of `s`, filled after each
-    tick; `prev(s[, k])` reads frame n-k of it (`diff = cam - prev(cam)`, `bg = imean(cam_hist, 2)`).
-  - `zeros(nx[, ny[, nz]])` creates an output with an explicit shape (cast for the type)
-    `#cli` `#fps`
+
+    - `if <scalar>: <statement>` (the condition kept as a scalar program), `skip` (end the tick),
+      `post(name)` (post an output this tick without writing it).
+    - `_cnt0`, `_ts`, `_missed`: the trigger frame's counter, write time and skipped frames, next to
+      `_n`, `_t`, `_dt`.
+    - `hist(s, N)` declares the ring stream `s_hist` of the last N frames of `s`, filled after each
+      tick; `prev(s[, k])` reads frame n-k of it (`diff = cam - prev(cam)`, `bg = imean(cam_hist, 2)`).
+    - `zeros(nx[, ny[, nz]])` creates an output with an explicit shape (cast for the type)
+      `#cli` `#fps`
 
 - **2026-10-23** — Fused views: slices, broadcasting and axis reductions in one pass:
-  - A slice operand (`a[0:63,:]`, `cube[:,:,k]`, `a[::2,-*]`) is read through a view of its image,
-    no copy; an operand with extent 1 on an axis is broadcast (`a - row - col`, `cube - dark`); a
-    sliced left-hand side (`out[0:63,:] = …`, `hist[:,:,_n % 8] = cam`) is written through a view;
-    the axis forms of `itot imean imin imax istd ivar norm asum` are computed before the pixel loop
-    and read as operands (`out = cam - imean(cam, 1)`). All of these are kept in `milk.calc`
-    units; bounds with variables are resolved at each run.
-  - Measured on a self-triggered unit at 128²: a sliced destination 12.8 → 2.3 µs per tick, a
-    row-mean subtraction 75.6 → 7.4 µs. Results match the per-operator path bit for bit.
-  - Unchanged: binned slices, `imedian`/`perc`, complex images and one-pixel slices (scalars) take
-    the per-operator path; the parity test forces it with a bin-1 slice (`im[::1b]`)
-    `#cli` `#performance`
+
+    - A slice operand (`a[0:63,:]`, `cube[:,:,k]`, `a[::2,-*]`) is read through a view of its image,
+      no copy; an operand with extent 1 on an axis is broadcast (`a - row - col`, `cube - dark`); a
+      sliced left-hand side (`out[0:63,:] = …`, `hist[:,:,_n % 8] = cam`) is written through a view;
+      the axis forms of `itot imean imin imax istd ivar norm asum` are computed before the pixel loop
+      and read as operands (`out = cam - imean(cam, 1)`). All of these are kept in `milk.calc`
+      units; bounds with variables are resolved at each run.
+    - Measured on a self-triggered unit at 128²: a sliced destination 12.8 → 2.3 µs per tick, a
+      row-mean subtraction 75.6 → 7.4 µs. Results match the per-operator path bit for bit.
+    - Unchanged: binned slices, `imedian`/`perc`, complex images and one-pixel slices (scalars) take
+      the per-operator path; the parity test forces it with a bin-1 slice (`im[::1b]`)
+      `#cli` `#performance`
 
 - **2026-10-23** — Compute-unit performance round:
-  - `.procinfo.NBthread` defaults to 0: the OpenMP team policy sizes threads from the image and
-    the cores the unit may run on (a positive value caps it); OpenBLAS's pool is sized the same way
-    at every BLAS call (`matmul`, `ger`, `syrk`, `symv`), so it no longer spawns one thread per
-    logical CPU.
-  - `-loopd` delay triggers tick on an absolute `clock_nanosleep` deadline with 1 µs timer slack:
-    periods of a few tens of µs instead of a 60 µs floor.
-  - Per-tick costs: FPS bindings are copied only when their `value_cnt` moved, a stream parameter
-    is looked up only when it changes, the output post caches `getpid()`, and the kept-program
-    checks that scan the image table run on the coarse-clock cadence, not every tick.
-  - `p.<unit>.loopfreq`, `dt_median_ns`, `exectime` are computed from the timing ring by the reader
-    (they read 0 before), plus `dt_max_ns`, `exec_max` and `jitter`.
-  - `python/tests/perf/unit_tick_bench.py` measures self-triggered units; `test_unit_tick_ceilings`
-    asserts the loop floor, a 128² kept statement and a 1024² statement under the policy
-    `#cli` `#fps` `#performance`
+
+    - `.procinfo.NBthread` defaults to 0: the OpenMP team policy sizes threads from the image and
+      the cores the unit may run on (a positive value caps it); OpenBLAS's pool is sized the same way
+      at every BLAS call (`matmul`, `ger`, `syrk`, `symv`), so it no longer spawns one thread per
+      logical CPU.
+    - `-loopd` delay triggers tick on an absolute `clock_nanosleep` deadline with 1 µs timer slack:
+      periods of a few tens of µs instead of a 60 µs floor.
+    - Per-tick costs: FPS bindings are copied only when their `value_cnt` moved, a stream parameter
+      is looked up only when it changes, the output post caches `getpid()`, and the kept-program
+      checks that scan the image table run on the coarse-clock cadence, not every tick.
+    - `p.<unit>.loopfreq`, `dt_median_ns`, `exectime` are computed from the timing ring by the reader
+      (they read 0 before), plus `dt_max_ns`, `exec_max` and `jitter`.
+    - `python/tests/perf/unit_tick_bench.py` measures self-triggered units; `test_unit_tick_ceilings`
+      asserts the loop floor, a 128² kept statement and a 1024² statement under the policy
+      `#cli` `#fps` `#performance`
 
 - **2026-10-23** — Review fixes for compute units, the calculator and the client:
-  - **Threads and affinity:** `milk_omp_team_size()` no longer changes the calling thread's CPU
-    affinity (a unit launched under `taskset` keeps its mask), `OMP_NUM_THREADS` lowers the team
-    but never widens it past the physical cores, forked `--async`/`@replay` children never build an
-    OpenMP team, and `.procinfo.taskset` defaults to empty instead of `1-127`.
-  - **Units:** no more `sched_setscheduler` attempt at RT priority 0 on every start (`RTprio`
-    defaults to -1); an `@set` landing while a tick computes is no longer overwritten by the loop's
-    write-back; a trigger stream re-created by its owner is remapped at the next timeout and a dead
-    owner is reported (`p.<unit>.timeouts`, `p.<unit>.hz`); an output written by several statements
-    is posted once per frame.
-  - **Calculator:** `im /= image` reports a zero divisor again (the fused path had started to write
-    `inf`); a rejected scalar divisor no longer posts an unchanged frame; a cached statement that
-    fails is reported once.
-  - **Client and server:** `@grab` re-checks its cube every frame whatever the input; `@waitfor`
-    pins and unpins under the server command lock; a waiter's semaphore slot is released as soon as
-    the wait ends, so idle shells do not exhaust a stream's slots; the shm-cache and stats mutexes
-    survive `fork()`; milk-cli caps its stdin drain at 1 MiB so a fast producer's lines still run.
-  - **Build and tests:** `-mno-recip` on the whole `COREMOD_arith` and `libmilkscript` targets (the
-    shared inline kernels agree between entry paths); `perf_ceilings_test.py` picks an allowed CPU,
-    uses a relative float32 parity tolerance, and `MILK_PERF_TESTS=0` skips the timing tests;
-    regression tests guard each fix `#cli` `#fps` `#performance`
+
+    - **Threads and affinity:** `milk_omp_team_size()` no longer changes the calling thread's CPU
+      affinity (a unit launched under `taskset` keeps its mask), `OMP_NUM_THREADS` lowers the team
+      but never widens it past the physical cores, forked `--async`/`@replay` children never build an
+      OpenMP team, and `.procinfo.taskset` defaults to empty instead of `1-127`.
+    - **Units:** no more `sched_setscheduler` attempt at RT priority 0 on every start (`RTprio`
+      defaults to -1); an `@set` landing while a tick computes is no longer overwritten by the loop's
+      write-back; a trigger stream re-created by its owner is remapped at the next timeout and a dead
+      owner is reported (`p.<unit>.timeouts`, `p.<unit>.hz`); an output written by several statements
+      is posted once per frame.
+    - **Calculator:** `im /= image` reports a zero divisor again (the fused path had started to write
+      `inf`); a rejected scalar divisor no longer posts an unchanged frame; a cached statement that
+      fails is reported once.
+    - **Client and server:** `@grab` re-checks its cube every frame whatever the input; `@waitfor`
+      pins and unpins under the server command lock; a waiter's semaphore slot is released as soon as
+      the wait ends, so idle shells do not exhaust a stream's slots; the shm-cache and stats mutexes
+      survive `fork()`; milk-cli caps its stdin drain at 1 MiB so a fast producer's lines still run.
+    - **Build and tests:** `-mno-recip` on the whole `COREMOD_arith` and `libmilkscript` targets (the
+      shared inline kernels agree between entry paths); `perf_ceilings_test.py` picks an allowed CPU,
+      uses a relative float32 parity tolerance, and `MILK_PERF_TESTS=0` skips the timing tests;
+      regression tests guard each fix `#cli` `#fps` `#performance`
 
 - **2026-10-23** — Calculator, linear algebra, and `COREMOD_arith` kernel consolidation:
-  - **Shared arithmetic & reduction kernels (`COREMOD_arith`):** unified complex arithmetic
-    (`im_complex.c`), coordinate and counter-based hash PRNG generators (`image_generate.{c,h}`),
-    general-datatype/masked/axis reductions (`image_stats.{c,h}`), and matrix/BLAS kernels
-    (`image_linalg.{c,h}`) across the calculator, `image_gen`, `image_basic`, and `linalgebra`,
-    retiring ~4,900 lines of duplicate legacy loops. `mkrandomim` now uses the parallel counter
-    hash PRNG (Gaussian sum-of-6-uniforms approximation bounded near $\pm 4.2\sigma$).
-  - **Fused calculator & math library:** element-wise fused programs run in native `float32` when
-    all inputs/outputs are `FLOAT` (doubling SIMD width) and `double` otherwise; reductions
-    (`itot`, `imean`, `istd`/`irms`, `ivar`, `imin`, `imax`, `icount`, `asum`, `norm`, `dot`)
-    fuse map+reduce in L1 blocks via Chan's recurrence without temporary images; `where()`,
-    image `?:`, `&&`, `||`, coordinates (`ix`, `iy`, `ir`, `itheta`), and counter RNG (`urand`,
-    `randn`) fuse in one pass; 25 scalar/image math functions (`cbrt`, `hypot`, `exp2`, `expm1`,
-    `log2`, `log10`, `log1p`, `sinh`, `cosh`, `tanh`, `erf`, `erfc`, `clamp`, explicit casts
-    `f32`..`i64`).
-  - **Linear algebra & solvers:** BLAS level 1–3 (`dot`, `asum`, `nrm2`, `axpy`, `scal`, `gemv`,
-    `symv`, `ger`, `matmul`/`gemm`, `syrk`, `trsv`, `trsm`) with algebraic `C = a*matmul(A,B)+b*C`
-    lowering to a single `gemm` call, plus `gesv`, `posv`, `gels`, `solve`, `inv`, and SVD `pinv`
-    with LAPACKE fast paths; `USE_OPENBLAS` and `USE_LAPACKE` now default to `ON` when detected via
-    `pkg-config`.
-  - **Compute units, IPC & front-end:** `milk-fpsexec-milk-calc` (`milk.calc`) and
-    `milk-fpsexec-milk-script` (`milk.script`) standalone units with `.unit.*` parameters,
-    `name=value` CLI arguments, and kept compilation for `/=`, scalar reductions, and scalar
-    variable expressions; 32-entry LRU compiled statement cache for `@calc`; size-aware physical-core
-    OpenMP team policy (`milk_omp_team_size`, `MILK_CALC_THREADS`); pinned stream mappings and
-    reused semaphore slots in `@waitfor`; SIMD-accelerated `s.<im>.*` pixel stats with torn-frame
-    guard and per-`(ino, cnt0)` caching; lock-free `@grab` frame copying with `.kw.DROPPED` (and
-    `.k.<KEY>` keyword shorthand); batched non-TTY piped stdin in `milk-cli` (58.8 → ~2 µs/line)
-    `#cli` `#performance` `#api` `#refactor`
+
+    - **Shared arithmetic & reduction kernels (`COREMOD_arith`):** unified complex arithmetic
+      (`im_complex.c`), coordinate and counter-based hash PRNG generators (`image_generate.{c,h}`),
+      general-datatype/masked/axis reductions (`image_stats.{c,h}`), and matrix/BLAS kernels
+      (`image_linalg.{c,h}`) across the calculator, `image_gen`, `image_basic`, and `linalgebra`,
+      retiring ~4,900 lines of duplicate legacy loops. `mkrandomim` now uses the parallel counter
+      hash PRNG (Gaussian sum-of-6-uniforms approximation bounded near $\pm 4.2\sigma$).
+    - **Fused calculator & math library:** element-wise fused programs run in native `float32` when
+      all inputs/outputs are `FLOAT` (doubling SIMD width) and `double` otherwise; reductions
+      (`itot`, `imean`, `istd`/`irms`, `ivar`, `imin`, `imax`, `icount`, `asum`, `norm`, `dot`)
+      fuse map+reduce in L1 blocks via Chan's recurrence without temporary images; `where()`,
+      image `?:`, `&&`, `||`, coordinates (`ix`, `iy`, `ir`, `itheta`), and counter RNG (`urand`,
+      `randn`) fuse in one pass; 25 scalar/image math functions (`cbrt`, `hypot`, `exp2`, `expm1`,
+      `log2`, `log10`, `log1p`, `sinh`, `cosh`, `tanh`, `erf`, `erfc`, `clamp`, explicit casts
+      `f32`..`i64`).
+    - **Linear algebra & solvers:** BLAS level 1–3 (`dot`, `asum`, `nrm2`, `axpy`, `scal`, `gemv`,
+      `symv`, `ger`, `matmul`/`gemm`, `syrk`, `trsv`, `trsm`) with algebraic `C = a*matmul(A,B)+b*C`
+      lowering to a single `gemm` call, plus `gesv`, `posv`, `gels`, `solve`, `inv`, and SVD `pinv`
+      with LAPACKE fast paths; `USE_OPENBLAS` and `USE_LAPACKE` now default to `ON` when detected via
+      `pkg-config`.
+    - **Compute units, IPC & front-end:** `milk-fpsexec-milk-calc` (`milk.calc`) and
+      `milk-fpsexec-milk-script` (`milk.script`) standalone units with `.unit.*` parameters,
+      `name=value` CLI arguments, and kept compilation for `/=`, scalar reductions, and scalar
+      variable expressions; 32-entry LRU compiled statement cache for `@calc`; size-aware physical-core
+      OpenMP team policy (`milk_omp_team_size`, `MILK_CALC_THREADS`); pinned stream mappings and
+      reused semaphore slots in `@waitfor`; SIMD-accelerated `s.<im>.*` pixel stats with torn-frame
+      guard and per-`(ino, cnt0)` caching; lock-free `@grab` frame copying with `.kw.DROPPED` (and
+      `.k.<KEY>` keyword shorthand); batched non-TTY piped stdin in `milk-cli` (58.8 → ~2 µs/line)
+      `#cli` `#performance` `#api` `#refactor`
 
 - **2026-10-21** — The `cacao` modules (`AOloopControl*`, `computeCalib`, `pyramidWFStools`) migrated to `MILK_RUNNABLE`: each module has one registry and one header, the `cacao-fpsexec-*` executables are generated from `EXPORT_FPSEXEC`, and the `modalstatsTUI` sources are parked in `AOloopControl/tui/` `#api` `#build` `#refactor`
 
@@ -588,25 +610,26 @@ ______________________________________________________________________
   down to a few µs (`@calc` 92→4 µs, `@get` ~6 µs). See the migration table below and
   [Scripting](guide/scripting.md) `#cli` `#performance` `#docs`
 
-  | Old form                                     | Now                                                       |
-  | -------------------------------------------- | --------------------------------------------------------- |
-  | `listim`, `mk2Dim im 8 8`                    | `mem.listim`, `@mk2Dim im 8 8` (bare names need `@`)      |
-  | `?`, `m?`, `cmd? x`, `synhl off`             | `@?`, `@m?`, `@cmd? x`, `@config synhl off`                      |
-  | `a = 2 + 3`, `im = im * 2`                   | `@ a = 2 + 3`, `@calc "im = im * 2"`                      |
-  | `s.cam.xsize` as a command                   | `@get s.cam.xsize`                                        |
-  | `${s.cam.xsize}`, `${@s.cam.xsize}`          | `@s.cam.xsize` (also inside `"..."`)                      |
-  | `waitfor_stream cam 10`, `waitfor_fps ...`   | `@waitfor s.cam 10`, `@waitfor f.loop.status=RUN`        |
-  | `wait_any ...`                               | `@waitany s.a s.b -t 1`                                   |
-  | `on_update cam { ... }`, `trap 'c' STREAM:x` | `@on s.cam 'cmd'`                                         |
-  | `watch 1000 mem.listim`                      | `while :; do mem.listim; milksleep 1; done`               |
-  | `vars`, `savescript`, `!cmd`, `!!`           | `declare -p`; removed; run `cmd` directly                 |
-  | `loc.` namespace                             | `l.` or `local.`                                          |
-  | `strlen(foo)` with an unknown `foo`          | an error now; quote strings: `strlen("foo")`              |
+    | Old form                                     | Now                                                  |
+    | -------------------------------------------- | ---------------------------------------------------- |
+    | `listim`, `mk2Dim im 8 8`                    | `mem.listim`, `@mk2Dim im 8 8` (bare names need `@`) |
+    | `?`, `m?`, `cmd? x`, `synhl off`             | `@?`, `@m?`, `@cmd? x`, `@config synhl off`          |
+    | `a = 2 + 3`, `im = im * 2`                   | `@ a = 2 + 3`, `@calc "im = im * 2"`                 |
+    | `s.cam.xsize` as a command                   | `@get s.cam.xsize`                                   |
+    | `${s.cam.xsize}`, `${@s.cam.xsize}`          | `@s.cam.xsize` (also inside `"..."`)                 |
+    | `waitfor_stream cam 10`, `waitfor_fps ...`   | `@waitfor s.cam 10`, `@waitfor f.loop.status=RUN`    |
+    | `wait_any ...`                               | `@waitany s.a s.b -t 1`                              |
+    | `on_update cam { ... }`, `trap 'c' STREAM:x` | `@on s.cam 'cmd'`                                    |
+    | `watch 1000 mem.listim`                      | `while :; do mem.listim; milksleep 1; done`          |
+    | `vars`, `savescript`, `!cmd`, `!!`           | `declare -p`; removed; run `cmd` directly            |
+    | `loc.` namespace                             | `l.` or `local.`                                     |
+    | `strlen(foo)` with an unknown `foo`          | an error now; quote strings: `strlen("foo")`         |
 
 - **2026-10-15** — The macro-based "V2 8-section" compute unit framework is removed
   (`FPS_MAIN_STANDALONE_V2`, `INSERT_STD_PROCINFO_COMPUTEFUNC_*`, `CLIADDCMD_*`,
   `add_milk_standalone` / `add_cacao_standalone*`, `MILK_MODULE`/`init_module_CLI`): every compute
   unit is a `MILK_RUNNABLE`, built by `milk_add_runnable_module()` `#api` `#build` `#refactor`
+
 - **2026-10-15** — Enhanced `milk.bash` & `milk-cli`: zero-subshell `-v`/`-a`/`-A` variable & array
   bindings, `/dev/shm` entity globbing & `--json` export, globbed/multi-assignment `@set`,
   `@snapshot`/`@diff`/`@restore` state management, `@assert` expression & stream/loop health
@@ -614,24 +637,31 @@ ______________________________________________________________________
   completion & `@hc --sig`, throttled/multi-target `@on` watchers, single-RPC `@pipe` & `@pipe`
   execution, and `@grab --fits/--timestamps` + `@replay` stream playback `#cli` `#streams` `#fps`
   `#performance`
+
 - **2026-10-14** — First-class GNU Bash integration (`source milk.bash`, `libmilkbash.so` loadable
   builtins, in-process `milk-cli` bash co-process, `@`-sigil command namespace, `@server`
   multi-server lifecycle/tmux management, `@log` `/dev/shm` command & output ring buffer,
   `@calc` / `@test` / `@waitfor` / `@grab` / `@defer`, and `@T<type>:` stream datatype
   modifiers) `#cli` `#streams` `#fps`
+
 - **2026-10-14** — `milk_module_example` migrated to `MILK_RUNNABLE`: the template units `imsum1`,
   `imsum2`, `streamupdate`, `streamprocess` and `fpscli` are listed in one module registry, and the
   template executables are generated from `EXPORT_FPSEXEC` `#api` `#build` `#docs`
+
 - **2026-10-14** — `linalgebra` migrated to `MILK_RUNNABLE`: its CLI commands are listed in one module registry, mandated (CUDA, MAGMA, LAPACKE) units are weak, and the 11 executables are generated from `EXPORT_FPSEXEC` `#api` `#build`
+
 - **2026-10-11** — New `libcomputeunit` engine library holds the FPS runtime (standalone `main`, tmux,
   conf/run, bindings, standalone macros); `libfps` is reduced to the FPS struct and no longer
   depends on `USE_CLI`. `fpsCTRL` and `procCTRL` move to `src/tui/`, and the CLI wrapper now lives in
   `libmilkscript`. Include `computeunit.h` instead of `fps.h` for the runtime API
   `#build` `#api` `#refactor` `#fps`
+
 - **2026-10-09** — `MILK_RUNNABLE` descriptors: several CLI commands / fpsexecs per file, sources compiled
   once, generated `main()` stubs via `EXPORT_FPSEXEC` (test module `runnabletest`) `#api` `#build`
+
 - **2026-10-07** — Unified module `CMakeLists.txt` template, `milk_link_module()` for static-LTO standalones, and
   `INSERT_STD_CLIREGISTERFUNC_NAMED` for CLI registration `#build` `#api`
+
 - **2026-10-06** — Reorganized `docs/` into topic subfolders
   (`quickstart/`, `guide/`, `developer/`, `arch/`, `operations/`,
   `maintenance/`) matching the site navigation `#docs`

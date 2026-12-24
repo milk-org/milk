@@ -28,18 +28,18 @@ nvim examples/demo.milk
 
 ## What Gets Highlighted
 
-| Syntax          | Color Group         | Example                         |
-| --------------- | ------------------- | ------------------------------- |
-| Flow control    | `@keyword`          | `if`, `for`, `while`, `fi`      |
-| Shell builtins  | `@function.builtin` | `echo`, `export`, `source`      |
-| milk commands   | `@function.macro`   | `@calc`, `@waitfor`, `milksleep` |
-| Module commands | `@function.call`    | `mem.listim` (`@function.builtin` with `modules.scm`) |
-| Entity paths    | `@property`         | `@s.cam.xsize`, `@f.${LOOP}.gain` |
-| Calculator      | `@punctuation.special` | `@{imean(cam)}`, `@ x = 2 * 21` |
-| Variables       | `@variable.builtin` | `$VAR`, `${VAR}`                |
-| Strings         | `@string`           | `"hello"`, `'literal'`          |
-| Numbers         | `@number`           | `42`, `3.14`                    |
-| Comments        | `@comment`          | `# comment`                     |
+| Syntax          | Color Group            | Example                                               |
+| --------------- | ---------------------- | ----------------------------------------------------- |
+| Flow control    | `@keyword`             | `if`, `for`, `while`, `fi`                            |
+| Shell builtins  | `@function.builtin`    | `echo`, `export`, `source`                            |
+| milk commands   | `@function.macro`      | `@calc`, `@waitfor`, `milksleep`                      |
+| Module commands | `@function.call`       | `mem.listim` (`@function.builtin` with `modules.scm`) |
+| Entity paths    | `@property`            | `@s.cam.xsize`, `@f.${LOOP}.gain`                     |
+| Calculator      | `@punctuation.special` | `@{imean(cam)}`, `@ x = 2 * 21`                       |
+| Variables       | `@variable.builtin`    | `$VAR`, `${VAR}`                                      |
+| Strings         | `@string`              | `"hello"`, `'literal'`                                |
+| Numbers         | `@number`              | `42`, `3.14`                                          |
+| Comments        | `@comment`             | `# comment`                                           |
 
 Heredocs are not parsed (they need an external scanner).
 

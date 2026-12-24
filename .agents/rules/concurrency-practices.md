@@ -1,6 +1,5 @@
 ---
-description: Thread safety and concurrency patterns
-  for multi-process shared memory code.
+description: Thread safety and concurrency patterns for multi-process shared memory code.
 ---
 
 # Concurrency Practices
@@ -48,9 +47,9 @@ CPU cores.
 
 - **Required** for signal handler flags — use
   `volatile sig_atomic_t` (POSIX mandate):
-  ```c
-  static volatile sig_atomic_t got_sigint = 0;
-  ```
+    ```c
+    static volatile sig_atomic_t got_sigint = 0;
+    ```
 - **Acceptable** on single-word SHM status fields
   that are polled in a spin loop, where a brief
   stale value is harmless (e.g.,

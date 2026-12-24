@@ -1,7 +1,5 @@
 ---
-description: Unified help message format, flags,
-  color palette, and section ordering for all
-  milk/cacao executables.
+description: Unified help message format, flags, color palette, and section ordering for all milk/cacao executables.
 ---
 
 # Help Message Standard
@@ -98,10 +96,10 @@ _(optional)_ may be omitted when not applicable.
    and a short description in normal text. For shell
    scripts using `milk-argparse`, populate the
    `MSseealso` array:
-   ```bash
-   MSseealso+=( "milk-shmimlog:log image stream to disk" )
-   MSseealso+=( "milk-streamFITSlog:log stream as FITS" )
-   ```
+    ```bash
+    MSseealso+=( "milk-shmimlog:log image stream to disk" )
+    MSseealso+=( "milk-streamFITSlog:log stream as FITS" )
+    ```
 7. **Line length**: help output ≤ 80 columns when
    practical.
 

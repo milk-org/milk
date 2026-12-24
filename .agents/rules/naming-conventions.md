@@ -8,12 +8,12 @@ description: Naming conventions for files, modules, scripts, functions, variable
 
 ### 1.1 Source Files (`.c` / `.h`)
 
-| Category        | Pattern                  | Examples                   |
-| --------------- | ------------------------ | -------------------------- |
-| Module init     | `<module_name>.c/h`      | `COREMOD_arith.c`, `fft.c` |
+| Category        | Pattern                  | Examples                    |
+| --------------- | ------------------------ | --------------------------- |
+| Module init     | `<module_name>.c/h`      | `COREMOD_arith.c`, `fft.c`  |
 | Compute unit    | `<action>_<object>.c/h`  | `image_crop.c`, `MVM_CPU.c` |
-| Framework       | `<subsys>_<topic>.c/h`   | `fps_cli_sync.c`           |
-| Standalone tool | `milk-<subsys>-<verb>.c` | `milk-fps-set.c`           |
+| Framework       | `<subsys>_<topic>.c/h`   | `fps_cli_sync.c`            |
+| Standalone tool | `milk-<subsys>-<verb>.c` | `milk-fps-set.c`            |
 
 **Rules:**
 
@@ -40,12 +40,12 @@ description: Naming conventions for files, modules, scripts, functions, variable
 
 Use the following patterns for script names.
 
-| Type          | Pattern                | Examples                 |
-| ------------- | ---------------------- | ------------------------ |
-| OS executable | `milk-<subsys>-<verb>` | `milk-fps-set`           |
+| Type          | Pattern                | Examples                     |
+| ------------- | ---------------------- | ---------------------------- |
+| OS executable | `milk-<subsys>-<verb>` | `milk-fps-set`               |
 | milk fpsexec  | `milk-fpsexec-<name>`  | `milk-fpsexec-linalg-SVDmkU` |
-| cacao fpsexec | `cacao-fpsexec-<name>` | `cacao-fpsexec-dmcomb`   |
-| CLI script    | `<descriptive>.milk`   | `makecircleofdisks.milk` |
+| cacao fpsexec | `cacao-fpsexec-<name>` | `cacao-fpsexec-dmcomb`       |
+| CLI script    | `<descriptive>.milk`   | `makecircleofdisks.milk`     |
 
 ______________________________________________________________________
 
@@ -163,13 +163,13 @@ for vectorization (see §3.8).
     ```
 - **GPU device pointers**: prefix with `d_` to distinguish
   device memory from host memory:
-  ```c
-  float *d_modes  = NULL;  /* GPU device memory */
-  float *d_in     = NULL;  /* GPU input buffer  */
-  float *d_wfsVec = NULL;  /* GPU WFS vector    */
-  ```
-  This convention is already established in `linalgebra`
-  and `ImageStreamIO`.
+    ```c
+    float *d_modes  = NULL;  /* GPU device memory */
+    float *d_in     = NULL;  /* GPU input buffer  */
+    float *d_wfsVec = NULL;  /* GPU WFS vector    */
+    ```
+    This convention is already established in `linalgebra`
+    and `ImageStreamIO`.
 - Raw pointers (`void *`): `raw`, `buf`, `ptr`
 - IMGID variables (`IMGID`): `img`, `imgptr`, `img_input`
 - Stream metadata (`IMAGE_METADATA *`): `md`

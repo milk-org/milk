@@ -14,10 +14,10 @@ See also: [Streams](streams.md) · [FPS](fps.md) · [FAQ](../quickstart/faq.md)
 
 ## 1. Session Commands vs `milk-*` Programs
 
-| Family                             | Where to use                                                   | Examples                                                    |
-| ---------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
-| **module commands, `@` keywords**  | in `milk-cli`, `milk-script`, or bash after `source milk.bash` | `mem.mk2Dim`, `iofits.loadfits`, `@get`, `@set`, `@calc`, `@waitfor` |
-| **`milk-*` programs**              | standalone programs: TUIs, compute units, shell tools          | `milk-fpsCTRL`, `milk-streamCTRL`, `milk-fpsexec-*`, `milk-commands` |
+| Family                            | Where to use                                                   | Examples                                                             |
+| --------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **module commands, `@` keywords** | in `milk-cli`, `milk-script`, or bash after `source milk.bash` | `mem.mk2Dim`, `iofits.loadfits`, `@get`, `@set`, `@calc`, `@waitfor` |
+| **`milk-*` programs**             | standalone programs: TUIs, compute units, shell tools          | `milk-fpsCTRL`, `milk-streamCTRL`, `milk-fpsexec-*`, `milk-commands` |
 
 The module commands, keywords, entity paths and calculator are documented in one place:
 [Scripting](scripting.md).
@@ -26,35 +26,35 @@ The module commands, keywords, entity paths and calculator are documented in one
 
 Installed from the root `CMakeLists.txt` into `bin/`:
 
-| Script                       | Description                                        |
-| ---------------------------- | -------------------------------------------------- |
-| `milk.bash`                  | Sourceable GNU Bash integration layer (module commands, `@` keywords, entities, calculator) |
-| `milk-env.sh`                | Sourceable environment switcher (`fdev`, `dev`, `status`) |
-| `milk-cc`                    | Compile a `@calc` C extension (`.so`) or a `MILK_RUNNABLE` unit (executable) into the current directory |
-| `milk-check`                 | Verify installation (libraries, paths, SHM)        |
-| `milk-argparse`              | Argument parsing helper for milk scripts           |
-| `milk-script-std-config`     | Standard configuration for milk scripts            |
-| `milk-scriptexample`         | Example/template for writing new scripts           |
-| `milk-script-advanced`       | Advanced template combining bash & native milk-cli |
-| `milk-exec`                  | Execute a milk CLI command non-interactively       |
-| `milk-cli-all`               | Launch milk-cli on all accessible instances        |
-| `milk-commands`              | List the `milk-*` programs, one line each          |
-| `milk-completion.sh`         | Bash tab-completion for milk commands              |
-| `milk-demopipeline`          | Start a 9-unit demonstration pipeline (a milk script) |
-| `merge3DfitsTelemetry`       | Merge 3D FITS telemetry cubes                      |
-| `waitforfile`                | Block until a specified file appears               |
+| Script                   | Description                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `milk.bash`              | Sourceable GNU Bash integration layer (module commands, `@` keywords, entities, calculator)             |
+| `milk-env.sh`            | Sourceable environment switcher (`fdev`, `dev`, `status`)                                               |
+| `milk-cc`                | Compile a `@calc` C extension (`.so`) or a `MILK_RUNNABLE` unit (executable) into the current directory |
+| `milk-check`             | Verify installation (libraries, paths, SHM)                                                             |
+| `milk-argparse`          | Argument parsing helper for milk scripts                                                                |
+| `milk-script-std-config` | Standard configuration for milk scripts                                                                 |
+| `milk-scriptexample`     | Example/template for writing new scripts                                                                |
+| `milk-script-advanced`   | Advanced template combining bash & native milk-cli                                                      |
+| `milk-exec`              | Execute a milk CLI command non-interactively                                                            |
+| `milk-cli-all`           | Launch milk-cli on all accessible instances                                                             |
+| `milk-commands`          | List the `milk-*` programs, one line each                                                               |
+| `milk-completion.sh`     | Bash tab-completion for milk commands                                                                   |
+| `milk-demopipeline`      | Start a 9-unit demonstration pipeline (a milk script)                                                   |
+| `merge3DfitsTelemetry`   | Merge 3D FITS telemetry cubes                                                                           |
+| `waitforfile`            | Block until a specified file appears                                                                    |
 
 Installed from `scripts/commands.d/` into `share/milk/commands.d/` (sourced automatically by
 `milk.bash`, `milk-cli`, and `milk-script`):
 
-| Script       | Description                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------- |
+| Script         | Description                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `fpspipe.bash` | `fpspipe.*` pipeline lifecycle commands (`workdir`, `loadfits`, `init`, `setparams`, `commit`, `status`, `teardown`) |
 
 Installed from `src/cli/overview/scripts/` into `bin/`:
 
-| Script            | Description                                              |
-| ----------------- | -------------------------------------------------------- |
+| Script            | Description                                                |
+| ----------------- | ---------------------------------------------------------- |
 | `milk-setup-caps` | Grant `CAP_PERFMON` perf-counter capability to `milk-CTRL` |
 
 ## 3. Stream Utilities (`scripts/`)
@@ -86,9 +86,9 @@ Installed from `src/cli/overview/scripts/` into `bin/`:
 
 ## 6. FPS Scripts (`src/engine/libfps/scripts/`)
 
-| Script               | Description                                        |
-| -------------------- | -------------------------------------------------- |
-| `milk-latency-audit` | Profile latency, cache misses, and IRQ affinities  |
+| Script               | Description                                       |
+| -------------------- | ------------------------------------------------- |
+| `milk-latency-audit` | Profile latency, cache misses, and IRQ affinities |
 
 ## 7. milk-script Payloads (`share/milk/scripts/`)
 
@@ -108,15 +108,15 @@ milk-script $MILK_INSTALLDIR/share/milk/scripts/makecircleofdisks.milk \
 
 ### 8.1. COREMOD_memory (`src/coremods/COREMOD_memory/scripts/`)
 
-| Script                   | Description                              |
-| ------------------------ | ---------------------------------------- |
-| `milk-semloopspeed`      | Benchmark semaphore loop speed           |
-| `milk-shmimave`          | Compute running average of a SHM stream  |
-| `milk-shmimcopy-semtrig` | Copy stream on semaphore trigger         |
-| `milk-shmimpoke`         | Write test pattern to a SHM image        |
-| `milk-shmimpoke-semtrig` | Poke SHM image on semaphore trigger      |
-| `milk-streamFITSlog`     | Log a stream to FITS files (a unit)      |
-| `milk-nettransmit`       | Transmit SHM stream over network         |
+| Script                   | Description                             |
+| ------------------------ | --------------------------------------- |
+| `milk-semloopspeed`      | Benchmark semaphore loop speed          |
+| `milk-shmimave`          | Compute running average of a SHM stream |
+| `milk-shmimcopy-semtrig` | Copy stream on semaphore trigger        |
+| `milk-shmimpoke`         | Write test pattern to a SHM image       |
+| `milk-shmimpoke-semtrig` | Poke SHM image on semaphore trigger     |
+| `milk-streamFITSlog`     | Log a stream to FITS files (a unit)     |
+| `milk-nettransmit`       | Transmit SHM stream over network        |
 
 ### 8.2. COREMOD_arith (`src/coremods/COREMOD_arith/scripts/`)
 
@@ -125,7 +125,7 @@ milk-script $MILK_INSTALLDIR/share/milk/scripts/makecircleofdisks.milk \
 | `milk-fpslistadd-SCICROPMASK` | Add science crop mask to FPS list |
 | `milk-fpslistadd-WFSCROPMASK` | Add WFS crop mask to FPS list     |
 
----
+______________________________________________________________________
 
 ## 9. Usage Examples
 
@@ -169,6 +169,6 @@ $ milk-cubeslice2shm mycube.fits 0 myslice
 
 Extracts slice 0 from the FITS cube and writes it to the shared memory stream `myslice`.
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

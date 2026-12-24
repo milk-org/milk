@@ -75,10 +75,10 @@ non-GCC compilers.
   the hot path.
 - **Specialize `pow()`**: when the exponent is known
   at setup time, dispatch to a fast path:
-  - exponent 1.0 → linear (no call)
-  - exponent 0.5 → `sqrtf(x)`
-  - exponent 2.0 → `x * x`
-  - other → `powf(x, exp)` (not `pow()`)
+    - exponent 1.0 → linear (no call)
+    - exponent 0.5 → `sqrtf(x)`
+    - exponent 2.0 → `x * x`
+    - other → `powf(x, exp)` (not `pow()`)
 - Use `powf()` instead of `pow()` for float data
   — `pow()` promotes to double and returns double.
 - **Integer power-of-2**: never call `pow(2, n)`
@@ -115,22 +115,21 @@ non-GCC compilers.
 ## Struct Copying & Data Movement
 
 - Replace manual struct copies or small array copies
-  in hot paths with `__builtin_memcpy(dest, src,
-size)`. This allows GCC to emit optimal inline
+  in hot paths with `__builtin_memcpy(dest, src, size)`. This allows GCC to emit optimal inline
   move instructions instead of calling libc `memcpy`
   or generating sub-optimal loop code.
 - In stream-copy fallback paths that handle any
   datatype, copy via `.raw` (not `.F` or other typed
   union members) and use `__builtin_memcpy`:
-  ```c
-  __builtin_memcpy(
-      imgout.im->array.raw,
-      imgin.im->array.raw,
-      byte_copy_size);
-  ```
-  Accessing `.F` for non-float streams is a latent
-  type-aliasing correctness bug in addition to being
-  a missed optimization opportunity.
+    ```c
+    __builtin_memcpy(
+        imgout.im->array.raw,
+        imgin.im->array.raw,
+        byte_copy_size);
+    ```
+    Accessing `.F` for non-float streams is a latent
+    type-aliasing correctness bug in addition to being
+    a missed optimization opportunity.
 
 ## Datatype Dispatch
 
@@ -149,7 +148,7 @@ size)`. This allows GCC to emit optimal inline
   `MILK_CMAKE_REQUEST_BLAS` / `MANDATE` tags
   ([dependency_system.md](../../docs/developer/dependency_system.md)).
 - Provide a plain-C fallback with `restrict`
-  - `#pragma omp simd` for non-BLAS builds.
+    - `#pragma omp simd` for non-BLAS builds.
 - Remove `printf()` from CPU fallback
   functions — IO in hot paths is fatal to
   latency.
@@ -168,12 +167,12 @@ size)`. This allows GCC to emit optimal inline
   `if(simd: false)` explicitly disables SIMD
   vectorization and forces scalar execution. Always
   write `if (parallel: cond)`:
-  ```c
-  #pragma omp parallel for simd num_threads(nth) if (parallel: nth > 1)
-  ```
-  Or branch on `if (nth <= 1)` in C to run a plain
-  `#pragma omp simd` loop without `GOMP_parallel`
-  call overhead.
+    ```c
+    #pragma omp parallel for simd num_threads(nth) if (parallel: nth > 1)
+    ```
+    Or branch on `if (nth <= 1)` in C to run a plain
+    `#pragma omp simd` loop without `GOMP_parallel`
+    call overhead.
 - Place `MILK_IVDEP` before non-OMP loops you
   **know** have no loop-carried dependencies.
 - Add `restrict` to local pixel pointer aliases:

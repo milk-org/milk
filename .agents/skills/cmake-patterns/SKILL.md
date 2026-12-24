@@ -1,7 +1,6 @@
 ---
 name: cmake-patterns
-description: Pointer to the module CMakeLists.txt
-  template, plus build tiers and common CMake errors
+description: Pointer to the module CMakeLists.txt template, plus build tiers and common CMake errors
 ---
 
 # CMake Patterns

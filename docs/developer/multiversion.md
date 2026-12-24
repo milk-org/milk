@@ -32,12 +32,14 @@ sudo ln -sfn "/usr/local/milk-1/milk-<version>" /usr/local/milk
 ```
 
 ??? note "Legacy linker configuration"
+
     If you find references to using milk with configuring `LD_LIBRARY_PATH` and using `ldconfig`, these
     are obsolete and should be unnecessary (and conflicting!) with the current build/install workflow.
 
 ## 2. Clean environment
 
 ???+ warning "The environment conundrum"
+
     milk relies on environment variables and external tools.
     Expect:
 

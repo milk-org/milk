@@ -239,18 +239,18 @@ milk-fpsexec-mem-trigmerge -n dmtrig -loops runstart               # -loopd SEC 
 
 The output is an int64 stream of 52 elements (N = 16 inputs, bit or index k = `.in<k>`):
 
-| Elements      | Content                                                         |
-| ------------- | --------------------------------------------------------------- |
-| 0             | inputs that fired since the last fire (bitmask)                 |
-| 1             | configured inputs (bitmask)                                     |
-| 2             | inputs missing or, on a timeout, not received (bitmask)         |
-| 3             | why it fired: 0 = condition met, 1 = timeout                    |
-| 4 … 19        | each input's `cnt0` when it fired                               |
-| 20 … 35       | how many frames each input moved since the last fire            |
-| 36 … 51       | each input's write time, in ns                                  |
+| Elements | Content                                                 |
+| -------- | ------------------------------------------------------- |
+| 0        | inputs that fired since the last fire (bitmask)         |
+| 1        | configured inputs (bitmask)                             |
+| 2        | inputs missing or, on a timeout, not received (bitmask) |
+| 3        | why it fired: 0 = condition met, 1 = timeout            |
+| 4 … 19   | each input's `cnt0` when it fired                       |
+| 20 … 35  | how many frames each input moved since the last fire    |
+| 36 … 51  | each input's write time, in ns                          |
 
 The output's own `cnt0` and write time record the fire itself.
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

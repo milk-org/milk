@@ -15,16 +15,16 @@ separate crop/flip commands in both interactive CLI expressions and FPS stream-p
 
 Append `[axis0, axis1, axis2]` to any stream name. Each axis specification follows this grammar:
 
-| Form               | Meaning                      |
-| ------------------ | ---------------------------- |
-| `*`, `:`           | Full axis, forward           |
-| `-*`               | Full axis, reversed (flip)   |
-| `N`                | Single index N               |
-| `start:end`        | Inclusive range [start, end] |
-| `start:`, `:end`   | From start to the last index, from 0 to end |
+| Form               | Meaning                                                                    |
+| ------------------ | -------------------------------------------------------------------------- |
+| `*`, `:`           | Full axis, forward                                                         |
+| `-*`               | Full axis, reversed (flip)                                                 |
+| `N`                | Single index N                                                             |
+| `start:end`        | Inclusive range [start, end]                                               |
+| `start:`, `:end`   | From start to the last index, from 0 to end                                |
 | `start:end::step`  | Range with stride (also `start:end:step`, and `::step` over the full axis) |
-| `start:end::stepb` | Range with binning (average) |
-| _(empty)_          | Same as `*`                  |
+| `start:end::stepb` | Range with binning (average)                                               |
+| _(empty)_          | Same as `*`                                                                |
 
 **Indexing is 0-based, inclusive on both ends.** In calculator text, a bound may be an expression
 with variables or `end` (`size[axis] - 1`): `@calc "out = im[n:n+2, 1:end-1]"`.

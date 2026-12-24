@@ -24,6 +24,7 @@ Each section explains prerequisites, setup, and usage.
 The milk v2 documentation is built from markdown files using [mkdocs](https://www.mkdocs.org).
 
 !!! note "Contributing"
+
     See [Writing Docs](writing_docs.md) for Markdown, and [Coding Standards](coding_standards.md)
     for Kernel-Doc.
 
@@ -70,7 +71,9 @@ pip install pymdown-extensions \
 ### 1.2 Build and serve the documentation
 
 ??? tip "Test the doc build"
+
     Build in strict mode: useful to **check for stale links**.
+
     ```bash
     mamba run -n mkdocsenv mkdocs build --strict
     #                      ^^^^^^^^^^^^^^^^^^^^^-- only this part if `mamba activate mkdocsenv` is still active
@@ -414,13 +417,13 @@ The default sessions configure and build milk in a temporary directory, install 
 install `milk` and `pyMilk` (in _SYSTEM_ mode), and run `pytest`. The build
 variants are:
 
-| Default sessions                 | `USE_CLI` | `USE_LTO` | `USE_STATIC_LTO` |
-| -------------------------------- | --------- | --------- | ---------------- |
-| `build_and_pytest_nocli_nolto`   | OFF       | OFF       | OFF              |
-| `build_and_pytest_nocli_lto`     | OFF       | ON        | OFF              |
-| `build_and_pytest_cli_nolto`     | ON        | OFF       | OFF              |
-| `build_and_pytest_cli_lto`       | ON        | ON        | OFF              |
-| `build_and_pytest_cli_ltostat`   | ON        | ON        | ON               |
+| Default sessions               | `USE_CLI` | `USE_LTO` | `USE_STATIC_LTO` |
+| ------------------------------ | --------- | --------- | ---------------- |
+| `build_and_pytest_nocli_nolto` | OFF       | OFF       | OFF              |
+| `build_and_pytest_nocli_lto`   | OFF       | ON        | OFF              |
+| `build_and_pytest_cli_nolto`   | ON        | OFF       | OFF              |
+| `build_and_pytest_cli_lto`     | ON        | ON        | OFF              |
+| `build_and_pytest_cli_ltostat` | ON        | ON        | ON               |
 
 ```bash
 cd $MILK_ROOT/python

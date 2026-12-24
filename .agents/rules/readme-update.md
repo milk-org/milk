@@ -1,6 +1,5 @@
 ---
-description: Update module README when source files
-  are added or removed.
+description: Update module README when source files are added or removed.
 ---
 
 When a task adds, removes, or renames a source file

@@ -15,13 +15,13 @@ User guide, with the key tables generated from the code: [docs/guide/milk-CTRL.m
 
 Most additions are one table entry:
 
-| To add | Edit |
-| ------ | ---- |
-| A list column | `render/overview_columns_{streams,procs,fps}.c`: one `OV_COLUMN` (header, hit-test, sort, collapse and `<`/`>` follow) |
-| A view | `overview_view.c` (`ov_views[]`) and its body renderer in `render/overview_render.c` (`view_render[]`) |
-| A sub-tab | `render/overview_render_subtabs.c` (label, renderer) and `input/overview_input_subtab.c` (click, keys) |
-| A key | its documentation row in `overview_keymap_*.inc` (help, `-h`, status hints, docs), and its binding row next to the handler (`OV_KEYBIND`, see `input/overview_input_keys.h`) |
-| A command-line option | `tools/milkCTRL_opts_parse.c` (pure, unit-tested) and its use in `tools/milkCTRL.c` |
+| To add                | Edit                                                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A list column         | `render/overview_columns_{streams,procs,fps}.c`: one `OV_COLUMN` (header, hit-test, sort, collapse and `<`/`>` follow)                                                       |
+| A view                | `overview_view.c` (`ov_views[]`) and its body renderer in `render/overview_render.c` (`view_render[]`)                                                                       |
+| A sub-tab             | `render/overview_render_subtabs.c` (label, renderer) and `input/overview_input_subtab.c` (click, keys)                                                                       |
+| A key                 | its documentation row in `overview_keymap_*.inc` (help, `-h`, status hints, docs), and its binding row next to the handler (`OV_KEYBIND`, see `input/overview_input_keys.h`) |
+| A command-line option | `tools/milkCTRL_opts_parse.c` (pure, unit-tested) and its use in `tools/milkCTRL.c`                                                                                          |
 
 After changing key rows, regenerate the docs tables: `milk-CTRL --keys-markdown` (CTest
 `milkctrl_keys_doc` compares them).
@@ -46,18 +46,18 @@ it is still the entity on screen (inode, FPS keyword, process start time).
 
 ## Views
 
-| Key | View | Content |
-| --- | ---- | ------- |
-| F2 | `DASH` | Split dashboard overview (streams + processes + FPS) |
-| F3 | `STRM` | All active shared memory image streams (ImageStreamIO) |
-| F4 | `PROC` | Managed processes and CPU/timing performance (via processinfo) |
-| F5 | `FPS` | Function Parameter Structures (FPS) and tunable parameters |
-| F6 | `CONN` | Dynamic dataflow lineage graph (producer -> stream -> consumer) |
-| F7 | `LOOPS` | Closed feedback loop detection, status, and telemetry |
-| F8 | `THEME` | Interactive color theme selector popup (also `Ctrl+T`) |
-| `h` | `HELP` | Interactive help and key reference |
-| `?` | Jump | Move the cursor to the first entry matching a regex |
-| ENTER | Detail | DETAILS sub-tab (DASH), parameter tree / edit (F5), loop filter (LOOPS) |
+| Key   | View    | Content                                                                 |
+| ----- | ------- | ----------------------------------------------------------------------- |
+| F2    | `DASH`  | Split dashboard overview (streams + processes + FPS)                    |
+| F3    | `STRM`  | All active shared memory image streams (ImageStreamIO)                  |
+| F4    | `PROC`  | Managed processes and CPU/timing performance (via processinfo)          |
+| F5    | `FPS`   | Function Parameter Structures (FPS) and tunable parameters              |
+| F6    | `CONN`  | Dynamic dataflow lineage graph (producer -> stream -> consumer)         |
+| F7    | `LOOPS` | Closed feedback loop detection, status, and telemetry                   |
+| F8    | `THEME` | Interactive color theme selector popup (also `Ctrl+T`)                  |
+| `h`   | `HELP`  | Interactive help and key reference                                      |
+| `?`   | Jump    | Move the cursor to the first entry matching a regex                     |
+| ENTER | Detail  | DETAILS sub-tab (DASH), parameter tree / edit (F5), loop filter (LOOPS) |
 
 ## Control Mode
 
@@ -98,13 +98,13 @@ Themes can also be selected at launch using `-T <name>` (e.g. `milk-CTRL -T drac
 
 ## Environment
 
-| Variable | Effect |
-| -------- | ------ |
-| `MILK_SHM_DIR` | Streams and FPS directory (else `/milk/shm`, `/dev/shm`, `/tmp`); `-d` sets it |
-| `MILK_PROC_DIR` | processinfo directory; `-d` sets it too |
-| `MILK_CTRL_THEME` | Initial theme (`-T` wins) |
-| `COLORTERM`, `TERM` | `truecolor`/`24bit`: 24-bit; `*256color`: 256 colours; otherwise 16 |
-| `NO_COLOR`, `TERM=dumb` | Monochrome |
+| Variable                | Effect                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `MILK_SHM_DIR`          | Streams and FPS directory (else `/milk/shm`, `/dev/shm`, `/tmp`); `-d` sets it |
+| `MILK_PROC_DIR`         | processinfo directory; `-d` sets it too                                        |
+| `MILK_CTRL_THEME`       | Initial theme (`-T` wins)                                                      |
+| `COLORTERM`, `TERM`     | `truecolor`/`24bit`: 24-bit; `*256color`: 256 colours; otherwise 16            |
+| `NO_COLOR`, `TERM=dumb` | Monochrome                                                                     |
 
 ## Directory & Source Organization
 
@@ -122,22 +122,22 @@ src/cli/overview/
 └── overview_view.c          ← Top-level view (`DASH`, `STRM`, `PROC`, `FPS`, `CONN`, `LOOPS`) descriptors
 ```
 
-| Subdirectory | Role & Key Files |
-| :--- | :--- |
-| `ansi/` | Terminal raw mode (`overview_ansi_term.c`), cell shadow buffer (`overview_ansi_buf.c`), differential flush (`overview_ansi_delta.c`), UTF-8 width (`overview_ansi_utf8.c`), and SGR mouse / key parsing (`overview_ansi_key.c`) |
-| `data/` | Static library `milkctrl_model` (`milkctrl_model.cmake`): background scan thread (`overview_scan.c`), SHM entity scanners (`overview_data_scan_*.c`), producer/consumer adjacency & lineage (`overview_data_adj.c`, `stream_graph*.c`), closed-loop detection (`overview_data_loops*.c`), `/proc` & `perf_event` sampling (`overview_data_sys*.c`), filtering (`overview_data_filter.c`), and sorting (`overview_data_sort*.c`) |
-| `input/` | Key dispatch (`overview_input_keys.c`), mouse click/drag/resize (`overview_input_mouse*.c`), column hit-testing (`overview_input_hittest*.c`), navigation (`overview_input_nav*.c`), control-mode actions & confirmations (`overview_ctrl*.c`, `overview_input_confirm.c`), and inline FPS parameter editing (`overview_fps_edit.c`) |
-| `render/` | Frame compositor (`overview_render.c`), column definitions (`overview_columns_*.c`), view renderers (`overview_render_{streams,procs,fps,graph,loops,insp,help}*.c`), detail sub-tabs (`overview_render_detail*.c`), and 10 truecolor themes (`overview_theme*.c`) |
-| `tools/` | Entry points and CLI option parsers for `milk-CTRL` (`milkCTRL.c`, `milkCTRL_opts*.c`), `milk-stream-info` (`milk-stream-info*.c`), `milk-procinfo-info` (`milk-procinfo-info.c`), and `milk-stream-graph` (`milk-stream-graph*.c`) |
+| Subdirectory | Role & Key Files                                                                                                                                                                                                                                                                                                                                                                                                                |
+| :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ansi/`      | Terminal raw mode (`overview_ansi_term.c`), cell shadow buffer (`overview_ansi_buf.c`), differential flush (`overview_ansi_delta.c`), UTF-8 width (`overview_ansi_utf8.c`), and SGR mouse / key parsing (`overview_ansi_key.c`)                                                                                                                                                                                                 |
+| `data/`      | Static library `milkctrl_model` (`milkctrl_model.cmake`): background scan thread (`overview_scan.c`), SHM entity scanners (`overview_data_scan_*.c`), producer/consumer adjacency & lineage (`overview_data_adj.c`, `stream_graph*.c`), closed-loop detection (`overview_data_loops*.c`), `/proc` & `perf_event` sampling (`overview_data_sys*.c`), filtering (`overview_data_filter.c`), and sorting (`overview_data_sort*.c`) |
+| `input/`     | Key dispatch (`overview_input_keys.c`), mouse click/drag/resize (`overview_input_mouse*.c`), column hit-testing (`overview_input_hittest*.c`), navigation (`overview_input_nav*.c`), control-mode actions & confirmations (`overview_ctrl*.c`, `overview_input_confirm.c`), and inline FPS parameter editing (`overview_fps_edit.c`)                                                                                            |
+| `render/`    | Frame compositor (`overview_render.c`), column definitions (`overview_columns_*.c`), view renderers (`overview_render_{streams,procs,fps,graph,loops,insp,help}*.c`), detail sub-tabs (`overview_render_detail*.c`), and 10 truecolor themes (`overview_theme*.c`)                                                                                                                                                              |
+| `tools/`     | Entry points and CLI option parsers for `milk-CTRL` (`milkCTRL.c`, `milkCTRL_opts*.c`), `milk-stream-info` (`milk-stream-info*.c`), `milk-procinfo-info` (`milk-procinfo-info.c`), and `milk-stream-graph` (`milk-stream-graph*.c`)                                                                                                                                                                                             |
 
 ## Standalone Executables
 
-| Executable | Source | Description |
-| :--- | :--- | :--- |
-| `milk-CTRL` | `tools/milkCTRL.c` | Unified multi-panel TUI dashboard (`milk-streamCTRL` symlink opens F3) |
-| `milk-stream-info` | `tools/milk-stream-info.c` | Inspect stream metadata, holders, and producer/consumer links |
-| `milk-procinfo-info` | `tools/milk-procinfo-info.c` | Inspect `processinfo` timing, CPU, and stream links |
-| `milk-stream-graph` | `tools/milk-stream-graph.c` | Terminal and DOT/JSON dataflow graph exporter |
+| Executable           | Source                       | Description                                                            |
+| :------------------- | :--------------------------- | :--------------------------------------------------------------------- |
+| `milk-CTRL`          | `tools/milkCTRL.c`           | Unified multi-panel TUI dashboard (`milk-streamCTRL` symlink opens F3) |
+| `milk-stream-info`   | `tools/milk-stream-info.c`   | Inspect stream metadata, holders, and producer/consumer links          |
+| `milk-procinfo-info` | `tools/milk-procinfo-info.c` | Inspect `processinfo` timing, CPU, and stream links                    |
+| `milk-stream-graph`  | `tools/milk-stream-graph.c`  | Terminal and DOT/JSON dataflow graph exporter                          |
 
 ## Build Requirements
 

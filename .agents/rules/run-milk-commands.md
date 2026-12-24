@@ -1,6 +1,5 @@
 ---
-description: Guidance for running milk and cacao
-  commands in the agent environment
+description: Guidance for running milk and cacao commands in the agent environment
 ---
 
 # Running milk Commands
@@ -27,12 +26,11 @@ source <install-dir>/bin/milk.bash
 ## Common Pitfalls
 
 1. **Do not run `milk-cli` interactively** from the agent — it is a REPL and will block. Use
-   `milk-cli -c 'commands'`, `milk-cli -s script.milk`, `milk-script script.milk`, or `source
-   milk.bash` in `bash -c`:
+   `milk-cli -c 'commands'`, `milk-cli -s script.milk`, `milk-script script.milk`, or `source milk.bash` in `bash -c`:
 
-   ```bash
-   milk-cli -c 'mem.mk2Dim im 64 64; @calc -v m "imean(im)"'
-   ```
+    ```bash
+    milk-cli -c 'mem.mk2Dim im 64 64; @calc -v m "imean(im)"'
+    ```
 
 2. **Stale streams and FPS instances** — remove them as
    [Debugging §4.2](../../docs/operations/debugging.md#42-shared-memory-leaks) shows.

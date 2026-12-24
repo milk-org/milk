@@ -32,8 +32,8 @@ static volatile sig_atomic_t stop_watchdog_armed = 0;
 
 /* The first PI_NB_STOP_SIGNALS end the loop cleanly; then SIGPIPE (ignored), SIGALRM (watchdog),
  * and fatal fault signals (recorded to processinfo / crash record, then re-raised to prev). */
-static const int pi_signals[] = { SIGTERM, SIGINT,  SIGHUP, SIGPIPE, SIGALRM,
-                                  SIGSEGV, SIGBUS,  SIGABRT, SIGFPE, SIGILL };
+static const int pi_signals[] = { SIGTERM, SIGINT, SIGHUP,  SIGPIPE, SIGALRM,
+                                  SIGSEGV, SIGBUS, SIGABRT, SIGFPE,  SIGILL };
 #define PI_NB_SIGNALS ((int) (sizeof(pi_signals) / sizeof(pi_signals[0])))
 #define PI_IDX_SIGPIPE 3
 #define PI_IDX_SIGALRM 4

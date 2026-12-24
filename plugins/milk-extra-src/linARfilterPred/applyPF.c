@@ -400,7 +400,7 @@ static MILK_HOT errno_t applyPF_compute(const MILK_RUNNABLE *self)
         // compute output into imgoutbuff so block scatter below preserves predicted modes
         for (long mi = 0; mi < NBmodeOUT; mi++)
         {
-            float acc = 0.0f;
+            float acc                 = 0.0f;
             const float *restrict row = &imgPFmat.im->array.F[mi * NBmodeIN * NBPFstep];
             const float *restrict xin = imginbuff.im->array.F;
             for (long ii = 0; ii < NBmodeIN * NBPFstep; ii++)

@@ -1,6 +1,5 @@
 ---
-description: Update docs/guide/scripts.md and script help
-  when shell scripts change.
+description: Update docs/guide/scripts.md and script help when shell scripts change.
 ---
 
 When a task adds, renames, removes, or changes the

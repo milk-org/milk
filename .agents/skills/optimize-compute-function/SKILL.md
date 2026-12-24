@@ -1,7 +1,6 @@
 ---
 name: optimize-compute-function
-description: Systematic methodology for optimizing
-  performance-critical compute functions
+description: Systematic methodology for optimizing performance-critical compute functions
 ---
 
 # Optimize Compute Functions

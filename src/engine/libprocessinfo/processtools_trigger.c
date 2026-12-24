@@ -119,8 +119,8 @@ static int _trig_wait_delay(PROCESSINFO *processinfo)
         deadline.tv_nsec -= 1000000000L;
     }
     /* fell behind by more than one period (a long iteration, a pause): resume from now, no burst */
-    int64_t late_ns = (int64_t) (now.tv_sec - deadline.tv_sec) * 1000000000LL +
-                      (now.tv_nsec - deadline.tv_nsec);
+    int64_t late_ns =
+        (int64_t) (now.tv_sec - deadline.tv_sec) * 1000000000LL + (now.tv_nsec - deadline.tv_nsec);
     if (late_ns > (int64_t) d.tv_sec * 1000000000LL + d.tv_nsec)
     {
         deadline = now;

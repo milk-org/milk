@@ -1,6 +1,5 @@
 ---
-description: Update What's New page when significant
-  features are added.
+description: Update What's New page when significant features are added.
 ---
 
 # What's New Page Updates
@@ -30,6 +29,5 @@ Exclude:
 
 Follow the entries already in [`docs/whatsnew.md`](../../docs/whatsnew.md): newest first, under the
 `## framework-dev` heading and a `### YYYY-MM` sub-heading (create it for a new month), as
-`- **YYYY-MM-DD** — <bold summary sentence>. <what changed, with measured numbers when it is about
-speed>` followed by tags from the list at the top of the page (`#cli`, `#performance`, ...). Link
+`- **YYYY-MM-DD** — <bold summary sentence>. <what changed, with measured numbers when it is about speed>` followed by tags from the list at the top of the page (`#cli`, `#performance`, ...). Link
 the PR or commit when one exists.

@@ -24,15 +24,15 @@ See also: [FPS](fps.md)
 milk-fpsCTRL [OPTIONS] [fpsnamemask]
 ```
 
-| Option          | Description                                  |
-| --------------- | -------------------------------------------- |
-| `-m`, `--match` | Enable match mode (filter by mask)           |
-| `-n`, `--name`  | Set FPS name filter mask                     |
+| Option          | Description                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `-m`, `--match` | Enable match mode (filter by mask)                                                                         |
+| `-n`, `--name`  | Set FPS name filter mask                                                                                   |
 | `-f`, `--fifo`  | Removed with the command FIFO: exits with status 2; use `milk-fps-set` / `milk-fps-{conf,run}{start,stop}` |
-| `-q`, `--quiet` | Suppress TUI output (`MILK_TUIPRINT_NONE=1`) |
-| `-s`, `--stdio` | Removed with the command FIFO: exits with status 2 |
-| `-h`, `--help`  | Print usage and exit                         |
-| `-h1`           | Print one-line description and exit          |
+| `-q`, `--quiet` | Suppress TUI output (`MILK_TUIPRINT_NONE=1`)                                                               |
+| `-s`, `--stdio` | Removed with the command FIFO: exits with status 2                                                         |
+| `-h`, `--help`  | Print usage and exit                                                                                       |
+| `-h1`           | Print one-line description and exit                                                                        |
 
 The positional argument `fpsnamemask` sets the name filter (default: `_ALL`).
 
@@ -62,22 +62,22 @@ unit (runstop), `r` restarts it, and `ESC`, `q`, `F2` or `Ctrl+a` go back to the
 
 ### Navigation
 
-| Key          | Action                                 |
-| ------------ | -------------------------------------- |
-| Up / Down    | Move selection up/down in FPS list     |
-| PgUp / PgDn  | Page up/down through FPS list          |
-| Left / Right | Navigate parameter columns / levels    |
+| Key          | Action                              |
+| ------------ | ----------------------------------- |
+| Up / Down    | Move selection up/down in FPS list  |
+| PgUp / PgDn  | Page up/down through FPS list       |
+| Left / Right | Navigate parameter columns / levels |
 
 ### Mode Switching
 
-| Key        | Action                                              |
-| ---------- | --------------------------------------------------- |
-| `h`        | Show help screen (mode 1)                           |
-| `?`        | Show FPS log (mode 2)                               |
-| `F2`       | Switch to control mode (mode 3)                     |
-| Ctrl+Right | Next display mode                                   |
-| Ctrl+Left  | Previous display mode                               |
-| `ESC`      | Exit output view (mode 4) or clear search filter    |
+| Key        | Action                                           |
+| ---------- | ------------------------------------------------ |
+| `h`        | Show help screen (mode 1)                        |
+| `?`        | Show FPS log (mode 2)                            |
+| `F2`       | Switch to control mode (mode 3)                  |
+| Ctrl+Right | Next display mode                                |
+| Ctrl+Left  | Previous display mode                            |
+| `ESC`      | Exit output view (mode 4) or clear search filter |
 
 ### FPS Control
 

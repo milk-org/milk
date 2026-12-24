@@ -109,8 +109,7 @@ its next safe point (see below), or after 50 ms when none comes.
 
 A session shared by several shells runs their commands one at a time too. A command that another
 shell, or a background job of the same script (an `@on` action), sends while a long one runs waits
-for it, and then runs with everything the long one left; at a terminal it says `milk: waiting for
-'<command>'`, and Ctrl-C gives up without running it. `milkcall --nowait <cmd>` fails at once
+for it, and then runs with everything the long one left; at a terminal it says `milk: waiting for '<command>'`, and Ctrl-C gives up without running it. `milkcall --nowait <cmd>` fails at once
 instead, with `milk: busy: <command> for N s` and status 1. A `--nowait` command that writes a stream
 the long command waits for would wait for ever: send it with `milkcall --async`.
 
@@ -193,6 +192,6 @@ snap="/tmp/bench_snap_$$.json"
 @assert "istd(wfs_resid) < 0.2" "loop unstable at high gain"
 ```
 
----
+______________________________________________________________________
 
 ← [Scripting](scripting.md) · [Calculator & Compute Units](calculator.md) · [CLI Syntax](CLIcore.md) · [Documentation Index](../index.md)

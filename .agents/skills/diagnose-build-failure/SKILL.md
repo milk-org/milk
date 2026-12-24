@@ -1,7 +1,6 @@
 ---
 name: diagnose-build-failure
-description: Triage CMake and GCC build errors using
-  milk's tiered architecture and dependency rules
+description: Triage CMake and GCC build errors using milk's tiered architecture and dependency rules
 ---
 
 # Diagnose Build Failures
@@ -47,9 +46,9 @@ Error message
 **Diagnosis**:
 
 1. Find which library provides the function:
-   ```bash
-   grep -r "function_name" src/ --include="*.h" -l
-   ```
+    ```bash
+    grep -r "function_name" src/ --include="*.h" -l
+    ```
 2. Check the module's `CMakeLists.txt` for
    `target_link_libraries`
 3. Check `docs/arch/dependency_graph.md` to verify the
@@ -62,42 +61,41 @@ Error message
   ([dependency_system.md](../../../docs/developer/dependency_system.md)), not link rules.
 - The framework libraries are linked by `milk_add_runnable_module()`; link a module-specific
   library in the template's `# CUSTOM` block:
-  ```cmake
-  target_link_libraries(mylib PUBLIC missinglib)
-  ```
+    ```cmake
+    target_link_libraries(mylib PUBLIC missinglib)
+    ```
 - For fpsexecs, declare the unit with `EXPORT_FPSEXEC` (the stub is linked to the module library
   by `milk_add_fpsexec_stubs()`).
 
 **Common missing libraries**:
 
-| Symbol             | Library                                    |
-| ------------------ | ------------------------------------------ |
-| `IMGID`, `imgid_make*`, `imgid_connect` | `milkfps` (inline, `libfps/IMGID.h`) |
-| `imgid_create_registered`, `imcreateIMGID`, `resolveIMGID` | `milkCOREMODmemory` |
-| `fps_*`, `FPS_*`   | `milkfps`                                  |
-| `processinfo_*`    | `milkprocessinfo`                          |
-| `RegisterCLIcmd`   | `CLIcore` (never for fpsexecs!)            |
-| `data` (`DATA`)    | Raw `RegisterCLIcmd`/`data.cmd[]` in module code: list the runnable in `MILK_MODULE_RUNNABLES` instead |
-| `cblas_sgemv`      | `// MILK_CMAKE_REQUEST_BLAS` in the source |
-| Math functions     | `m` (libm)                                 |
+| Symbol                                                     | Library                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `IMGID`, `imgid_make*`, `imgid_connect`                    | `milkfps` (inline, `libfps/IMGID.h`)                                                                   |
+| `imgid_create_registered`, `imcreateIMGID`, `resolveIMGID` | `milkCOREMODmemory`                                                                                    |
+| `fps_*`, `FPS_*`                                           | `milkfps`                                                                                              |
+| `processinfo_*`                                            | `milkprocessinfo`                                                                                      |
+| `RegisterCLIcmd`                                           | `CLIcore` (never for fpsexecs!)                                                                        |
+| `data` (`DATA`)                                            | Raw `RegisterCLIcmd`/`data.cmd[]` in module code: list the runnable in `MILK_MODULE_RUNNABLES` instead |
+| `cblas_sgemv`                                              | `// MILK_CMAKE_REQUEST_BLAS` in the source                                                             |
+| Math functions                                             | `m` (libm)                                                                                             |
 
 ## §2 — Missing Header (Compiler)
 
-**Symptom**: `fatal error: foo/bar.h: No such
-file or directory`
+**Symptom**: `fatal error: foo/bar.h: No such file or directory`
 
 **Diagnosis**:
 
 1. Find where the header lives:
-   ```bash
-   find src/ -name "bar.h" -type f
-   ```
+    ```bash
+    find src/ -name "bar.h" -type f
+    ```
 2. Check if the owning module sets its include
    directory as PUBLIC:
-   ```bash
-   grep -A3 "target_include_directories" \
-     src/path/CMakeLists.txt
-   ```
+    ```bash
+    grep -A3 "target_include_directories" \
+      src/path/CMakeLists.txt
+    ```
 
 **Fixes**:
 
@@ -107,14 +105,13 @@ file or directory`
   hand-written include rules.
 - Or link against the library that owns the
   header (PUBLIC includes propagate):
-  ```cmake
-  target_link_libraries(mylib PUBLIC ownerlib)
-  ```
+    ```cmake
+    target_link_libraries(mylib PUBLIC ownerlib)
+    ```
 
 ## §3 — Implicit Declaration (Compiler)
 
-**Symptom**: `implicit declaration of function
-'foo'`
+**Symptom**: `implicit declaration of function 'foo'`
 
 **Diagnosis**: the `.c` file calls `foo()` but
 doesn't include the header that declares it.
@@ -150,8 +147,7 @@ Common missing includes:
 
 ## §5 — Static LTO / PIC Issues
 
-**Symptom**: `relocation R_X86_64_PC32 against
-symbol ... can not be used; recompile with -fPIC`
+**Symptom**: `relocation R_X86_64_PC32 against symbol ... can not be used; recompile with -fPIC`
 
 **Cause**: a library or archive built outside `milk_add_runnable_module()`, which compiles the
 module sources once as PIC objects for both the shared library and the `_static` archive
@@ -182,9 +178,9 @@ What is available at each tier:
 When an fpsexec fails to build or link:
 
 - [ ] The unit has a single-line `EXPORT_FPSEXEC(milk|cacao, "id", unit);` in a module source
-      (re-run `cmake`: the lines are scanned at configure time)
+  (re-run `cmake`: the lines are scanned at configure time)
 - [ ] The module is built with `milk_add_runnable_module()` + `milk_add_fpsexec_stubs()`
 - [ ] No `CLIcore` in the link line (`ldd <exe> | grep CLIcore` must be empty)
 - [ ] The unit's source file was not dropped by an unmet `MILK_CMAKE_MANDATE_*` (a `[SKIP]` line is
-      printed at configure time)
+  printed at configure time)
 - [ ] Follows `src/milk_module_example/CMakeLists.txt`

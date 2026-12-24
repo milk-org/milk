@@ -10,15 +10,15 @@ point. There is no optical simulation.
 
 ## The loop
 
-| Unit        | Program                                    | Trigger  | Role (cacao equivalent)                              |
-| ----------- | ------------------------------------------ | -------- | ---------------------------------------------------- |
-| `wfssim`    | [`wfssim.calc`](units/wfssim.calc)         | 2 kHz    | test hardware: phase = turbulence + DM, noise, delay |
-| `dmtrig`    | `milk-fpsexec-mem-trigmerge`               | channels | fires when any DM channel is written                 |
-| `dmcomb`    | [`dmcomb.calc`](units/dmcomb.calc)         | `dmtrig` | `dm` = sum of `dmch0..3`, clipped (DMcomb)           |
-| `acquwfs`   | [`acquwfs.calc`](units/acquwfs.calc)       | `wfsim`  | dark and reference subtraction (acquWFS)             |
-| `wfs2modes` | [`wfs2modes.calc`](units/wfs2modes.calc)   | `wfss`   | `mval = CM.T @ wfss` (MVM to modes)                  |
-| `mfilt`     | [`mfilt.calc`](units/mfilt.calc)           | `mval`   | leaky integrator, modal gains, clip (mfilt)          |
-| `modes2dm`  | [`modes2dm.calc`](units/modes2dm.calc)     | `mint`   | `dmch1 = M2A @ mint` (MVM to DM)                     |
+| Unit        | Program                                  | Trigger  | Role (cacao equivalent)                              |
+| ----------- | ---------------------------------------- | -------- | ---------------------------------------------------- |
+| `wfssim`    | [`wfssim.calc`](units/wfssim.calc)       | 2 kHz    | test hardware: phase = turbulence + DM, noise, delay |
+| `dmtrig`    | `milk-fpsexec-mem-trigmerge`             | channels | fires when any DM channel is written                 |
+| `dmcomb`    | [`dmcomb.calc`](units/dmcomb.calc)       | `dmtrig` | `dm` = sum of `dmch0..3`, clipped (DMcomb)           |
+| `acquwfs`   | [`acquwfs.calc`](units/acquwfs.calc)     | `wfsim`  | dark and reference subtraction (acquWFS)             |
+| `wfs2modes` | [`wfs2modes.calc`](units/wfs2modes.calc) | `wfss`   | `mval = CM.T @ wfss` (MVM to modes)                  |
+| `mfilt`     | [`mfilt.calc`](units/mfilt.calc)         | `mval`   | leaky integrator, modal gains, clip (mfilt)          |
+| `modes2dm`  | [`modes2dm.calc`](units/modes2dm.calc)   | `mint`   | `dmch1 = M2A @ mint` (MVM to DM)                     |
 
 ```text
 wfssim -> wfsim -> acquwfs -> wfss -> wfs2modes -> mval -> mfilt -> mint -> modes2dm -> dmch1

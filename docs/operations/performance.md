@@ -13,10 +13,10 @@ process scheduling, memory layout, and GPU acceleration.
 
 See also: [Process Info](../guide/procinfo.md) · [Streams](../guide/streams.md) · [FPS](../guide/fps.md) ·
 [Debugging](debugging.md) · [FAQ](../quickstart/faq.md) ·
-[Code-Level Optimization Rules]({{ github_blob_url }}/.agents/rules/performance-practices.md)
+[Code-Level Optimization Rules](<{{ github_blob_url }}/.agents/rules/performance-practices.md>)
 · [Code Assist Tools](../developer/code_assist.md)
 
----
+______________________________________________________________________
 
 ## 1. Measuring Performance
 
@@ -44,7 +44,7 @@ Typical values on modern hardware:
 Use `milk-streamCTRL` (milk-CTRL's streams view) to observe per-stream frame rates and detect bottlenecks
 in the pipeline; its F6 CONNECTIONS view marks where a pipeline stalls.
 
----
+______________________________________________________________________
 
 ## 2. CPU Pinning
 
@@ -73,11 +73,13 @@ isolcpus=4,5,6,7
 Then only explicitly pinned processes will run on those cores.
 
 <!-- prettier-ignore -->
+
 !!! important
+
     Isolated cores are invisible to normal scheduling. All system services, interrupts, and other
     processes will be confined to the remaining cores.
 
----
+______________________________________________________________________
 
 ## 3. Real-Time Scheduling
 
@@ -98,16 +100,17 @@ these routes gives it:
 
 - An `rtprio` limit for the user:
 
-  ```bash
-  # /etc/security/limits.d/milk.conf
-  @realtime  -  rtprio  95
-  @realtime  -  memlock unlimited
-  ```
+    ```bash
+    # /etc/security/limits.d/milk.conf
+    @realtime  -  rtprio  95
+    @realtime  -  memlock unlimited
+    ```
 
-  Add users to the `realtime` group.
+    Add users to the `realtime` group.
 
 - A system-level systemd unit with `LimitRTPRIO=` and `LimitMEMLOCK=` (see
   [User and System Units](systemd.md#4-user-and-system-units)).
+
 - A root-owned setuid `milk-makecsetandrt`, which applies a unit's `.procinfo.RTprio` and
   `.procinfo.cset` when it starts (see
   [Global install without sudo](../developer/tooling.md#62-global-install-without-sudo)).
@@ -115,7 +118,7 @@ these routes gives it:
 `milk-setup-caps` does not grant real-time priority: it only grants the perf-counter capability to
 `milk-CTRL`.
 
----
+______________________________________________________________________
 
 ## 4. Shared Memory Configuration
 
@@ -161,7 +164,7 @@ allocated before. The process keeps up to 256 MiB that it no longer uses; blocks
 are still mapped and unmapped each time. To set other values, give glibc's own malloc tunables in
 `GLIBC_TUNABLES` (for example `glibc.malloc.trim_threshold=67108864`): milk then leaves malloc alone.
 
----
+______________________________________________________________________
 
 ## 5. GPU Acceleration (CUDA)
 
@@ -187,7 +190,7 @@ Set the GPU device before launching:
 $ CUDA_VISIBLE_DEVICES=1 milk-fpsexec-gpumodule fpsinit
 ```
 
----
+______________________________________________________________________
 
 ## 6. Network Tuning (for Valkey sync)
 
@@ -204,7 +207,7 @@ $ sysctl -w net.core.wmem_max=16777216
 
 See also: [Valkey Integration](../guide/valkey.md)
 
----
+______________________________________________________________________
 
 ## 7. Quick Checklist
 
@@ -223,6 +226,6 @@ See also: [Valkey Integration](../guide/valkey.md)
 | PGO + Static LTO       | `-DUSE_PGO=USE -DUSE_STATIC_LTO=ON`  |
 | Valkey low-latency     | `sysctl -w net.ipv4.tcp_nodelay=1`   |
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

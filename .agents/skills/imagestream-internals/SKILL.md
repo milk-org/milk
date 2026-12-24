@@ -134,12 +134,12 @@ index from `ImageStreamIO_getsemwaitindex()`.
 
 See also [debugging.md §4.1](../../../docs/operations/debugging.md#41-semaphore-deadlocks).
 
-| Symptom                      | Cause                     | Fix                                                  |
-| ---------------------------- | ------------------------- | ---------------------------------------------------- |
-| Reader never wakes           | Writer not posting        | Post with `processinfo_update_output_stream()`       |
-| Reader busy-spins            | Sem leaked (value > 0)    | Flush with `ImageStreamIO_semflush(img, -1)`         |
-| Multiple readers miss frames | All on same semindex      | Each reader needs unique index                       |
-| Frames arrive too fast       | Reader slower than writer | Check loop timing, skip frames                       |
+| Symptom                      | Cause                     | Fix                                            |
+| ---------------------------- | ------------------------- | ---------------------------------------------- |
+| Reader never wakes           | Writer not posting        | Post with `processinfo_update_output_stream()` |
+| Reader busy-spins            | Sem leaked (value > 0)    | Flush with `ImageStreamIO_semflush(img, -1)`   |
+| Multiple readers miss frames | All on same semindex      | Each reader needs unique index                 |
+| Frames arrive too fast       | Reader slower than writer | Check loop timing, skip frames                 |
 
 ## Circular Buffer (Cube) Mode
 
@@ -222,7 +222,7 @@ See the trigger mode table in [docs/guide/procinfo.md](../../../docs/guide/proci
 | `src/engine/ImageStreamIO/ImageStreamIO.c` | Core SHM operations     |
 | `src/engine/ImageStreamIO/ImageStreamIO.h` | Public API              |
 | `src/engine/ImageStreamIO/ImageStruct.h`   | IMAGE struct definition |
-| `src/engine/libfps/IMGID.h`                | IMGID struct, imgid_*   |
+| `src/engine/libfps/IMGID.h`                | IMGID struct, imgid\_\* |
 
 ## Debugging Tips
 

@@ -26,12 +26,12 @@ Check each modified `.c` and `.h` file against the
 ## 3. Architecture Check
 
 - [ ] No new cross-module dependencies violating
-      `docs/arch/dependency_graph.md`
+  `docs/arch/dependency_graph.md`
 - [ ] Runnable sources include `milk_runnable.h`, not
-      `CLIcore.h`; CLI exposure only via
-      `MILK_MODULE_RUNNABLES`
+  `CLIcore.h`; CLI exposure only via
+  `MILK_MODULE_RUNNABLES`
 - [ ] New modules follow
-      `milk_module_example` patterns
+  `milk_module_example` patterns
 
 ## 4. Performance Check
 
@@ -42,10 +42,10 @@ For compute-function changes, check the `performance-practices` rule.
 - [ ] Module README updated if files changed
 - [ ] Kernel-Doc on new/modified functions
 - [ ] `docs/arch/programmers_guide.md` updated if
-      architecture changed
+  architecture changed
 - [ ] Runnable `.app.description` is descriptive
 - [ ] Help sources consistent (run
-      `/audit-help-consistency` if help changed)
+  `/audit-help-consistency` if help changed)
 
 ## 6. Build and Test
 

@@ -7,6 +7,7 @@ with `clang-format` and `.clang-format` ([Tooling](../../docs/developer/tooling.
 addition:
 
 - The 100-character line limit also applies to agent `.md` files.
+
 - **Do not artificially split lines**: Avoid unnecessary vertical fragmentation. If an expression, variable assignment, or function call fits entirely within the 100-character limit, it must be written on a single line. Do not split short expressions across multiple lines, unless mandated by function prototype rules.
 
 - Factorize code as much as possible. Copy-paste coding
@@ -17,9 +18,12 @@ addition:
   (e.g., `for (int ii = 0; ...)`), unless they are meant to be
   used outside the loop. If they are used outside the loop,
   add a comment explaining why they were declared outside.
+
 - See `error-handling-practices.md` §9 for the `goto fail`
   cleanup pattern.
+
 - Do not include headers that the file does not use.
+
 - Add a closing comment to any scope longer than
   ~10 lines:
 

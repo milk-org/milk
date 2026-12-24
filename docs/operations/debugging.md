@@ -6,7 +6,7 @@ post-mortem analysis of crashes.
 See also: [Process Info](../guide/procinfo.md) · [FPS](../guide/fps.md) · [FAQ & Troubleshooting](../quickstart/faq.md) ·
 [Performance Tuning](performance.md)
 
----
+______________________________________________________________________
 
 ## 1. Inspecting Running Processes
 
@@ -49,7 +49,7 @@ $ milk-streamCTRL
 Verify that streams are receiving frames (check frame counter `cnt0` is incrementing) and that
 semaphore counts are not accumulating (which would indicate a stalled consumer).
 
----
+______________________________________________________________________
 
 ## 2. Unit Output
 
@@ -70,11 +70,13 @@ $ milk-fps-info --env NAME
 ```
 
 <!-- prettier-ignore -->
+
 !!! tip
+
     `run.out` is rotated to `run.out.1` at each start, so the output of a run that crashed is still
     there after a restart. milk-fpsCTRL (`Ctrl+a`) and milk-CTRL (the OUTPUT sub-tab) show it too.
 
----
+______________________________________________________________________
 
 ## 3. GDB Debugging
 
@@ -121,7 +123,7 @@ $ gdb /usr/local/milk/bin/milk-fpsexec-mymodule \
 (gdb) bt
 ```
 
----
+______________________________________________________________________
 
 ## 4. Common Issues
 
@@ -167,7 +169,7 @@ $ milk-shmimpurge
 return value of `resolveIMGID(&img, ERRMODE_ABORT, dcimg, dcnimg)` (or `imgid_connect()`) and verify
 `img.im != NULL` before accessing pixel data.
 
----
+______________________________________________________________________
 
 ## 5. Build-Time Debugging
 
@@ -181,10 +183,12 @@ $ sudo make install
 ```
 
 <!-- prettier-ignore -->
+
 !!! important
+
     Remember to switch back to `Release` or `RelWithDebInfo` for production use — `Debug` builds disable
     optimizations and are significantly slower.
 
----
+______________________________________________________________________
 
 ← [Documentation Index](../index.md)

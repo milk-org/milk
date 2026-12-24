@@ -172,8 +172,7 @@ errno_t processinfo_update_output_stream(PROCESSINFO *processinfo,
         {
             propagate_long_kw(input_image, output_image, "_MAQTIME",
                               "Acquisition time [us since Unix epoch]");
-            propagate_long_kw(input_image, output_image, "_MTICK",
-                              "Master simulation tick index");
+            propagate_long_kw(input_image, output_image, "_MTICK", "Master simulation tick index");
         }
 
         DEBUG_TRACEPOINT(" ");

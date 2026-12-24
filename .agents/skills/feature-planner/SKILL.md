@@ -1,7 +1,6 @@
 ---
 name: feature-planner
-description: Structured feature planning and
-  architectural decomposition for new capabilities
+description: Structured feature planning and architectural decomposition for new capabilities
 ---
 
 # Feature Planner
@@ -33,11 +32,11 @@ for safe incremental delivery.
 
 Determine the scope by answering these questions:
 
-| Question              | Options                                                                   |
-| --------------------- | ------------------------------------------------------------------------- |
-| **Build tier**        | Engine / Core / Plugins / Calc & JIT / Full?                              |
-| **New or extension?** | New module, new file in existing module, or modification?                 |
-| **Scope**             | Single module / cross-module / framework-level?                           |
+| Question              | Options                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| **Build tier**        | Engine / Core / Plugins / Calc & JIT / Full?                                 |
+| **New or extension?** | New module, new file in existing module, or modification?                    |
+| **Scope**             | Single module / cross-module / framework-level?                              |
 | **Template**          | MILK_RUNNABLE unit / stream processor / plain function / CLI builtin / none? |
 
 If the feature spans multiple tiers or modules,
@@ -62,11 +61,11 @@ flag this early — it likely needs phased delivery.
 
 For each new shared-memory object, document:
 
-| Object      | Type                        | Name Pattern       | Details                        |
-| ----------- | --------------------------- | ------------------ | ------------------------------ |
-| Stream      | `IMAGE`                     | e.g., `wfs0_raw`   | dtype, dimensions, shared flag |
-| FPS         | `FUNCTION_PARAMETER_STRUCT` | e.g., `myproc`     | parameter list with types      |
-| Processinfo | `PROCESSINFO`               | auto               | loop type (finite/infinite)    |
+| Object      | Type                        | Name Pattern     | Details                        |
+| ----------- | --------------------------- | ---------------- | ------------------------------ |
+| Stream      | `IMAGE`                     | e.g., `wfs0_raw` | dtype, dimensions, shared flag |
+| FPS         | `FUNCTION_PARAMETER_STRUCT` | e.g., `myproc`   | parameter list with types      |
+| Processinfo | `PROCESSINFO`               | auto             | loop type (finite/infinite)    |
 
 ### 2.3 CLI Surface
 
@@ -92,13 +91,13 @@ Group by component:
 
 Check which documentation rules will fire:
 
-| Rule                         | Applies?                    | Action needed               |
-| ---------------------------- | --------------------------- | --------------------------- |
-| `readme-update`              | Module files added/removed? | Update module README        |
-| `help-consistency`           | CLI commands changed?       | Cross-check help sources    |
-| `whatsnew-update`            | Significant feature?        | Add entry to docs/whatsnew.md         |
-| `script-docs`                | Scripts changed?            | Update docs/guide/scripts.md          |
-| `documentation`              | New doc page needed?        | Add to mkdocs.yml nav       |
+| Rule               | Applies?                    | Action needed                 |
+| ------------------ | --------------------------- | ----------------------------- |
+| `readme-update`    | Module files added/removed? | Update module README          |
+| `help-consistency` | CLI commands changed?       | Cross-check help sources      |
+| `whatsnew-update`  | Significant feature?        | Add entry to docs/whatsnew.md |
+| `script-docs`      | Scripts changed?            | Update docs/guide/scripts.md  |
+| `documentation`    | New doc page needed?        | Add to mkdocs.yml nav         |
 
 ### 3.3 Test Touchpoints
 
@@ -147,14 +146,14 @@ testable:
 
 Flag any of these if they apply:
 
-| Risk                          | Mitigation                                             |
-| ----------------------------- | ------------------------------------------------------ |
-| Cross-module dependency added | Verify with `docs/arch/dependency_graph.md`                      |
-| Performance-sensitive path    | Consult `performance-practices.md`; plan benchmarking  |
-| Breaking API change           | Document migration path; consider deprecation period   |
+| Risk                          | Mitigation                                                |
+| ----------------------------- | --------------------------------------------------------- |
+| Cross-module dependency added | Verify with `docs/arch/dependency_graph.md`               |
+| Performance-sensitive path    | Consult `performance-practices.md`; plan benchmarking     |
+| Breaking API change           | Document migration path; consider deprecation period      |
 | fpsexec linkage               | Verify with `EXPORT_FPSEXEC` + `milk_add_fpsexec_stubs()` |
-| Large refactor                | Use `refactor-c-source` skill; split into multiple PRs |
-| Concurrency / shared memory   | Consult `concurrency-practices.md`                     |
+| Large refactor                | Use `refactor-c-source` skill; split into multiple PRs    |
+| Concurrency / shared memory   | Consult `concurrency-practices.md`                        |
 
 ## Output Format
 

@@ -10,7 +10,7 @@ framework. The design rules (delta rendering, colour levels, dependencies, input
 flags, colours, tabs, panel focus, Unicode, modals) are in
 [`tui-conventions`](../../rules/tui-conventions.md); `milk-CTRL` is the reference implementation.
 
----
+______________________________________________________________________
 
 ## 1. Directory Structure
 
@@ -30,7 +30,7 @@ src/tui/myTUI/
 └── myTUI_render.c         ← Drawing functions
 ```
 
----
+______________________________________________________________________
 
 ## 2. Files to Start From
 
@@ -44,7 +44,7 @@ src/tui/myTUI/
 - `src/tui/procCTRL/`: a second example (`procCTRL_TUI.c`, `procCTRL_TUI_render.c`,
   `procCTRL_TUI_input.c`).
 
----
+______________________________________________________________________
 
 ## 3. Patterns in milk-CTRL
 

@@ -27,10 +27,11 @@ The architecture orbits around two primary concepts:
       semaphores that trigger downstream processes.
 
 2. **Function Processing System (FPS):**
-   - The control and parameter layer. FPS manages configuration parameters, state, and commands for
-     compute units. FPS instances reside in shared memory (`$MILK_SHM_DIR/*.fps.shm` and
-     `*.fps.d/`), allowing for real-time adjustments via the CLI, GUI, or other automated processes
-     without restarting the compute module itself.
+
+    - The control and parameter layer. FPS manages configuration parameters, state, and commands for
+      compute units. FPS instances reside in shared memory (`$MILK_SHM_DIR/*.fps.shm` and
+      `*.fps.d/`), allowing for real-time adjustments via the CLI, GUI, or other automated processes
+      without restarting the compute module itself.
 
 ```mermaid
 graph TD

@@ -71,14 +71,14 @@ $ pip install -e python/                          # optional: milk pipelines
 
 ### CMake options
 
-| Option         | Default | Description                                       |
-| -------------- | ------- | ------------------------------------------------- |
-| `USE_COREMODS` | ON      | Build core modules (COREMOD\_\*)                  |
-| `USE_CFITSIO`  | ON      | Build FITS I/O (requires cfitsio)                 |
-| `USE_CLI`      | ON      | Build interactive CLI (`milk-cli`), TUI, scripts  |
-| `USE_READLINE` | ON      | Enable readline for CLI input                     |
-| `USE_GSL`      | ON      | Enable GSL for plugins                            |
-| `USE_CUDA`     | OFF     | Enable CUDA GPU acceleration                      |
+| Option         | Default | Description                                      |
+| -------------- | ------- | ------------------------------------------------ |
+| `USE_COREMODS` | ON      | Build core modules (COREMOD\_\*)                 |
+| `USE_CFITSIO`  | ON      | Build FITS I/O (requires cfitsio)                |
+| `USE_CLI`      | ON      | Build interactive CLI (`milk-cli`), TUI, scripts |
+| `USE_READLINE` | ON      | Enable readline for CLI input                    |
+| `USE_GSL`      | ON      | Enable GSL for plugins                           |
+| `USE_CUDA`     | OFF     | Enable CUDA GPU acceleration                     |
 
 ### Environment variables
 

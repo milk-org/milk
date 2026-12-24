@@ -30,13 +30,13 @@ Document the exact reproduction steps.
 
 Determine which subsystem is affected:
 
-| Symptom           | Component     | Key Files                   |
-| ----------------- | ------------- | --------------------------- |
+| Symptom           | Component     | Key Files                                 |
+| ----------------- | ------------- | ----------------------------------------- |
 | CLI crash/error   | CLI           | `src/cli/` (`CLIcore/`, `libmilkscript/`) |
-| Stream corruption | ImageStreamIO | `src/engine/ImageStreamIO/` |
-| FPS sync issue    | libfps        | `src/engine/libfps/`        |
-| Standalone crash  | fpsexec unit  | Module source               |
-| Build failure     | CMake         | `CMakeLists.txt` files      |
+| Stream corruption | ImageStreamIO | `src/engine/ImageStreamIO/`               |
+| FPS sync issue    | libfps        | `src/engine/libfps/`                      |
+| Standalone crash  | fpsexec unit  | Module source                             |
+| Build failure     | CMake         | `CMakeLists.txt` files                    |
 
 ## 3. Diagnose
 

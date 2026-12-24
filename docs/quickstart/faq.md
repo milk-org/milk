@@ -50,6 +50,7 @@ ______________________________________________________________________
         ```
 
     === "Disable readline (keep CLI)"
+
         ```bash
         cmake .. -DUSE_READLINE=OFF
         ```

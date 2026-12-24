@@ -88,14 +88,14 @@ if @test "imean(cam) > 1"; then echo bright; fi        # status 0 if true, 1 if 
 
 Operators, loosest first:
 
-| Operators                       | Notes                                                            |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `=` `+=` `-=` `*=` `/=`, `?:`   | `c ? a : b`: a scalar `c` evaluates only its branch (in a fused statement both run, and a zero divisor in either gives `inf` or NaN, not an error); an image `c` selects per pixel; `im[mask] = expr` (also `+=` `-=` `*=` `/=`) writes only where `mask != 0` |
-| `\|\|`, `&&`                    | skip the right side once the result is known: `0 && (x = 1)`     |
-| `\|`, `^^`, `&`                 | bitwise or, xor, and (on scalars and per pixel on images)        |
-| `==` `!=`, `<` `<=` `>` `>=`    | 1 or 0; on images, a 0/1 mask per pixel; comparisons may be chained (`0 <= x < n` evaluates `x` once as `(0 <= x) && (x < n)`) |
-| `<<` `>>`, `+` `-`, `*` `/` `%` `@` | bit shifts (a count outside $0..63$ gives 0); `"a" + "b"` concatenates strings; `A @ B` is matrix multiplication (`matmul(A, B)`) |
-| unary `-` `~` `!`, postfix `.T` | unary negation, bitwise NOT (`~`), logical NOT (`!`); `A.T` is `transpose(A)` |
+| Operators                           | Notes                                                                                                                                                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `=` `+=` `-=` `*=` `/=`, `?:`       | `c ? a : b`: a scalar `c` evaluates only its branch (in a fused statement both run, and a zero divisor in either gives `inf` or NaN, not an error); an image `c` selects per pixel; `im[mask] = expr` (also `+=` `-=` `*=` `/=`) writes only where `mask != 0` |
+| `\|\|`, `&&`                        | skip the right side once the result is known: `0 && (x = 1)`                                                                                                                                                                                                   |
+| `\|`, `^^`, `&`                     | bitwise or, xor, and (on scalars and per pixel on images)                                                                                                                                                                                                      |
+| `==` `!=`, `<` `<=` `>` `>=`        | 1 or 0; on images, a 0/1 mask per pixel; comparisons may be chained (`0 <= x < n` evaluates `x` once as `(0 <= x) && (x < n)`)                                                                                                                                 |
+| `<<` `>>`, `+` `-`, `*` `/` `%` `@` | bit shifts (a count outside $0..63$ gives 0); `"a" + "b"` concatenates strings; `A @ B` is matrix multiplication (`matmul(A, B)`)                                                                                                                              |
+| unary `-` `~` `!`, postfix `.T`     | unary negation, bitwise NOT (`~`), logical NOT (`!`); `A.T` is `transpose(A)`                                                                                                                                                                                  |
 
 `^` is not an operator (write `pow(a, b)`; `^^` is bitwise XOR). The built-in constants `pi` ($\pi$),
 `nan` (`NAN`), and `inf` (`INFINITY`; `-inf` via unary `-`) are reserved: they cannot be assigned,
@@ -125,26 +125,26 @@ targets, a comparison chain 8 comparisons, and a string literal 1023 bytes.
 
 Functions (the math ones also apply per pixel to an image):
 
-| Kind             | Functions                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| Math             | `sin cos tan asin acos atan sinh cosh tanh exp exp2 log log10 log2 sqrt cbrt ceil floor round trunc abs sign posi erf erfc isnan isfinite wrap_pi sinc`; `log` is the natural logarithm, `log10` is base 10, `trunc(x)` rounds toward zero, `wrap_pi(x)` wraps into $(-\pi, \pi]$, `sinc(x)` is $\sin(\pi x)/(\pi x)$ ($\text{sinc}(0)=1$) |
-| Math, 2-3 args   | `pow(a,b)`, `atan2(y,x)`, `hypot(x,y)`, `fmod(a,b)`, `min(a,b)`, `max(a,b)`, `clamp(x,lo,hi)` |
-| Datatype casts   | `f32 f64 u8 i8 u16 i16 u32 i32 u64 i64`: cast a scalar or produce an image of that type; an integer cast of a number gives the integer that type stores (truncated toward zero and wrapped, NaN and inf give 0: `u32(-1)` is 4294967295, `i64(1e19)` is -8446744073709551616), a `u64` of $2^{63}$ or more as a double (`u64(-1)` is `1.84467440737096e+19`) |
-| Image to number  | `itot imin imax imean istd irms ivar imedian norm asum`, `perc(im,f)`, `dot(a,b)`, `trace(A)` |
-| Image to tuple   | `m, s[, lo, hi] = istats(im)`: mean, std, min, and max; `cx, cy[, flux] = icentroid(im[, th])`: thresholded flux-weighted CoG; `px, py = iargmax(im)` / `iargmin(im)` (2-D) and `px, py, pz = iargmax(cube)` / `iargmin(cube)` (3-D; `-1` when all NaN) |
-| Image to integer | `icount(im)` (non-zero, non-NaN pixels), `iargmax(im)`, `iargmin(im)`, `iamax(im)` (index of $\max \|x_i\|$) |
-| Along one axis   | `itot imin imax imean istd irms ivar norm asum`, `cumsum(im[,axis])` plus an axis: `imean(cube, 2)` is the mean frame |
-| Stencil / LUT    | `shift(im,dx[,dy])` (edge-clamped 2-D neighbor offset), `roll(im,dx[,dy[,dz]])` (periodic wrap-around shift), `lut(x,tbl[,x0,dx])` (1-D linear LUT) |
+| Kind             | Functions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Math             | `sin cos tan asin acos atan sinh cosh tanh exp exp2 log log10 log2 sqrt cbrt ceil floor round trunc abs sign posi erf erfc isnan isfinite wrap_pi sinc`; `log` is the natural logarithm, `log10` is base 10, `trunc(x)` rounds toward zero, `wrap_pi(x)` wraps into $(-\pi, \pi]$, `sinc(x)` is $\sin(\pi x)/(\pi x)$ ($\text{sinc}(0)=1$)                                                                                                                                                                                                 |
+| Math, 2-3 args   | `pow(a,b)`, `atan2(y,x)`, `hypot(x,y)`, `fmod(a,b)`, `min(a,b)`, `max(a,b)`, `clamp(x,lo,hi)`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Datatype casts   | `f32 f64 u8 i8 u16 i16 u32 i32 u64 i64`: cast a scalar or produce an image of that type; an integer cast of a number gives the integer that type stores (truncated toward zero and wrapped, NaN and inf give 0: `u32(-1)` is 4294967295, `i64(1e19)` is -8446744073709551616), a `u64` of $2^{63}$ or more as a double (`u64(-1)` is `1.84467440737096e+19`)                                                                                                                                                                               |
+| Image to number  | `itot imin imax imean istd irms ivar imedian norm asum`, `perc(im,f)`, `dot(a,b)`, `trace(A)`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Image to tuple   | `m, s[, lo, hi] = istats(im)`: mean, std, min, and max; `cx, cy[, flux] = icentroid(im[, th])`: thresholded flux-weighted CoG; `px, py = iargmax(im)` / `iargmin(im)` (2-D) and `px, py, pz = iargmax(cube)` / `iargmin(cube)` (3-D; `-1` when all NaN)                                                                                                                                                                                                                                                                                    |
+| Image to integer | `icount(im)` (non-zero, non-NaN pixels), `iargmax(im)`, `iargmin(im)`, `iamax(im)` (index of $\max \|x_i\|$)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Along one axis   | `itot imin imax imean istd irms ivar norm asum`, `cumsum(im[,axis])` plus an axis: `imean(cube, 2)` is the mean frame                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Stencil / LUT    | `shift(im,dx[,dy])` (edge-clamped 2-D neighbor offset), `roll(im,dx[,dy[,dz]])` (periodic wrap-around shift), `lut(x,tbl[,x0,dx])` (1-D linear LUT)                                                                                                                                                                                                                                                                                                                                                                                        |
 | Spatial / Remap  | `medfilt3(im)`, `medfilt5(im)`, `medfilt7(im)` ($3\times3$, $5\times5$, $7\times7$ median), `imin3(im)`, `imax3(im)` ($3\times3$ min/max erosion/dilation), `boxmean(im,r)` (separable $(2r+1)\times(2r+1)$ box mean, $r \in \{1..64\}$), `conv2(im,K)` (2-D convolution with odd kernel `K` up to $31\times31$), `gauss(im,sx[,sy])`, `bblur1pix(im[,amp,niter])`, `rotate2d(im[,angle])`, `circsym(im[,cx,cy])`, `circasym(im[,cx,cy])`, `interp2(im,xmap,ymap)`, `pixremap(im,map[,fill])`, `pixunmap(im,map[,n])`, `rprof(im[,cx,cy])` |
-| Temporal / Delay | `streamdelay(im[,weights], delay=..., unit=..., interp=..., avemode=..., window=..., buffsize=...)`: per-call-site ring-buffer delay, fractional interpolation, causal window average (`avemode` 1..4), or 1-D FIR filter in seconds (`unit=0`) or frames (`unit=1`) |
-| Image to image   | `where(c,a,b)`, `transpose(im)` (or `im.T`), `reshape(im,nx[,ny,nz])`, `rot90(im[,k])`, `hstack(A,B,...)`, `vstack(A,B,...)`, `dstack(A,B,...)`, `cat(axis,A,B,...)`, `vec(x0,...)` (or `[x0, ...]`; `vec(im)` flattens an image), `linspace(a,b,n)`, `[expr for x = a:b[:s], ...]`, `zeros(nx[,ny[,nz]])`, `eye(N[,M])`, `diag(X[,k])`, `matmul(A,B)` (or `A @ B`), `outer(x,y)`, `einsum("subscripts",A[,B])` |
-| BLAS (in-place)  | `scal(a,x)`, `axpy(a,x,y)`, `gemv(a,A,x,b,y)`, `symv(a,A,x,b,y)`, `ger(a,x,y,A)`, `syrk(a,A,b,C)`, `gemm(a,A,B,b,C)`; a transposed operand is written `A.T` |
-| LAPACK / Solvers | `trsv(A,b[,uplo[,diag]])`, `trsm(A,B[,uplo[,diag[,a]]])` (`uplo` is `"U"` by default and names the triangle of `A` as written: `trsv(L.T, b, "U")`), `solve(A,B[,reg])`, `gesv(A,B)`, `posv(A,B[,uplo])` (`"L"` by default), `gels(A,B)`, `inv(A)`, `pinv(A[,rtol])`, `s = svd(A)` / `U, s, Vt = svd(A)` (thin SVD), `w = eigh(C[,k])` / `w, V = eigh(C[,k])` (symmetric eigendecomposition, full or top `k`, ascending) |
-| Spectral (FFTW)  | `fft(im[, axis])` (forward 1-D/2-D/3-D DFT, or batched 1-D DFT along `axis` 0..2, to complex float or complex double for float64 input), `ifft(im[, axis])` ($1/N$-normalized inverse DFT), `fftshift(im)` (swap half-spaces on all axes) |
-| Coordinates/PRNG | `ix iy ir itheta (im[, cx, cy])`: per pixel x, y, radius, angle from `(cx, cy)`, by default `(xsize/2, ysize/2)`; `rand([im[, seed]])` ($[0,1)$), `randn([im[, seed]])` ($\mathcal{N}(0,1)$) |
-| Strings          | `strlen toupper tolower`, `substr(s,start,len)`, `replace(s,old,new)`, `hex oct bin`     |
-| Complex images   | `cplx(re,im)`, `expi(phi)`, `real imag abs arg conj`; `+ - * /`, `-z`, and `c ? z : w` work on them |
-| User functions   | `def f(x, a, ...) = <expr>`: inline function usable on scalars and fused into image passes |
+| Temporal / Delay | `streamdelay(im[,weights], delay=..., unit=..., interp=..., avemode=..., window=..., buffsize=...)`: per-call-site ring-buffer delay, fractional interpolation, causal window average (`avemode` 1..4), or 1-D FIR filter in seconds (`unit=0`) or frames (`unit=1`)                                                                                                                                                                                                                                                                       |
+| Image to image   | `where(c,a,b)`, `transpose(im)` (or `im.T`), `reshape(im,nx[,ny,nz])`, `rot90(im[,k])`, `hstack(A,B,...)`, `vstack(A,B,...)`, `dstack(A,B,...)`, `cat(axis,A,B,...)`, `vec(x0,...)` (or `[x0, ...]`; `vec(im)` flattens an image), `linspace(a,b,n)`, `[expr for x = a:b[:s], ...]`, `zeros(nx[,ny[,nz]])`, `eye(N[,M])`, `diag(X[,k])`, `matmul(A,B)` (or `A @ B`), `outer(x,y)`, `einsum("subscripts",A[,B])`                                                                                                                            |
+| BLAS (in-place)  | `scal(a,x)`, `axpy(a,x,y)`, `gemv(a,A,x,b,y)`, `symv(a,A,x,b,y)`, `ger(a,x,y,A)`, `syrk(a,A,b,C)`, `gemm(a,A,B,b,C)`; a transposed operand is written `A.T`                                                                                                                                                                                                                                                                                                                                                                                |
+| LAPACK / Solvers | `trsv(A,b[,uplo[,diag]])`, `trsm(A,B[,uplo[,diag[,a]]])` (`uplo` is `"U"` by default and names the triangle of `A` as written: `trsv(L.T, b, "U")`), `solve(A,B[,reg])`, `gesv(A,B)`, `posv(A,B[,uplo])` (`"L"` by default), `gels(A,B)`, `inv(A)`, `pinv(A[,rtol])`, `s = svd(A)` / `U, s, Vt = svd(A)` (thin SVD), `w = eigh(C[,k])` / `w, V = eigh(C[,k])` (symmetric eigendecomposition, full or top `k`, ascending)                                                                                                                   |
+| Spectral (FFTW)  | `fft(im[, axis])` (forward 1-D/2-D/3-D DFT, or batched 1-D DFT along `axis` 0..2, to complex float or complex double for float64 input), `ifft(im[, axis])` ($1/N$-normalized inverse DFT), `fftshift(im)` (swap half-spaces on all axes)                                                                                                                                                                                                                                                                                                  |
+| Coordinates/PRNG | `ix iy ir itheta (im[, cx, cy])`: per pixel x, y, radius, angle from `(cx, cy)`, by default `(xsize/2, ysize/2)`; `rand([im[, seed]])` ($[0,1)$), `randn([im[, seed]])` ($\mathcal{N}(0,1)$)                                                                                                                                                                                                                                                                                                                                               |
+| Strings          | `strlen toupper tolower`, `substr(s,start,len)`, `replace(s,old,new)`, `hex oct bin`                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Complex images   | `cplx(re,im)`, `expi(phi)`, `real imag abs arg conj`; `+ - * /`, `-z`, and `c ? z : w` work on them                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| User functions   | `def f(x, a, ...) = <expr>`: inline function usable on scalars and fused into image passes                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 `imin` and `imax` (and their axis forms) skip NaN pixels and give NaN only when every pixel is NaN.
 `imedian` and `perc` do not handle NaN, which sorts anywhere: leave NaN pixels out with a mask,
@@ -167,8 +167,7 @@ bits, a double one 32 and 20 more derived from them. `randn` is a Box-Muller tra
 such values: normal out to 6.6 $\sigma$ in a float32 pass and 8.5 $\sigma$ in a double one. On
 one thread `rand` costs about 0.5 ns per pixel (1 ns in double) and `randn` about 2 ns (4.5 ns).
 
-A second image argument is a mask: `imean(im, mask)` (also `itot imin imax istd irms ivar imedian
-norm asum`) and `perc(im, f, mask)` reduce over the pixels where the mask is not zero; no pixel
+A second image argument is a mask: `imean(im, mask)` (also `itot imin imax istd irms ivar imedian norm asum`) and `perc(im, f, mask)` reduce over the pixels where the mask is not zero; no pixel
 gives NaN, or 0 for `itot`/`asum`/`norm`. A number instead is an axis. On the left-hand side of an
 assignment, `im[mask] = expr` (and `+=` `-=` `*=` `/=`) writes only the pixels where `mask` (an
 image or boolean expression that broadcasts to `im`'s shape, as the right-hand side does) is non-zero,
@@ -279,17 +278,17 @@ The unit options of `milk-fpsexec-milk-calc` and the `.unit.*` FPS entries they 
 (`milk-fpsexec-milk-calc -h` lists the unit options under `Unit Options` and the declared
 parameters under `Parameters`):
 
-| Option | FPS Entry | Meaning |
-| --- | --- | --- |
-| `-e`, `--expr` | `.unit.expr` | the statements, separated by `;` or newlines |
-| `-t`, `--trigger` | `.unit.trigger` | a stream whose frames run them; none: once, or each tick of `-loopd` |
-| `-p`, `--params` | `.unit.params` | parameters, `name:type[=default][:help]` as for `@args` (`int` `uint` `float` `bool` `str` `stream` `fits`), separated by blanks (a help text is one word here; a word without `:` declares a `str`): the values set them |
-| `-f`, `--file` | `.unit.file` | read the statements from this file instead (`#` starts a comment) |
-| `-i`, `--init` | `.unit.init` | statements run once before frame 0 (and again if `.unit.init` is set live) |
-| `-I`, `--initfile` | `.unit.initfile` | read the init statements from this file instead |
-| `-l`, `--lib` | `.unit.libs` | a C extension to load, `.c` (compiled) or `.so` ([C extensions](calc_c_extensions.md)) |
-| `--list [PATTERN]` | | print the built-in functions, operators, constants, and C extensions, as `@calc --list` |
-| | `.unit.error` | set by the unit: why the loop stopped |
+| Option             | FPS Entry        | Meaning                                                                                                                                                                                                                   |
+| ------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-e`, `--expr`     | `.unit.expr`     | the statements, separated by `;` or newlines                                                                                                                                                                              |
+| `-t`, `--trigger`  | `.unit.trigger`  | a stream whose frames run them; none: once, or each tick of `-loopd`                                                                                                                                                      |
+| `-p`, `--params`   | `.unit.params`   | parameters, `name:type[=default][:help]` as for `@args` (`int` `uint` `float` `bool` `str` `stream` `fits`), separated by blanks (a help text is one word here; a word without `:` declares a `str`): the values set them |
+| `-f`, `--file`     | `.unit.file`     | read the statements from this file instead (`#` starts a comment)                                                                                                                                                         |
+| `-i`, `--init`     | `.unit.init`     | statements run once before frame 0 (and again if `.unit.init` is set live)                                                                                                                                                |
+| `-I`, `--initfile` | `.unit.initfile` | read the init statements from this file instead                                                                                                                                                                           |
+| `-l`, `--lib`      | `.unit.libs`     | a C extension to load, `.c` (compiled) or `.so` ([C extensions](calc_c_extensions.md))                                                                                                                                    |
+| `--list [PATTERN]` |                  | print the built-in functions, operators, constants, and C extensions, as `@calc --list`                                                                                                                                   |
+|                    | `.unit.error`    | set by the unit: why the loop stopped                                                                                                                                                                                     |
 
 - `fpsinit`, and `exec` when the FPS does not exist yet, create the FPS from the unit options. On an
   existing FPS, `-e` `-f` `-i` `-I` `-l` (with `fpsinit`, `set`, `exec` or `runstart`) write
@@ -339,62 +338,62 @@ parameters under `Parameters`):
   a steadily growing `_torn` means a producer faster than the unit, or a writer that never clears
   its flag.
 - Statements of the program language, on top of the calculator's:
-  - `if <scalar>: <statement>` runs a single statement when the condition is not 0
-    (`if imax(cam) > 60000: skip`, `if _n % 100 == 0: post(out)`); this form takes no `elif`
-    or `else`.
-  - `if <cond> { ... } elif <cond> { ... } else { ... }` groups multiple statements into
-    conditional blocks (`else if` is written `elif`); conditions are kept as compiled scalar programs (`< 1` µs per check).
-  - `for k = start:stop[:step] { ... }` runs a bounded loop (inclusive of `stop`, default `step`
-    `1`); more than 100,000 iterations of a loop, those of the loops nested in it included, is an
-    error.
-  - `local name = <expr>` (or `L:name = <expr>` / `@L:name = <expr>`) creates a process-private
-    scratch image that is not exported to `/dev/shm`; later statements read it as `name` even when
-    a shared stream of that name exists, but a session or unit that already has that stream open
-    refuses it. When a `local` image is consumed only by
-    the immediately following compatible statement in the same basic block, the compiler merges
-    both statements into one cache-resident pass and elides the intermediate memory write.
-  - `def f(x, a, ...) = <expr>` defines an inline function, at most 64 of them with 1 to 8
-    parameters; a call may name them (`f(im, a=2)`), and a `def` may call another one, 4 deep at
-    most. A call is inlined: each parameter is replaced by its argument, so reductions,
-    library functions and slices of a parameter work as if written out (`def avg(x) = imean(x)`,
-    `def nrm(x) = x / imax(x)`); the compiler computes a pure argument once per pixel. An argument
-    that draws random numbers or keeps state (`rand`, `ema`, `post`, a C extension) may be used
-    only once in the body. A `def` is a statement of its own, not inside `if` or `for`, and
-    belongs to the text that holds it: the statements do not see a `def` of `.unit.init`. In `@calc`
-    a `def` lasts for the session (64 at most; a `def` of the same name replaces it), and its body
-    is checked when it is defined: every name other than a parameter, and every function,
-    must exist; in a unit, where the body may use a name the program creates later, at each call.
-  - `ema(expr, alpha)` maintains a per-call-site persistent exponential moving average image or
-    scalar, `s = (1 - alpha) * s + alpha * expr`, updated in a step of its own before the
-    statement's pass (seeded with `expr` on frame 0 after `init` or recompile).
-  - `streamdelay(im[, weights], delay=..., unit=..., interp=..., avemode=..., window=..., buffsize=...)`
-    maintains a private per-call-site ring buffer (`COREMOD_memory` `milk_stream_delay_*` engine)
-    supporting discrete or linearly interpolated (`interp=1`) delays in seconds (`unit=0`) or
-    frames (`unit=1`), causal temporal window filters (`avemode`: `1` boxcar, `2` linear, `3`
-    exponential, `4` Gaussian over `window`), and arbitrary 1-D FIR linear combinations via an
-    optional `weights` image. Unbound parameters are automatically exposed in the unit's FPS (use
-    `streamdelay:label(...)` for multiple independent instances in one unit).
-  - `a, b = expr1, expr2` assigns multiple images (fused into a single pass when compatible) or
-    multiple scalars; `m, s[, lo, hi] = istats(im)` unpacks mean, std, min, and max from one
-    reduction pass.
-  - `s.<im>.<prop>`, `f.<fps>.<param>` and `p.<proc>.<field>` can be read directly inside kept
-    expressions or assigned on the left-hand side (`f.loop.gain = ...`, `s.out.kw.STREHL = ...`).
-  - `skip` ends the tick: the statements after it do not run (the history rings are still
-    updated); outputs already written are posted.
-  - `post(name)` posts output `name` this tick even when no statement wrote it (readers waiting on
-    it wake up); writes post by themselves.
-  - `hist(s, N)` declares the ring stream `s_hist`, the last `N` frames of `s` (one more axis, slot
-    `n % N` holds frame `n`), filled after the statements of each tick, so inside a tick it holds
-    frames `n-1` to `n-N`; `prev(s)` and `prev(s, k)` read frame `n-1` and `n-k` of it, for `k`
-    from 1 to `N-1` (`diff = cam - prev(cam)`, `bg = imean(cam_hist, 2)`), as images of `s`'s shape;
-    a `prev` of an undeclared stream declares a ring of depth 2. The stream must exist when the unit
-    builds its program: make an output the program writes in `.unit.init` (`-i "o = cam * 0"`).
-    A `<s>_hist` of another depth, left by another unit, is refused: remove it
-    (`mem.rmshmim cam_hist`) once no unit uses it. The ring is a stream, so other
-    processes read it too. A program has at most 16 rings and 128 statements; `hist` and `prev`
-    work only in a unit (outside one, and with `--explain`, they are an error).
-  - `zeros(nx[, ny[, nz]])` makes a zero image of that shape (float; cast for another type,
-    `out = f64(zeros(64, 64))`), so an output can be created with an explicit shape and type.
+    - `if <scalar>: <statement>` runs a single statement when the condition is not 0
+      (`if imax(cam) > 60000: skip`, `if _n % 100 == 0: post(out)`); this form takes no `elif`
+      or `else`.
+    - `if <cond> { ... } elif <cond> { ... } else { ... }` groups multiple statements into
+      conditional blocks (`else if` is written `elif`); conditions are kept as compiled scalar programs (`< 1` µs per check).
+    - `for k = start:stop[:step] { ... }` runs a bounded loop (inclusive of `stop`, default `step`
+      `1`); more than 100,000 iterations of a loop, those of the loops nested in it included, is an
+      error.
+    - `local name = <expr>` (or `L:name = <expr>` / `@L:name = <expr>`) creates a process-private
+      scratch image that is not exported to `/dev/shm`; later statements read it as `name` even when
+      a shared stream of that name exists, but a session or unit that already has that stream open
+      refuses it. When a `local` image is consumed only by
+      the immediately following compatible statement in the same basic block, the compiler merges
+      both statements into one cache-resident pass and elides the intermediate memory write.
+    - `def f(x, a, ...) = <expr>` defines an inline function, at most 64 of them with 1 to 8
+      parameters; a call may name them (`f(im, a=2)`), and a `def` may call another one, 4 deep at
+      most. A call is inlined: each parameter is replaced by its argument, so reductions,
+      library functions and slices of a parameter work as if written out (`def avg(x) = imean(x)`,
+      `def nrm(x) = x / imax(x)`); the compiler computes a pure argument once per pixel. An argument
+      that draws random numbers or keeps state (`rand`, `ema`, `post`, a C extension) may be used
+      only once in the body. A `def` is a statement of its own, not inside `if` or `for`, and
+      belongs to the text that holds it: the statements do not see a `def` of `.unit.init`. In `@calc`
+      a `def` lasts for the session (64 at most; a `def` of the same name replaces it), and its body
+      is checked when it is defined: every name other than a parameter, and every function,
+      must exist; in a unit, where the body may use a name the program creates later, at each call.
+    - `ema(expr, alpha)` maintains a per-call-site persistent exponential moving average image or
+      scalar, `s = (1 - alpha) * s + alpha * expr`, updated in a step of its own before the
+      statement's pass (seeded with `expr` on frame 0 after `init` or recompile).
+    - `streamdelay(im[, weights], delay=..., unit=..., interp=..., avemode=..., window=..., buffsize=...)`
+      maintains a private per-call-site ring buffer (`COREMOD_memory` `milk_stream_delay_*` engine)
+      supporting discrete or linearly interpolated (`interp=1`) delays in seconds (`unit=0`) or
+      frames (`unit=1`), causal temporal window filters (`avemode`: `1` boxcar, `2` linear, `3`
+      exponential, `4` Gaussian over `window`), and arbitrary 1-D FIR linear combinations via an
+      optional `weights` image. Unbound parameters are automatically exposed in the unit's FPS (use
+      `streamdelay:label(...)` for multiple independent instances in one unit).
+    - `a, b = expr1, expr2` assigns multiple images (fused into a single pass when compatible) or
+      multiple scalars; `m, s[, lo, hi] = istats(im)` unpacks mean, std, min, and max from one
+      reduction pass.
+    - `s.<im>.<prop>`, `f.<fps>.<param>` and `p.<proc>.<field>` can be read directly inside kept
+      expressions or assigned on the left-hand side (`f.loop.gain = ...`, `s.out.kw.STREHL = ...`).
+    - `skip` ends the tick: the statements after it do not run (the history rings are still
+      updated); outputs already written are posted.
+    - `post(name)` posts output `name` this tick even when no statement wrote it (readers waiting on
+      it wake up); writes post by themselves.
+    - `hist(s, N)` declares the ring stream `s_hist`, the last `N` frames of `s` (one more axis, slot
+      `n % N` holds frame `n`), filled after the statements of each tick, so inside a tick it holds
+      frames `n-1` to `n-N`; `prev(s)` and `prev(s, k)` read frame `n-1` and `n-k` of it, for `k`
+      from 1 to `N-1` (`diff = cam - prev(cam)`, `bg = imean(cam_hist, 2)`), as images of `s`'s shape;
+      a `prev` of an undeclared stream declares a ring of depth 2. The stream must exist when the unit
+      builds its program: make an output the program writes in `.unit.init` (`-i "o = cam * 0"`).
+      A `<s>_hist` of another depth, left by another unit, is refused: remove it
+      (`mem.rmshmim cam_hist`) once no unit uses it. The ring is a stream, so other
+      processes read it too. A program has at most 16 rings and 128 statements; `hist` and `prev`
+      work only in a unit (outside one, and with `--explain`, they are an error).
+    - `zeros(nx[, ny[, nz]])` makes a zero image of that shape (float; cast for another type,
+      `out = f64(zeros(64, 64))`), so an output can be created with an explicit shape and type.
 - An element-wise image assignment (`out = a*b + c`, also `+=` `-=` `*=` `/=` and masked
   `out[mask] = ...`), with slices (including binned `[::2b]` slices and `end`), broadcast operands
   (not for `/=`), bitwise operators, complex arithmetic, `shift()`, `roll()`, `lut()`, `ema()`,
@@ -501,8 +500,7 @@ this session gives a pass of that size; a unit's `.procinfo.NBthread` can differ
 merged into an earlier pass, a scalar statement, or a constructor or library step. The last line
 gives the number of statements and of steps they run in. It does not run them, so no image or
 variable is written or created. A pass whose shape is
-only known at run time, such as a slice of a target the statements create, shows `a shape set at run
-time`, and operand shapes that do not match are reported when the statement runs.
+only known at run time, such as a slice of a target the statements create, shows `a shape set at run time`, and operand shapes that do not match are reported when the statement runs.
 
 Slices, broadcasting and axis reductions are part of the one pass too: a slice operand
 (`a[0:63,:]`, `cube[:,:,k]`, `a[::2,-*]`, `a[::2b,*]`) is read through a strided or binned view of
@@ -549,6 +547,6 @@ installed under `$MILK_INSTALLDIR/lib/milk/calc.d/` (or `$MILK_CALC_EXT_DIR`; se
 `MILK_CALC_NO_AUTOLOAD=1` to skip) is auto-loaded by sessions and `milk.calc` units before explicit
 `-l` / `MILK_CALC_LIBS` entries, and a `loadlib <file>` statement loads one from `@calc` text.
 
----
+______________________________________________________________________
 
 ← [Scripting](scripting.md) · [Stream Slicing](slicing.md) · [C Extensions (`milk_calc_ext.h`)](calc_c_extensions.md) · [Documentation Index](../index.md)

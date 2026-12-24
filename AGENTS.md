@@ -44,11 +44,11 @@ through a shared-memory parameter system.
 
 **Three pillars:**
 
-| Pillar                               | Purpose                                                     | Files                       |
-| ------------------------------------ | ----------------------------------------------------------- | --------------------------- |
-| **ImageStreamIO** (Streams)          | Zero-copy n-dimensional data passing between processes      | `*.im.shm`                  |
-| **FPS** (Function Processing System) | Real-time parameter sync, state control (run/stop/conf)     | `*.fps.shm`, `*.fps.d/`     |
-| **processinfo**                      | Heartbeat telemetry, loop rate profiling, health monitoring | `proc.*.shm`                |
+| Pillar                               | Purpose                                                     | Files                   |
+| ------------------------------------ | ----------------------------------------------------------- | ----------------------- |
+| **ImageStreamIO** (Streams)          | Zero-copy n-dimensional data passing between processes      | `*.im.shm`              |
+| **FPS** (Function Processing System) | Real-time parameter sync, state control (run/stop/conf)     | `*.fps.shm`, `*.fps.d/` |
+| **processinfo**                      | Heartbeat telemetry, loop rate profiling, health monitoring | `proc.*.shm`            |
 
 Compute units run as detached background processes
 (**units**) for fault isolation — a crash in one unit
@@ -59,15 +59,15 @@ ______________________________________________________________________
 
 ## 2. Read These Next (in order)
 
-| Priority   | Document                                                           | What you learn                                                                                           |
-| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| 🔴 **1st** | [`docs/arch/programmers_guide.md`](docs/arch/programmers_guide.md) | Architecture overview, `MILK_RUNNABLE` compute units, directory map, CMake conventions, header hierarchy |
-| 🔴 **2nd** | [`docs/arch/dependency_graph.md`](docs/arch/dependency_graph.md)   | Full build-tier diagrams, library link tables, standalone executable cmake patterns                 |
-| 🟠 **3rd** | [`docs/guide/streams.md`](docs/guide/streams.md)                     | `IMGID` C API, stream creation/connection, semaphore model, stream modifiers (`@S:`, `@L:`)         |
-| 🟠 **4th** | [`docs/guide/fps.md`](docs/guide/fps.md)                             | FPS parameter types, units (start, stop, states, output), `milk-fpsCTRL`                            |
-| 🟠 **5th** | [`docs/guide/scripting.md`](docs/guide/scripting.md)                 | `.milk` / `milk.bash` scripting summary; links to [`calculator.md`](docs/guide/calculator.md) and [`sessions.md`](docs/guide/sessions.md) |
-| 🟡 **6th** | [`docs/developer/code_assist.md`](docs/developer/code_assist.md)             | Index of all agent rules and workflows                                                              |
-| 🟡 **7th** | [`docs/guide/procinfo.md`](docs/guide/procinfo.md)                   | `PROCESSINFO` C API, loop profiling                                                                 |
+| Priority   | Document                                                           | What you learn                                                                                                                            |
+| ---------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔴 **1st** | [`docs/arch/programmers_guide.md`](docs/arch/programmers_guide.md) | Architecture overview, `MILK_RUNNABLE` compute units, directory map, CMake conventions, header hierarchy                                  |
+| 🔴 **2nd** | [`docs/arch/dependency_graph.md`](docs/arch/dependency_graph.md)   | Full build-tier diagrams, library link tables, standalone executable cmake patterns                                                       |
+| 🟠 **3rd** | [`docs/guide/streams.md`](docs/guide/streams.md)                   | `IMGID` C API, stream creation/connection, semaphore model, stream modifiers (`@S:`, `@L:`)                                               |
+| 🟠 **4th** | [`docs/guide/fps.md`](docs/guide/fps.md)                           | FPS parameter types, units (start, stop, states, output), `milk-fpsCTRL`                                                                  |
+| 🟠 **5th** | [`docs/guide/scripting.md`](docs/guide/scripting.md)               | `.milk` / `milk.bash` scripting summary; links to [`calculator.md`](docs/guide/calculator.md) and [`sessions.md`](docs/guide/sessions.md) |
+| 🟡 **6th** | [`docs/developer/code_assist.md`](docs/developer/code_assist.md)   | Index of all agent rules and workflows                                                                                                    |
+| 🟡 **7th** | [`docs/guide/procinfo.md`](docs/guide/procinfo.md)                 | `PROCESSINFO` C API, loop profiling                                                                                                       |
 
 ______________________________________________________________________
 

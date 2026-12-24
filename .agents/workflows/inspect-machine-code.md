@@ -14,7 +14,7 @@ report with source-level fix suggestions.
 > changes, or periodically to audit hot-path compute
 > functions for codegen quality.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ report with source-level fix suggestions.
 - `objdump` (from binutils)
 - Commands run from the root of the milk source tree
 
----
+______________________________________________________________________
 
 ## Phase 1 — Static LTO Build with Vectorization Report
 
@@ -52,7 +52,7 @@ cmake --build . -- -j$(nproc) 2>&1 \
 
 3. If the build fails, fix errors and re-run step 2.
 
----
+______________________________________________________________________
 
 ## Phase 2 — Analyze Compiler Diagnostics
 
@@ -89,7 +89,7 @@ grep -E 'note:.*not vectorized|missed:' \
    determine the source fix using the project's
    `performance-practices.md` rules.
 
----
+______________________________________________________________________
 
 ## Phase 3 — Disassemble and Inspect Assembly
 
@@ -155,13 +155,13 @@ grep -rn 'divss\|divsd\|divps\|divpd' \
 ```
 
 10. **Filter findings to hot functions only.** Not every
-    `printf` or `malloc` is a problem — only those in
-    compute loops matter. Use the function name from
-    the disassembly section headers (e.g.,
-    `<imsum2_compute>:`, any `<*_compute>:`) to determine
-    which findings are in hot paths.
+   `printf` or `malloc` is a problem — only those in
+   compute loops matter. Use the function name from
+   the disassembly section headers (e.g.,
+   `<imsum2_compute>:`, any `<*_compute>:`) to determine
+   which findings are in hot paths.
 
----
+______________________________________________________________________
 
 ## Phase 4 — Produce Optimization Report
 
@@ -191,9 +191,9 @@ grep -rn 'divss\|divsd\|divps\|divpd' \
 | Missing `MILK_HOT`           | Add `MILK_HOT` to `<stem>_compute()` and hot helpers                        |
 
 13. Present the report to the user, grouped by
-    executable and severity.
+   executable and severity.
 
----
+______________________________________________________________________
 
 ## Phase 5 — Cleanup (optional)
 
@@ -203,7 +203,7 @@ grep -rn 'divss\|divsd\|divps\|divpd' \
 rm -rf _build_lto_inspect
 ```
 
----
+______________________________________________________________________
 
 ## Notes
 

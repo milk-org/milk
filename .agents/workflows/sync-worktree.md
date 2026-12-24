@@ -13,8 +13,9 @@ fresh feature branch from it.
 1. **Check for uncommitted changes.** Run `git status`
    in the worktree root. If there are uncommitted
    changes, ask the user whether to:
-   - `git stash` them, or
-   - abort the sync.
+
+    - `git stash` them, or
+    - abort the sync.
 
 2. **Ask the user for the new branch name** if they
    haven't provided one. Use the prefixes of the

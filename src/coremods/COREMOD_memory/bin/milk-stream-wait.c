@@ -324,7 +324,7 @@ static int wait_one_spec(const stream_wait_spec_t *sp,
         {
             created = 1;
         }
-        rc      = check_stop(t_start, timeout_sec, prog, sp->name, quiet);
+        rc = check_stop(t_start, timeout_sec, prog, sp->name, quiet);
         if (rc != 0)
         {
             goto out;

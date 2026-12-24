@@ -29,14 +29,18 @@ def test_fps_manager(yield_4_fps: tuple[AutoFPS, ...]):
 
     mgr = FPSManager()
 
-    assert not a.conf_start()
-    assert not a.run_start()
+    with pytest.raises(FPSErrnoError):
+        a.conf_start()
+    with pytest.raises(FPSErrnoError):
+        a.run_start()
 
     assert a.run_stop()
     assert a.conf_stop()
 
-    assert not a.conf_start(timeoutsync=0.1)
-    assert not a.run_start(timeoutsync=0.1)
+    with pytest.raises(FPSErrnoError):
+        a.conf_start(timeoutsync=0.1)
+    with pytest.raises(FPSErrnoError):
+        a.run_start(timeoutsync=0.1)
 
     assert a.run_stop(timeoutsync=0.1)
     assert a.conf_stop(timeoutsync=0.1)

@@ -63,25 +63,25 @@ default dark theme uses:
 - **Backgrounds**: Deep charcoal or slate (e.g., RGB `20, 22, 28` for terminals; RGB `30, 32, 40`
   for panels). Avoid default pitch black or bright white backgrounds.
 - **Component-Type Colors**: Always use semantically distinct, cohesive accents:
-  - **Streams**: Cyan / Teal (e.g., RGB `80, 200, 220`).
-  - **FPS Parameters**: Soft Blue (e.g., RGB `130, 170, 255`).
-  - **Processes**: Light Purple (e.g., RGB `180, 140, 255`).
+    - **Streams**: Cyan / Teal (e.g., RGB `80, 200, 220`).
+    - **FPS Parameters**: Soft Blue (e.g., RGB `130, 170, 255`).
+    - **Processes**: Light Purple (e.g., RGB `180, 140, 255`).
 - **Status Indicators**:
-  - **Active / Running**: Bright Green (e.g., RGB `80, 220, 80`).
-  - **Idle / Waiting**: Slate Grey (e.g., RGB `130, 140, 160`).
-  - **Stale / Zombie**: Amber / Yellow (e.g., RGB `255, 180, 0`).
-  - **Crashed / Error**: Red (e.g., RGB `240, 60, 60`).
+    - **Active / Running**: Bright Green (e.g., RGB `80, 220, 80`).
+    - **Idle / Waiting**: Slate Grey (e.g., RGB `130, 140, 160`).
+    - **Stale / Zombie**: Amber / Yellow (e.g., RGB `255, 180, 0`).
+    - **Crashed / Error**: Red (e.g., RGB `240, 60, 60`).
 
 ## 7. Interactive Buttons and Tabs
 
 - **Tab Bars**: Place navigation tabs along the top borders of panels. Group tabs with single
   blank spaces between them.
 - **Button/Tab States**:
-  - **Active & Focused**: Fill with the component's accent color (foreground matches the panel
-    background).
-  - **Active & Unfocused**: Fill with a dimmed grey foreground to indicate it is selected but
-    inactive.
-  - **Inactive / Unselected**: Match the border color or use a muted grey text.
+    - **Active & Focused**: Fill with the component's accent color (foreground matches the panel
+      background).
+    - **Active & Unfocused**: Fill with a dimmed grey foreground to indicate it is selected but
+      inactive.
+    - **Inactive / Unselected**: Match the border color or use a muted grey text.
 - **Mouse Context**: Append mouse operation hints (e.g., `(Click tab)` or `(Click header to sort)`)
   in muted colors next to buttons or headers.
 
@@ -104,10 +104,10 @@ default dark theme uses:
 - **Prohibited Emojis**: Do not use standard colorful emojis (e.g., 🔴, 🟢, ⚠️). They render with
   inconsistent widths in different terminals, leading to misaligned columns and layout corruption.
 - **Approved Symbols**: Use standard monochrome block and arrow Unicode symbols:
-  - Box borders: `╭`, `╮`, `╰`, `╯`, `─`, `│`, `╔`, `╗`, `╚`, `╝`, `═`, `║`.
-  - Status/Chevrons: `▶`, `◀`, `▼`, `▲`, `●`, `◆`, `▌`, `▐`.
-  - Sparklines / Progress: ` `, `▁`, `▂`, `▃`, `▄`, `▅`, `▆`, `▇`, `█`.
-  - Drop shadows: `▒`.
+    - Box borders: `╭`, `╮`, `╰`, `╯`, `─`, `│`, `╔`, `╗`, `╚`, `╝`, `═`, `║`.
+    - Status/Chevrons: `▶`, `◀`, `▼`, `▲`, `●`, `◆`, `▌`, `▐`.
+    - Sparklines / Progress: ` `, `▁`, `▂`, `▃`, `▄`, `▅`, `▆`, `▇`, `█`.
+    - Drop shadows: `▒`.
 
 ## 10. Panels and Tabs in Complicated TUIs
 

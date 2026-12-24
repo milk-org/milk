@@ -1,7 +1,5 @@
 ---
-description: Architectural error-handling boundary —
-  library code returns failures; only application
-  entry points may terminate the process.
+description: Architectural error-handling boundary — library code returns failures; only application entry points may terminate the process.
 ---
 
 # Library vs. Application Error Handling
