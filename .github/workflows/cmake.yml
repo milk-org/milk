@@ -31,8 +31,15 @@ jobs:
       - name: Install Dependencies (cached)
         uses: awalsh128/cache-apt-pkgs-action@v1
         with:
-          packages: libcfitsio-dev libreadline-dev libfftw3-dev libgsl-dev gfortran libopenblas-dev liblapacke-dev flex bison
+          packages: libcfitsio-dev libreadline-dev libncurses-dev libfftw3-dev libgsl-dev gfortran flex bison
           version: 1.0
+
+      - name: Install OpenBLAS and LAPACKE
+        # libopenblas-dev and liblapacke-dev rely on dpkg postinst update-alternatives
+        # to create openblas.pc / lapack.pc symlinks, which cache-apt-pkgs-action skips on cache hits.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libopenblas-dev liblapacke-dev
 
       - name: Configure CMake
         # Use a bash shell so we can use the same syntax for environment variable
