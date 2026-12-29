@@ -20,17 +20,17 @@
 #include "milk_shm_seqlock.h"
 
 #define TEST_SLICE_ELEMS 256u
-#define TEST_NUM_WRITES  250000u
+#define TEST_NUM_WRITES 250000u
 
 typedef struct
 {
-    IMAGE        im;
+    IMAGE          im;
     IMAGE_METADATA md;
-    float        buf[2u * TEST_SLICE_ELEMS];
-    atomic_int   done;
-    uint64_t     reads_ok;
-    uint64_t     reads_lapped;
-    uint64_t     torn_reads;
+    float          buf[2u * TEST_SLICE_ELEMS];
+    atomic_int     done;
+    uint64_t       reads_ok;
+    uint64_t       reads_lapped;
+    uint64_t       torn_reads;
 } test_ctx_t;
 
 static void *writer_thread(void *arg)
@@ -60,8 +60,8 @@ static void *reader_thread(void *arg)
 
     for (;;)
     {
-        uint32_t rslice   = 0u;
-        uint64_t prev_c0  = last_cnt0;
+        uint32_t rslice  = 0u;
+        uint64_t prev_c0 = last_cnt0;
         if (milk_shm_pingpong_try_acquire(&ctx->im, &last_cnt0, &rslice))
         {
             const float *src =
@@ -109,17 +109,17 @@ int main(void)
     test_ctx_t ctx;
     memset(&ctx, 0, sizeof(ctx));
 
-    ctx.im.md         = &ctx.md;
-    ctx.im.array.F    = ctx.buf;
-    ctx.im.semptr     = NULL;
-    ctx.md.naxis      = 2;
-    ctx.md.size[0]    = TEST_SLICE_ELEMS;
-    ctx.md.size[1]    = 2;
-    ctx.md.nelement   = 2ULL * TEST_SLICE_ELEMS;
-    ctx.md.datatype   = _DATATYPE_FLOAT;
-    ctx.md.sem        = 0;
-    ctx.md.cnt0       = 0;
-    ctx.md.cnt1       = 1; /* so first write selects slice 0 */
+    ctx.im.md       = &ctx.md;
+    ctx.im.array.F  = ctx.buf;
+    ctx.im.semptr   = NULL;
+    ctx.md.naxis    = 2;
+    ctx.md.size[0]  = TEST_SLICE_ELEMS;
+    ctx.md.size[1]  = 2;
+    ctx.md.nelement = 2ULL * TEST_SLICE_ELEMS;
+    ctx.md.datatype = _DATATYPE_FLOAT;
+    ctx.md.sem      = 0;
+    ctx.md.cnt0     = 0;
+    ctx.md.cnt1     = 1; /* so first write selects slice 0 */
     atomic_init(&ctx.done, 0);
 
     pthread_t tw, tr;
