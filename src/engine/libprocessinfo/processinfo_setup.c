@@ -94,6 +94,8 @@ PROCESSINFO *processinfo_setup(
 
     DEBUG_TRACEPOINT(" ");
 
+    processinfo_self = processinfo;
+
     DEBUG_TRACE_FEXIT();
 
     return processinfo;

@@ -11,6 +11,7 @@ set(SOURCEFILES
     core/fps_globals.c
     core/fps_struct_create.c
     core/fps_ID.c
+    core/fps_unit_state.c
     io/fps_save2disk.c
     io/fps_WriteParameterToDisk.c
     io/fps_loadstream.c
@@ -20,6 +21,7 @@ set(SOURCEFILES
     io/fps_streamname_parse.c
     io/fps_local_store.c
     params/fps_add_entry.c
+    params/fps_args.c
     params/fps_SetParamCLIindex.c
     params/fps_print_info.c
     params/fps_checkparameter.c
@@ -88,11 +90,11 @@ install(TARGETS milk-fpsexec-help DESTINATION bin)
 add_executable(milk-fpsexec-list tools/milk-fpsexec-list.c)
 target_include_directories(
   milk-fpsexec-list
-  PRIVATE $<BUILD_INTERFACE:${MILK_SOURCE_DIR}>
+  PRIVATE $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
           $<BUILD_INTERFACE:${MILK_SOURCE_DIR}/src/engine/libfps>)
+target_link_libraries(milk-fpsexec-list PRIVATE milkcommon)
 install(TARGETS milk-fpsexec-list DESTINATION bin)
 
-install(PROGRAMS scripts/milk-demopipeline DESTINATION bin)
 install(PROGRAMS scripts/milk-latency-audit DESTINATION bin)
 
 add_executable(milk-fps-help tools/milk-fps-help.c)
@@ -112,22 +114,28 @@ add_executable(
   milk-fps-info
   tools/milk-fps-info.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_adj.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_cache.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_cache_fps.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_graph.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_index.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_pid.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_loops.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_loops_names.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_loops_reg.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_scan.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_scan_streams.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_stream_err.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_inspect.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_holders.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_scan_fps.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_scan_procs.c
-  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_scan_tmux.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sort.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sort_streams.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sort_procs.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sort_fps.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sys.c
+  ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_trace.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sys_proc.c
   ${MILK_SOURCE_DIR}/src/cli/overview/data/overview_data_sys_perf.c)
 target_compile_definitions(milk-fps-info PRIVATE FPS_INFO_CONNECTIONS)
@@ -135,16 +143,13 @@ target_include_directories(
   milk-fps-info
   PRIVATE ${MILK_SOURCE_DIR}/src/engine/ImageStreamIO
           ${MILK_SOURCE_DIR}/src/engine/libprocessinfo
+          ${MILK_SOURCE_DIR}/src/engine/libmilkdata
           ${MILK_SOURCE_DIR}/src/cli/overview
           ${MILK_SOURCE_DIR}/src/cli/overview/ansi
           ${MILK_SOURCE_DIR}/src/cli/overview/data)
 target_link_libraries(milk-fps-info PUBLIC ${LIBNAME} ImageStreamIO
-                                           milkprocessinfo pthread m rt)
+                                           milkprocessinfo milkdata pthread m rt)
 install(TARGETS milk-fps-info DESTINATION bin)
-
-add_executable(milk-fps-rm tools/milk-fps-rm.c)
-target_link_libraries(milk-fps-rm PUBLIC ${LIBNAME} pthread m)
-install(TARGETS milk-fps-rm DESTINATION bin)
 
 # --- milk-fps-set ---
 

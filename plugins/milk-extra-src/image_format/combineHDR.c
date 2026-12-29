@@ -28,10 +28,10 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char   flistname[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static double satlevel                                = 0;
-static double biaslevel                               = 0;
-static char   outimname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static char   flistname[FUNCTION_PARAMETER_STRMAXLEN] = "HDRfilelist.txt";
+static double satlevel                                = 0.0;
+static double biaslevel                               = 0.0;
+static char   outimname[FUNCTION_PARAMETER_STRMAXLEN] = "outim";
 
 
 /* ================================================================

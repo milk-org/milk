@@ -31,8 +31,15 @@ jobs:
       - name: Install Dependencies (cached)
         uses: awalsh128/cache-apt-pkgs-action@v1
         with:
-          packages: libcfitsio-dev libreadline-dev libncurses-dev libfftw3-dev flex bison
+          packages: libcfitsio-dev libreadline-dev libncurses-dev libfftw3-dev libgsl-dev gfortran flex bison
           version: 1.0
+
+      - name: Install OpenBLAS and LAPACKE
+        # libopenblas-dev and liblapacke-dev rely on dpkg postinst update-alternatives
+        # to create openblas.pc / lapack.pc symlinks, which cache-apt-pkgs-action skips on cache hits.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libopenblas-dev liblapacke-dev
 
       - name: Configure CMake
         # Use a bash shell so we can use the same syntax for environment variable
@@ -49,6 +56,15 @@ jobs:
         shell: bash
         # Execute the build.  You can specify a specific target with "--target <NAME>"
         run: cmake --build . --config $BUILD_TYPE
+
+      - name: Strict POSIX engine build
+        shell: bash
+        # Engine libraries as POSIX.1-2024 with XSI, except the files listed in cmake/milk_layer_guards.cmake
+        run: |
+          cmake -E make_directory ${{github.workspace}}/build-posix
+          cd ${{github.workspace}}/build-posix
+          cmake $GITHUB_WORKSPACE -DMILK_STRICT_POSIX=ON -DCMAKE_BUILD_TYPE=$BUILD_TYPE
+          cmake --build . --config $BUILD_TYPE --target milkcommon milkprocessinfo milkfps milkcomputeunit
 
       - name: Install
         working-directory: ${{github.workspace}}/build
@@ -68,5 +84,5 @@ jobs:
           export PKG_CONFIG_PATH=$PKG_CONFIG_PATH:${MILK_INSTALLDIR}/lib/pkgconfig
           echo $PATH
           export TERM=xterm-256color
-          ctest -C $BUILD_TYPE -D Experimental -LE perf
+          ctest -C $BUILD_TYPE -D Experimental -LE perf --output-on-failure
 

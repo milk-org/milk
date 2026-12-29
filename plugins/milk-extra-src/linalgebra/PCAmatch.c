@@ -24,13 +24,13 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char    modesA[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static char    modesB[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static char    outcoeffA[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    outcoeffB[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    outimA[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static char    outimB[FUNCTION_PARAMETER_STRMAXLEN]    = "";
-static int32_t GPUdevice; // not in FPS_PARAMS: never set
+static char    modesA[FUNCTION_PARAMETER_STRMAXLEN]    = "inmA";
+static char    modesB[FUNCTION_PARAMETER_STRMAXLEN]    = "inmB";
+static char    outcoeffA[FUNCTION_PARAMETER_STRMAXLEN] = "outcA";
+static char    outcoeffB[FUNCTION_PARAMETER_STRMAXLEN] = "outcB";
+static char    outimA[FUNCTION_PARAMETER_STRMAXLEN]    = "outcA";
+static char    outimB[FUNCTION_PARAMETER_STRMAXLEN]    = "outcB";
+static int32_t GPUdevice                               = -1;
 
 
 /* ================================================================
@@ -43,7 +43,8 @@ static int32_t GPUdevice; // not in FPS_PARAMS: never set
     X(".outcoeffA", outcoeffA, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output coeffs A") \
     X(".outcoeffB", outcoeffB, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output coeffs B") \
     X(".outimA", outimA, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image A")        \
-    X(".outimB", outimB, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image B")
+    X(".outimB", outimB, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image B")        \
+    X(".GPUdevice", &GPUdevice, FPTYPE_INT32, 0, FPFLAG_DEFAULT_INPUT, "GPU device, 99 for CPU")
 
 
 /* ================================================================

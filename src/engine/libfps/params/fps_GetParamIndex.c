@@ -32,7 +32,6 @@ int functionparameter_GetParamIndex(FPS *fps, const char *paramname)
         {
             continue;
         }
-
         const char *kwfull = fps->parray[pindex].keywordfull;
         if (strcmp(kwfull, paramname) == 0)
         {

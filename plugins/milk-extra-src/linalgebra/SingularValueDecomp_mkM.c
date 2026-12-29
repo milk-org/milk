@@ -22,11 +22,11 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char    inmatU[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    invecS[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    inmatV[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    outmatM[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
-static int32_t GPUdevice;                             // not in FPS_PARAMS: never set
+static char    inmatU[FUNCTION_PARAMETER_STRMAXLEN]  = "inM";
+static char    invecS[FUNCTION_PARAMETER_STRMAXLEN]  = "inS";
+static char    inmatV[FUNCTION_PARAMETER_STRMAXLEN]  = "inV";
+static char    outmatM[FUNCTION_PARAMETER_STRMAXLEN] = "outM";
+static int32_t GPUdevice                             = -1;
 
 
 /* ================================================================
@@ -36,7 +36,9 @@ static int32_t GPUdevice;                             // not in FPS_PARAMS: neve
 #define FPS_PARAMS(X)                                                                          \
     X(".inU", inmatU, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix U")            \
     X(".inS", invecS, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input singular values vec") \
-    X(".inV", inmatV, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix V")
+    X(".inV", inmatV, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix V")            \
+    X(".outM", outmatM, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output M")                    \
+    X(".GPUdevice", &GPUdevice, FPTYPE_INT32, 0, FPFLAG_DEFAULT_INPUT, "GPU device, 99 for CPU")
 
 
 /* ================================================================

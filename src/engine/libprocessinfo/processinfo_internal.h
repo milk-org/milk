@@ -23,6 +23,9 @@
 /* Global process-info list (defined in processinfo_globals.c) */
 extern PROCESSINFOLIST *pinfolist;
 
+/* This process's processinfo, set by processinfo_setup(), read by the fatal-signal handler */
+extern PROCESSINFO *volatile processinfo_self;
+
 /** @brief Return 1 if the trigger mode is driven by a trigger image (cnt or semaphore) */
 int trig_mode_is_image_based(int triggermode);
 

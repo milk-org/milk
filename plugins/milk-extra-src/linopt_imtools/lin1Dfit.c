@@ -24,10 +24,10 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char    infname[FUNCTION_PARAMETER_STRMAXLEN]  = "";
-static int64_t NBptval                                = 0;
-static int64_t maxorderval                            = 0;
-static char    outfname[FUNCTION_PARAMETER_STRMAXLEN] = "";
+static char    infname[FUNCTION_PARAMETER_STRMAXLEN]  = "data.txt";
+static int64_t NBptval                                = 1000;
+static int64_t maxorderval                            = 8;
+static char    outfname[FUNCTION_PARAMETER_STRMAXLEN] = "fitsol.txt";
 static int64_t modeval                                = 0;
 
 

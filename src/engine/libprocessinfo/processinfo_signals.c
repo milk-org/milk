@@ -7,13 +7,15 @@
  * @brief Processinfo signals module
  */
 
+#include <pthread.h>
 #include <signal.h>
 #include <string.h>
 #include <sys/time.h>
 
+#include "milk_forkguard.h"
 #include "processinfo_internal.h"
-#include "processinfo_signals.h"
 #include "processinfo_procdirname.h"
+#include "processinfo_signals.h"
 
 #ifndef CLOCK_MILK
 #    define CLOCK_MILK CLOCK_REALTIME
@@ -22,15 +24,62 @@
 // 0, or the stop signal caught (SIGINT, SIGTERM, SIGHUP)
 static volatile sig_atomic_t stop_signal = 0;
 
+// Non-zero when the 200 ms SIGKILL watchdog may arm (standalone fpsexec, not interactive CLI)
+static volatile sig_atomic_t stop_watchdog_armed = 0;
+
 // Grace delay between the first stop signal and the forced SIGKILL
 #define STOP_GRACE_USEC 200000
+
+/* The first PI_NB_STOP_SIGNALS end the loop cleanly; then SIGPIPE (ignored), SIGALRM (watchdog),
+ * and fatal fault signals (recorded to processinfo / crash record, then re-raised to prev). */
+static const int pi_signals[] = { SIGTERM, SIGINT, SIGHUP,  SIGPIPE, SIGALRM,
+                                  SIGSEGV, SIGBUS, SIGABRT, SIGFPE,  SIGILL };
+#define PI_NB_SIGNALS ((int) (sizeof(pi_signals) / sizeof(pi_signals[0])))
+#define PI_IDX_SIGPIPE 3
+#define PI_IDX_SIGALRM 4
+#define PI_IDX_FATAL_START 5
+
+static struct sigaction pi_prev[PI_NB_SIGNALS]; // dispositions before the first CatchSignals()
+static int              pi_depth = 0;           // CatchSignals() calls not yet restored
+static pthread_mutex_t  pi_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static volatile sig_atomic_t pi_crash_info_fd = -1; // processinfo_set_crash_record()
+static volatile sig_atomic_t pi_crash_out_fd  = -1;
+
+void processinfo_set_crash_record(int info_fd, int out_fd)
+{
+    pi_crash_info_fd = info_fd;
+    pi_crash_out_fd  = out_fd;
+}
+
+/* async-signal-safe: write @a @b "\n" to @fd */
+static void pi_crash_line(int fd, const char *a, const char *b)
+{
+    char   line[64];
+    size_t n = 0;
+
+    if (fd < 0)
+    {
+        return;
+    }
+    for (const char *s = a; *s != '\0' && n < sizeof(line) - 1; s++)
+    {
+        line[n++] = *s;
+    }
+    for (const char *s = b; *s != '\0' && n < sizeof(line) - 1; s++)
+    {
+        line[n++] = *s;
+    }
+    line[n++] = '\n';
+    (void) !write(fd, line, n);
+}
 
 /**
  * @brief Stop signal handler (async-signal-safe).
  *
- * First stop signal: record it and arm the SIGKILL watchdog, so the loop can exit cleanly
- * at its next processinfo_loopstep() (or the process dies after STOP_GRACE_USEC).
- * Second stop signal: die immediately with the default action.
+ * First stop signal: record it and (for standalone fpsexecs) arm the SIGKILL watchdog,
+ * so the loop can exit cleanly at its next processinfo_loopstep() (or die after STOP_GRACE_USEC).
+ * Second stop signal: restore previous/default disposition and re-raise immediately.
  */
 static void processinfo_sig_handler(int signo)
 {
@@ -38,10 +87,13 @@ static void processinfo_sig_handler(int signo)
     {
         stop_signal = signo;
 
-        struct itimerval it;
-        memset(&it, 0, sizeof(it));
-        it.it_value.tv_usec = STOP_GRACE_USEC;
-        setitimer(ITIMER_REAL, &it, NULL);
+        if (stop_watchdog_armed)
+        {
+            struct itimerval it;
+            memset(&it, 0, sizeof(it));
+            it.it_value.tv_usec = STOP_GRACE_USEC;
+            setitimer(ITIMER_REAL, &it, NULL);
+        }
     }
     else
     {
@@ -57,39 +109,167 @@ static void processinfo_alarm_handler(int signo)
     raise(SIGKILL);
 }
 
+static const char *fatal_signal_name(int signo)
+{
+    switch (signo)
+    {
+    case SIGSEGV:
+        return "SIGSEGV";
+    case SIGBUS:
+        return "SIGBUS";
+    case SIGABRT:
+        return "SIGABRT";
+    case SIGFPE:
+        return "SIGFPE";
+    case SIGILL:
+        return "SIGILL";
+    }
+    return "fatal signal";
+}
+
+/* Returning would re-run a faulting instruction forever: record the crash with plain stores (the
+ * only async-signal-safe way), then hand the signal to the previous disposition. */
+static void MILK_COLD processinfo_fatal_handler(int signo)
+{
+    PROCESSINFO *pi   = processinfo_self;
+    const char  *name = fatal_signal_name(signo);
+    pi_crash_line(pi_crash_info_fd, "signal=", name);
+    pi_crash_line(pi_crash_out_fd, "=== killed by ", name);
+    if (pi != NULL)
+    {
+        int n        = 0;
+        pi->loopstat = PROCESSINFO_LOOPSTAT_CRASHED;
+        for (; name[n] != '\0' && n < STRINGMAXLEN_PROCESSINFO_STATUSMSG - 1; n++)
+        {
+            pi->statusmsg[n] = name[n];
+        }
+        pi->statusmsg[n] = '\0';
+    }
+
+    struct sigaction next;
+    sigemptyset(&next.sa_mask);
+    next.sa_flags   = 0;
+    next.sa_handler = SIG_DFL;
+    for (int i = PI_IDX_FATAL_START; i < PI_NB_SIGNALS; i++)
+    {
+        if (pi_signals[i] == signo && pi_prev[i].sa_handler != SIG_IGN)
+        {
+            next = pi_prev[i]; // e.g. milk-cli's crash report
+        }
+    }
+    sigaction(signo, &next, NULL);
+    raise(signo); // pending until this handler returns
+}
+
 /**
- * @brief Catches the signals that ask a process to stop, so that its processinfo loop exits
- *        through its end (MILK_PROCINFO_END) instead of the process dying mid-loop.
+ * @brief Catches stop and fault signals so processinfo loops exit cleanly via MILK_PROCINFO_END,
+ *        recording faults to processinfo and the unit crash record before re-raising.
  *
- * Installed by fpsexecs only (fps_generic_run); the milk CLI keeps its own handlers.
- * SIGINT, SIGTERM, SIGHUP set the stop flag read by processinfo_loopstep(); if the process
- * has not exited 200 ms later it is SIGKILLed, and a second stop signal kills it at once.
- * SIGPIPE is ignored. SIGSEGV, SIGBUS and SIGABRT keep their default action.
+ * Ref-counted with processinfo_RestoreSignals(). When no interactive handler was previously
+ * installed for SIGINT (standalone fpsexec), a 200 ms SIGKILL watchdog is also armed on the
+ * first stop signal.
  */
 int processinfo_CatchSignals()
 {
-    struct sigaction sigact;
-    memset(&sigact, 0, sizeof(sigact));
-    sigemptyset(&sigact.sa_mask);
-    sigact.sa_flags   = 0;
-    sigact.sa_handler = processinfo_sig_handler;
+    struct sigaction stop_act;
+    struct sigaction ign_act;
+    struct sigaction alarm_act;
+    struct sigaction fatal_act;
 
-    const int signals[] = { SIGINT, SIGTERM, SIGHUP };
-    for (size_t i = 0; i < sizeof(signals) / sizeof(signals[0]); i++)
+    memset(&stop_act, 0, sizeof(stop_act));
+    sigemptyset(&stop_act.sa_mask);
+    stop_act.sa_handler = processinfo_sig_handler;
+
+    memset(&ign_act, 0, sizeof(ign_act));
+    sigemptyset(&ign_act.sa_mask);
+    ign_act.sa_handler = SIG_IGN;
+
+    memset(&alarm_act, 0, sizeof(alarm_act));
+    sigemptyset(&alarm_act.sa_mask);
+    alarm_act.sa_handler = processinfo_alarm_handler;
+
+    memset(&fatal_act, 0, sizeof(fatal_act));
+    sigemptyset(&fatal_act.sa_mask);
+    fatal_act.sa_flags   = SA_ONSTACK; // uses the caller's alternate stack if it set one
+    fatal_act.sa_handler = processinfo_fatal_handler;
+
+    milk_fork_guard(&pi_mutex); // a child forked meanwhile must not get it held
+    pthread_mutex_lock(&pi_mutex);
+    if (pi_depth++ == 0)
     {
-        if (sigaction(signals[i], &sigact, NULL) == -1)
+        // a stop requested during an earlier loop of this process must not end this one
+        stop_signal = 0;
+
+        for (int i = 0; i < PI_NB_SIGNALS; i++)
         {
-            printf("\ncan't catch %s\n", strsignal(signals[i]));
+            const struct sigaction *act;
+            if (i < PI_IDX_SIGPIPE)
+            {
+                act = &stop_act;
+            }
+            else if (i == PI_IDX_SIGPIPE)
+            {
+                act = &ign_act;
+            }
+            else if (i == PI_IDX_SIGALRM)
+            {
+                continue; // installed below only when watchdog is armed
+            }
+            else
+            {
+                act = &fatal_act;
+            }
+
+            if (sigaction(pi_signals[i], act, &pi_prev[i]) == -1)
+            {
+                printf("\ncan't catch signal %d\n", pi_signals[i]);
+            }
+        }
+
+        // Only arm the SIGKILL watchdog when SIGINT had default disposition (standalone fpsexec),
+        // not inside an interactive milk-cli session that owns SIGINT.
+        if (pi_prev[1].sa_handler == SIG_DFL)
+        {
+            stop_watchdog_armed = 1;
+            if (sigaction(SIGALRM, &alarm_act, &pi_prev[PI_IDX_SIGALRM]) == -1)
+            {
+                printf("\ncan't catch SIGALRM\n");
+                stop_watchdog_armed = 0;
+            }
+        }
+        else
+        {
+            stop_watchdog_armed = 0;
         }
     }
+    pthread_mutex_unlock(&pi_mutex);
 
-    sigact.sa_handler = processinfo_alarm_handler;
-    if (sigaction(SIGALRM, &sigact, NULL) == -1)
+    return 0;
+}
+
+int processinfo_RestoreSignals()
+{
+    pthread_mutex_lock(&pi_mutex);
+    if (pi_depth > 0 && --pi_depth == 0)
     {
-        printf("\ncan't catch SIGALRM\n");
+        if (stop_watchdog_armed)
+        {
+            struct itimerval it;
+            memset(&it, 0, sizeof(it));
+            setitimer(ITIMER_REAL, &it, NULL);
+            sigaction(SIGALRM, &pi_prev[PI_IDX_SIGALRM], NULL);
+            stop_watchdog_armed = 0;
+        }
+        for (int i = 0; i < PI_NB_SIGNALS; i++)
+        {
+            if (i == PI_IDX_SIGALRM)
+            {
+                continue;
+            }
+            sigaction(pi_signals[i], &pi_prev[i], NULL);
+        }
     }
-
-    signal(SIGPIPE, SIG_IGN);
+    pthread_mutex_unlock(&pi_mutex);
 
     return 0;
 }
@@ -149,6 +329,11 @@ int processinfo_cleanExit(PROCESSINFO *processinfo)
     WRITE_FULLFILENAME(SM_fname, "%s/proc.%s.%06d.shm", procdname, processinfo->name,
                        processinfo->PID);
     remove(SM_fname);
+
+    if (processinfo_self == processinfo)
+    {
+        processinfo_self = NULL; // its file is gone: a later crash has nothing to record
+    }
 
     return 0;
 }

@@ -25,23 +25,35 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char     inname[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
-static uint32_t PForder;                              // not in FPS_PARAMS: never set
-static float    PFlatency;                            // not in FPS_PARAMS: never set
-static double   SVDeps;                               // not in FPS_PARAMS: never set
-static double   reglambda;                            // not in FPS_PARAMS: never set
-static char     outPFname[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static float    loopgain;                          // not in FPS_PARAMS: never set
-static uint64_t out3Dwrite;                        // not in FPS_PARAMS: never set
-static int32_t  GPUdevice __attribute__((unused)); // not in FPS_PARAMS: never set
+static char     inname[FUNCTION_PARAMETER_STRMAXLEN]    = "indata";
+static uint32_t PForder                                 = 10;
+static float    PFlatency                               = 2.7;
+static double   SVDeps                                  = 0.001;
+static double   reglambda                               = 0.001;
+static char     outPFname[FUNCTION_PARAMETER_STRMAXLEN] = "outPF";
+static float    loopgain                                = 0.2;
+static int64_t  out3Dwrite                              = 0;
+static int32_t  GPUdevice __attribute__((unused))       = 0;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X) \
-    X(".outPFname", outPFname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output filter")
+#define FPS_PARAMS(X)                                                                              \
+    X(".inname", inname, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input telemetry")            \
+    X(".PForder", &PForder, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "predictive filter order")     \
+    X(".PFlatency", &PFlatency, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT | FPFLAG_WRITERUN,         \
+      "time latency [frame]")                                                                      \
+    X(".SVDeps", &SVDeps, FPTYPE_FLOAT64, 0, FPFLAG_DEFAULT_INPUT | FPFLAG_WRITERUN, "SVD cutoff") \
+    X(".reglambda", &reglambda, FPTYPE_FLOAT64, 0, FPFLAG_DEFAULT_INPUT | FPFLAG_WRITERUN,         \
+      "regularization coefficient")                                                                \
+    X(".outPFname", outPFname, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output filter")            \
+    X(".loopgain", &loopgain, FPTYPE_FLOAT32, 0, FPFLAG_DEFAULT_INPUT | FPFLAG_WRITERUN,           \
+      "loop gain")                                                                                 \
+    X(".out3Dfilt", &out3Dwrite, FPTYPE_ONOFF, 0, FPFLAG_DEFAULT_INPUT | FPFLAG_WRITERUN,          \
+      "write output 3D filter")                                                                    \
+    X(".GPUdevice", &GPUdevice, FPTYPE_INT32, 0, FPFLAG_DEFAULT_INPUT, "GPU device")
 
 
 /* ================================================================
@@ -93,7 +105,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
         xsize = imgin.md->size[0];
         ysize = 1;
         // copy of image to avoid input change during computation
-        create_2Dimage_ID("PFin_cp", imgin.md->size[0], imgin.md->size[1], &IDincp);
+        create_2Dimage_ID("PFin_copy", imgin.md->size[0], imgin.md->size[1], &IDincp);
         inNBelem = imgin.md->size[0] * imgin.md->size[1];
         break;
 
@@ -272,8 +284,8 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
     // in linopt_imtools (CPU mode) or in linalgebra (GPU mode)\n
     ///
     long NBmvec =
-        nbspl - PForder - (int) PFlatency -
-        2; // could put "-1", but "-2" allows user to change PFlag_run by up to 1 frame without reading out of array
+        nbspl - PForder -
+        (int) (PFlatency) -2; // could put "-1", but "-2" allows user to change PFlag_run by up to 1 frame without reading out of array
     long mvecsize =
         NBpixin * PForder; // size of each sample vector for AR filter, excluding regularization
 
@@ -281,7 +293,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
     /// It is optionally implemented by adding extra columns at the end of the data matrix.\n
     long    NBmvec1 = 0;
     imageID IDmatA  = -1;
-    int     REG     = 0;
+    int     REG     = (reglambda > 0.0) ? 1 : 0;
     if (REG == 0) // no regularization
     {
         printf("NBmvec   = %ld  -> %ld \n", NBmvec, NBmvec);
@@ -338,7 +350,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
             abort();
         }
 
-        imsizearray[0] = NBpixin * PForder;
+        imsizearray[0] = NBpixin * (PForder);
         imsizearray[1] = NBpixout;
         char IDoutPF_name_raw[STRINGMAXLEN_IMGNAME];
         WRITE_IMAGENAME(IDoutPF_name_raw, "%s_raw", outPFname);
@@ -351,8 +363,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
             imgpf.mdt->datatype = _DATATYPE_FLOAT;
             imgpf.mdt->shared   = 1;
             imgpf.mdt->NBkw     = 1;
-            imgpf.im            = (IMAGE *) calloc(1, sizeof(IMAGE));
-            imgid_mkimage(&imgpf);
+            imgid_create_registered(&imgpf);
             IDoutPF2D = imgpf.ID;
         }
         {
@@ -363,8 +374,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
             imgpfraw.mdt->datatype = _DATATYPE_FLOAT;
             imgpfraw.mdt->shared   = 1;
             imgpfraw.mdt->NBkw     = 1;
-            imgpfraw.im            = (IMAGE *) calloc(1, sizeof(IMAGE));
-            imgid_mkimage(&imgpfraw);
+            imgid_create_registered(&imgpfraw);
             IDoutPF2Draw = imgpfraw.ID;
         }
         free(imsizearray);
@@ -430,7 +440,8 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
 
     /// *STEP: Fill up data matrix PFmatD from input telemetry*
     ///
-    for (long m = 0; m < NBmvec1; m++)
+    memset(dcimg[IDmatA].array.F, 0, sizeof(float) * (size_t) NBmvec1 * mvecsize);
+    for (long m = 0; m < NBmvec; m++)
     {
         long k0 = m + PForder - 1; // dt=0 index
         for (long pix = 0; pix < NBpixin; pix++)
@@ -462,7 +473,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
     ///
 
     // Assemble future measured data matrix
-    float alpha = PFlatency - ((long) PFlatency);
+    float alpha = PFlatency - ((long) (PFlatency));
     for (long PFpix = 0; PFpix < NBpixout; PFpix++)
     {
         for (long m = 0; m < NBmvec; m++)
@@ -537,7 +548,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
         //
         uint64_t SVDflag = COMPSVD_COMP_PSINV; // | COMPSVD_COMP_CHECKPSINV; // COMPSVD_SKIP_BIGMAT;
 
-        compute_SVD(imgin, &imgU, &imgeval, &imgevec, 0, SVDeps, 10000000, GPUdev, SVDflag,
+        compute_SVD(imgin, &imgU, &imgeval, &imgevec, 0, (SVDeps), 10000000, GPUdev, SVDflag,
                     "SVDunmodes", "SVDvnmodes");
 
 
@@ -662,7 +673,7 @@ static MILK_HOT errno_t build_linPF_compute(const MILK_RUNNABLE *self)
                 float val = dcimg[IDoutPF2Dn]
                                 .array.F[PFpix * (PForder * NBpixin) + dt * NBpixin + pix]; // New
                 dcimg[IDoutPF2D].array.F[PFpix * (PForder * NBpixin) + dt * NBpixin + pix] =
-                    (1.0 - loopgain) * val0 + loopgain * val;
+                    (1.0f - loopgainval) * val0 + loopgainval * val;
             }
         }
     }

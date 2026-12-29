@@ -158,9 +158,13 @@ Return:
             "CTRLval", [](pyProcessInfo &p) { return p->CTRLval; },
             [](pyProcessInfo &p, int CTRLval) { p->CTRLval = CTRLval; })
         .def_prop_rw(
-            "tmuxname", [](pyProcessInfo &p) { return std::string(p->tmuxname); },
+            "unitname", [](pyProcessInfo &p) { return std::string(p->unitname); },
             [](pyProcessInfo &p, std::string name)
-            { strncpy(p->tmuxname, name.c_str(), sizeof(p->tmuxname)); })
+            { strncpy(p->unitname, name.c_str(), sizeof(p->unitname) - 1); })
+        .def_prop_rw(
+            "tmuxname", [](pyProcessInfo &p) { return std::string(p->unitname); },
+            [](pyProcessInfo &p, std::string name)
+            { strncpy(p->unitname, name.c_str(), sizeof(p->unitname) - 1); })
         .def_prop_rw(
             "loopstat", [](pyProcessInfo &p) { return p->loopstat; },
             [](pyProcessInfo &p, int loopstat) { p->loopstat = loopstat; })

@@ -9,7 +9,18 @@
  */
 
 
+#include <errno.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/prctl.h>
+#include <sys/stat.h>
+#include <time.h>
+
 #include "processinfo_internal.h"
+#include "processinfo_signals.h"
+#include "processinfo_WriteMessage.h"
 #include "processtools_trigger.h"
 #include "ImageStreamIO/ImageStreamIO.h"
 
@@ -75,10 +86,78 @@ static int _trig_wait_cnt2(PROCESSINFO *processinfo, IMAGE *image)
     return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
 }
 
-/** @brief Return after the fixed delay processinfo->triggerdelay */
+/** @brief Return at the next tick of a fixed period, on an absolute CLOCK_MONOTONIC deadline.
+ *
+ * Relative nanosleep drifts by the loop's own run time and, under the default 50 us timer slack,
+ * cannot do periods below ~60 us. Sleeps in <= 20 ms slices so CTRLval=3 or a stop signal wakes
+ * promptly without hanging.
+ */
 static int _trig_wait_delay(PROCESSINFO *processinfo)
 {
-    nanosleep(&processinfo->triggerdelay, NULL);
+    static struct timespec deadline;
+    static int             armed     = 0;
+    static int             slack_set = 0;
+    const struct timespec  d         = processinfo->triggerdelay;
+    struct timespec        now;
+
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    if (!slack_set && d.tv_sec == 0 && d.tv_nsec < 1000000L)
+    {
+        (void) prctl(PR_SET_TIMERSLACK, 1000UL); /* 1 us: sub-millisecond periods are meant */
+        slack_set = 1;
+    }
+    if (!armed)
+    {
+        deadline = now;
+        armed    = 1;
+    }
+    deadline.tv_sec += d.tv_sec;
+    deadline.tv_nsec += d.tv_nsec;
+    if (deadline.tv_nsec >= 1000000000L)
+    {
+        deadline.tv_sec++;
+        deadline.tv_nsec -= 1000000000L;
+    }
+    /* fell behind by more than one period (a long iteration, a pause): resume from now, no burst */
+    int64_t late_ns =
+        (int64_t) (now.tv_sec - deadline.tv_sec) * 1000000000LL + (now.tv_nsec - deadline.tv_nsec);
+    if (late_ns > (int64_t) d.tv_sec * 1000000000LL + d.tv_nsec)
+    {
+        deadline = now;
+    }
+    /* Wait toward deadline in <= 20 ms slices so CTRLval=EXIT or SIGINT/TERM wakes promptly */
+    while (!processinfo_exit_requested(processinfo))
+    {
+        struct timespec cur;
+        clock_gettime(CLOCK_MONOTONIC, &cur);
+        int64_t rem_ns = (int64_t) (deadline.tv_sec - cur.tv_sec) * 1000000000LL +
+                         (deadline.tv_nsec - cur.tv_nsec);
+        if (rem_ns <= 0)
+        {
+            break;
+        }
+        struct timespec target = deadline;
+        int             sliced = (rem_ns > 20000000LL);
+        if (sliced)
+        {
+            target = cur;
+            target.tv_nsec += 20000000L;
+            if (target.tv_nsec >= 1000000000L)
+            {
+                target.tv_sec++;
+                target.tv_nsec -= 1000000000L;
+            }
+        }
+        int rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &target, NULL);
+        if (rc == 0 && !sliced)
+        {
+            break;
+        }
+    }
+    if (processinfo_exit_requested(processinfo))
+    {
+        return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
+    }
     processinfo->triggerstreamcnt++;
 
     return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
@@ -139,10 +218,11 @@ static int _trig_wait_on_clock(PROCESSINFO *processinfo)
     return PROCESSINFO_TRIGGERSTATUS_RECEIVED;
 }
 
-/** @brief Drain the trigger semaphore; each successful trywait counts a missed frame */
+/** @brief Drain the trigger semaphore; returns count of posts drained (missed = max(0, drained-1)) */
 static int _trig_sem_drain(PROCESSINFO *processinfo, IMAGE *image)
 {
-    int semr = 0;
+    int drained = 0;
+    int semr    = 0;
     while (semr == 0)
     {
         // this should only run once, returning semr = -1 with errno = EAGAIN
@@ -151,11 +231,14 @@ static int _trig_sem_drain(PROCESSINFO *processinfo, IMAGE *image)
         semr = ImageStreamIO_semtrywait(image, processinfo->triggersem);
         if (semr == 0)
         {
-            processinfo->triggermissedframe++;
+            drained++;
         }
     }
-    return processinfo->triggermissedframe;
+    processinfo->triggermissedframe = (drained > 0) ? (drained - 1) : 0;
+    return drained;
 }
+
+static void trigger_timeout_recheck(PROCESSINFO *processinfo, IMAGE *image);
 
 /** @brief Timed wait on the trigger semaphore until an absolute CLOCK_MILK deadline in ns
  *  @return 0 if the semaphore was taken, else errno (ETIMEDOUT, EINTR, ...) */
@@ -166,11 +249,12 @@ static int _trig_sem_timedwait_raw(PROCESSINFO *processinfo, IMAGE *image, int64
 }
 
 /** @brief Map a _trig_sem_timedwait_raw result to a trigger status; count timeouts */
-static int _trig_sem_status(PROCESSINFO *processinfo, int err)
+static int _trig_sem_status(PROCESSINFO *processinfo, IMAGE *image, int err)
 {
     if (err == ETIMEDOUT)
     {
         processinfo->trigggertimeoutcnt++;
+        trigger_timeout_recheck(processinfo, image);
         return PROCESSINFO_TRIGGERSTATUS_TIMEDOUT;
     }
     if (err == EINTR)
@@ -186,7 +270,8 @@ static int _trig_sem_status(PROCESSINFO *processinfo, int err)
 /** @brief Timed wait on the trigger semaphore until an absolute CLOCK_MILK deadline in ns */
 static int _trig_sem_timedwait(PROCESSINFO *processinfo, IMAGE *image, int64_t deadline_ns)
 {
-    return _trig_sem_status(processinfo, _trig_sem_timedwait_raw(processinfo, image, deadline_ns));
+    return _trig_sem_status(processinfo, image,
+                            _trig_sem_timedwait_raw(processinfo, image, deadline_ns));
 }
 
 /** @brief Semaphore wait (SEMAPHORE and SEMAPHORE_PROP_TIMEOUTS): drain, then timed wait */
@@ -252,7 +337,7 @@ static int _trig_wait_sem_predict(PROCESSINFO *processinfo, IMAGE *image)
         int err = _trig_sem_timedwait_raw(processinfo, image, twake < deadline ? twake : deadline);
         if (err != ETIMEDOUT || twake >= deadline)
         {
-            status    = _trig_sem_status(processinfo, err);
+            status    = _trig_sem_status(processinfo, image, err);
             wait_done = 1;
         }
     }
@@ -307,6 +392,58 @@ static int _trig_wait_sem_predict(PROCESSINFO *processinfo, IMAGE *image)
         processinfo->trigger_period_ns = 0;
     }
     return status;
+}
+
+/**
+ * trigger_timeout_recheck - After a semaphore timeout: remap a re-created trigger stream, report a dead owner
+ * @processinfo: Process info whose trigger timed out
+ * @image:       The trigger stream's IMAGE (the runtime's slot, remapped in place)
+ *
+ * A stream re-created by its owner has a new inode: the old mapping never sees a frame again, so it is
+ * reopened in the same IMAGE and the semaphore slot re-picked. An owner that is gone is reported once
+ * through the processinfo message, instead of silent 2 s timeouts forever.
+ */
+static void trigger_timeout_recheck(PROCESSINFO *processinfo, IMAGE *image)
+{
+    static pid_t reported_owner = 0;
+    char         fname[1024];
+    struct stat  st;
+
+    if (image == NULL || image->md == NULL)
+    {
+        return;
+    }
+    if (ImageStreamIO_filename(fname, sizeof(fname), processinfo->triggerstreamname) ==
+            IMAGESTREAMIO_SUCCESS &&
+        stat(fname, &st) == 0 && st.st_ino != processinfo->triggerstreaminode)
+    {
+        IMAGE tmp;
+        memset(&tmp, 0, sizeof(tmp));
+        /* the same call the calculator's refresh uses: the slot stays a used, named table entry */
+        if (ImageStreamIO_read_sharedmem_image_toIMAGE(processinfo->triggerstreamname, &tmp) ==
+                IMAGESTREAMIO_SUCCESS &&
+            tmp.md != NULL)
+        {
+            ImageStreamIO_closeIm(image);
+            *image                          = tmp;
+            image->used                     = 1;
+            processinfo->triggerstreaminode = image->md[0].inode;
+            processinfo->triggerstreamcnt   = image->md[0].cnt0;
+            processinfo->triggersem         = ImageStreamIO_getsemwaitindex(image, -1);
+            reported_owner                  = 0;
+            processinfo_WriteMessage(processinfo, "trigger stream re-created: remapped");
+        }
+        return;
+    }
+    pid_t owner = image->md[0].ownerPID;
+    if (owner > 0 && owner != reported_owner && kill(owner, 0) == -1 && errno == ESRCH)
+    {
+        char msg[200];
+        snprintf(msg, sizeof(msg), "trigger %s: owner %d gone", processinfo->triggerstreamname,
+                 (int) owner);
+        processinfo_WriteMessage(processinfo, msg);
+        reported_owner = owner;
+    }
 }
 
 /** @brief Set up input wait stream
@@ -422,6 +559,8 @@ errno_t processinfo_waitoninputstream_init(PROCESSINFO *processinfo,
         else
         {
             image->semReadPID[processinfo->triggersem] = getpid();
+            /* Flush pre-existing posts so the loop starts on new frames after activation */
+            ImageStreamIO_semflush(image, processinfo->triggersem);
         }
         break;
 

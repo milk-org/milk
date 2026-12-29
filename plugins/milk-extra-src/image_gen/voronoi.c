@@ -26,19 +26,32 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char            inpos[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static LOCVAR_OUTIMG2D outim;
-static float           radius  = 0;
-static float           gapsize = 0;
+static char            inpos[FUNCTION_PARAMETER_STRMAXLEN]      = "pts.dat";
+static char            outim_name[FUNCTION_PARAMETER_STRMAXLEN] = "outim";
+static uint32_t        outim_xsize                              = 256;
+static uint32_t        outim_ysize                              = 256;
+static uint32_t        outim_shared                             = 0;
+static uint32_t        outim_NBkw                               = 10;
+static uint32_t        outim_CBsize                             = 0;
+static LOCVAR_OUTIMG2D outim   = { outim_name,    &outim_xsize, &outim_ysize, NULL,
+                                   &outim_shared, &outim_NBkw,  &outim_CBsize };
+static float           radius  = 0.1;
+static float           gapsize = 0.1;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                                            \
-    X(".inpos", inpos, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "points positions, filename") \
-    X(".radius", &radius, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "radius")                     \
+#define FPS_PARAMS(X)                                                                             \
+    X(".inpos", inpos, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "points positions, filename")  \
+    X(".outim.name", outim_name, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output image")          \
+    X(".outim.xsize", &outim_xsize, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "x size")             \
+    X(".outim.ysize", &outim_ysize, FPTYPE_UINT32, 1, FPFLAG_DEFAULT_INPUT, "y size")             \
+    X(".outim.shared", &outim_shared, FPTYPE_UINT32, 0, FPFLAG_DEFAULT_INPUT, "shared flag")      \
+    X(".outim.NBkw", &outim_NBkw, FPTYPE_UINT32, 0, FPFLAG_DEFAULT_INPUT, "number keywords")      \
+    X(".outim.CBsize", &outim_CBsize, FPTYPE_UINT32, 0, FPFLAG_DEFAULT_INPUT, "circ buffer size") \
+    X(".radius", &radius, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "radius")                      \
     X(".gapsize", &gapsize, FPTYPE_FLOAT32, 1, FPFLAG_DEFAULT_INPUT, "gap size")
 
 

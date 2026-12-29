@@ -6,19 +6,20 @@ Previously, a poorly-prompted AI has developed a large amount of features with p
 
 Your goal is to strive for concision and consistency.
 Always point to duplicate or similar:
+
 - Infrastructure
 - Internal features
 - User-facing features
 - User-facing documentation (`docs/`)
 - AI-facing documentation (`.agents/`)
-`docs/` content shall have precedence over `.agents` content.
-Never duplicate between these folders, always link the agent to the human doc.
+  `docs/` content shall have precedence over `.agents` content.
+  Never duplicate between these folders, always link the agent to the human doc.
 
 You are TO NEVER use any `git` feature that:
+
+- manipulates branch, HEAD, tag pointers
 - interacts with github
 - overwrites any file in the working tree
-- you may create sub-branches and use speckit-foolery as upstream, and merge back into speckit_foolery branch.
-- `speckit-git-remote`, `speckit-git-initialize` cannot be used.
 
 ## Scope discipline
 
@@ -28,6 +29,7 @@ Do not burn tokens exploring code beyond what's needed for the
 literal request.
 If a request is ambiguous or under-specified, do not guess and
 expand scope to compensate. Instead ask, e.g.:
+
 - "Should I spend tokens exploring the code to get this exactly
   right, or do you already know the constraint I'm missing?"
 - "Should I do exactly this literally, and just flag edge cases I

@@ -22,22 +22,25 @@
  * 2.  LOCAL PARAMETER VARIABLES
  * ============================================================= */
 
-static char    inmatM[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    inmatV[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    invecS[FUNCTION_PARAMETER_STRMAXLEN] = "";
-static char    outmatU[FUNCTION_PARAMETER_STRMAXLEN];  // not in FPS_PARAMS: never set
-static char    outmatUS[FUNCTION_PARAMETER_STRMAXLEN]; // not in FPS_PARAMS: never set
-static int32_t GPUdevice;                              // not in FPS_PARAMS: never set
+static char    inmatM[FUNCTION_PARAMETER_STRMAXLEN]   = "inM";
+static char    inmatV[FUNCTION_PARAMETER_STRMAXLEN]   = "inV";
+static char    invecS[FUNCTION_PARAMETER_STRMAXLEN]   = "inS";
+static char    outmatU[FUNCTION_PARAMETER_STRMAXLEN]  = "outU";
+static char    outmatUS[FUNCTION_PARAMETER_STRMAXLEN] = "outU";
+static int32_t GPUdevice                              = -1;
 
 
 /* ================================================================
  * 3.  UNIFIED PARAMETER TABLE (X-Macro)
  * ============================================================= */
 
-#define FPS_PARAMS(X)                                                               \
-    X(".inM", inmatM, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix M") \
-    X(".inV", inmatV, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix V") \
-    X(".inS", invecS, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input singular values vec")
+#define FPS_PARAMS(X)                                                                          \
+    X(".inM", inmatM, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix M")            \
+    X(".inV", inmatV, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input matrix V")            \
+    X(".inS", invecS, FPTYPE_STREAMNAME, 1, FPFLAG_DEFAULT_INPUT, "input singular values vec") \
+    X(".outU", outmatU, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output U")                    \
+    X(".outUS", outmatUS, FPTYPE_STRING, 1, FPFLAG_DEFAULT_INPUT, "output US")                 \
+    X(".GPUdevice", &GPUdevice, FPTYPE_INT32, 0, FPFLAG_DEFAULT_INPUT, "GPU device, 99 for CPU")
 
 
 /* ================================================================

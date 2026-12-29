@@ -188,10 +188,7 @@ NB_MODULE(FpsWrap, m)
         .value("CMDCONF", FPS_status::CMDCONF)
         .value("CMDRUN", FPS_status::CMDRUN)
         .value("RUNLOOP", FPS_status::RUNLOOP)
-        .value("CHECKOK", FPS_status::CHECKOK)
-        .value("TMUXCONF", FPS_status::TMUXCONF)
-        .value("TMUXRUN", FPS_status::TMUXRUN)
-        .value("TMUXCTRL", FPS_status::TMUXCTRL);
+        .value("CHECKOK", FPS_status::CHECKOK);
 
     nb::enum_<FPS_type>(m, "FpsType")
         .value("AUTO", FPS_type::AUTO)
@@ -366,21 +363,15 @@ Return:
 )pbdoc")
 
         .def("TMUXstart", &pyFps::TMUXstart,
-             R"pbdoc(Initialize tmux session for FPS
+             R"pbdoc(Deprecated: tmux sessions are no longer used for FPS units.
 
-Creates a tmux session with ctrl, conf and run windows.
-
-Return:
-    ret      [out]: error code
+Returns RETURN_FAILURE. Use CONFstart/RUNstart directly.
 )pbdoc")
 
         .def("TMUXstop", &pyFps::TMUXstop,
-             R"pbdoc(Kill tmux session for FPS
+             R"pbdoc(Deprecated: tmux sessions are no longer used for FPS units.
 
-Sends SIGINT to each window then kills the session.
-
-Return:
-    ret      [out]: error code
+Returns RETURN_FAILURE. Use CONFstop/RUNstop directly.
 )pbdoc")
         // Test if CONF process is running
 

@@ -21,11 +21,12 @@ Each section explains prerequisites, setup, and usage.
 <details class="plain" markdown="1" open>
 <summary>Expand contents</summary>
 
-The milk v2 documentation is build from markdown files using [mkdocs](https://www.mkdocs.org).
+The milk v2 documentation is built from markdown files using [mkdocs](https://www.mkdocs.org).
 
 !!! note "Contributing"
 
-    See [here] # TODO add link.
+    See [Writing Docs](writing_docs.md) for Markdown, and [Coding Standards](coding_standards.md)
+    for Kernel-Doc.
 
 ??? tip "Markdown preview in the IDE/editor"
 
@@ -71,7 +72,7 @@ pip install pymdown-extensions \
 
 ??? tip "Test the doc build"
 
-    Build in strict mode: useful to __check for stale links__.
+    Build in strict mode: useful to **check for stale links**.
 
     ```bash
     mamba run -n mkdocsenv mkdocs build --strict
@@ -136,7 +137,7 @@ bundle exec jekyll serve
 
     You can leave `jekyll serve` running in its terminal, and watch the render in the browser.
     The website will update as you modify `md` files in the `pages/` folder of the documentation repo
-    __and hit refresh in the browser__.
+    **and hit refresh in the browser**.
 
 </details>
 
@@ -262,7 +263,7 @@ We're trying to move away from scattered `ctest` and bash testing scripts.
     === "test of the global build"
 
     ```bash
-    mkdir -p _build && cd build_
+    mkdir -p _build && cd _build
     cmake .. # Pass your preferred build options
     make -j 20 && sudo make install
     ctest
@@ -271,7 +272,7 @@ We're trying to move away from scattered `ctest` and bash testing scripts.
     === "test in isolation"
 
     ```bash
-    mkdir -p _build && cd build_
+    mkdir -p _build && cd _build
     cmake .. -DCMAKE_INSTALL_PREFIX=. # install configured to _build/milk-1.03.00
     make -j 20 && make install
     PATH="$PWD/milk-1.03.00/bin:$PATH" ctest
@@ -291,8 +292,8 @@ in which we can build milk with different options, then run the tests; or use se
     - A built and locally installed `milk`, with `MILK_INSTALLDIR` pointing to it.
     - The `pyMilk` and `moka` Python packages, installed from `python/` (see 4.1).
       Some tests use pyMilk to interact with shared memory structures.
-    - `tmux` and a writable `/tmp`: the tests spawn private tmux servers and shared-memory
-      directories.
+    - A writable `/tmp` (the test suite redirects `MILK_SHM_DIR` and `MILK_PROC_DIR` there), and
+      `tmux` when running the TUI/moka tests.
 
 ### 4.1 Setup
 
@@ -344,7 +345,8 @@ pytest -k
 
     Some **test-suite wide** fixture perform setup once before any test and cleanup after all the tests are done;
     these are used to isolate the test environment at each run: `MILK_SHM_DIR` and `MILK_PROC_DIR` are
-    redirected to `/tmp/milk_shm_dir_pytest`, and a private tmux server is used (`TMUX_TMPDIR`).
+    redirected to `/tmp/milk_shm_dir_pytest`, and `TMUX_TMPDIR` isolates the tmux socket used by the
+    TUI pane drivers (`python/tests/tui/`).
 
     To connect to the same environment by hand in a own shell, mirror that environment first:
 
@@ -415,12 +417,13 @@ The default sessions configure and build milk in a temporary directory, install 
 install `milk` and `pyMilk` (in _SYSTEM_ mode), and run `pytest`. The build
 variants are:
 
-| Default sessions               | `USE_CLI` | `USE_STATIC_LTO` |
-| ------------------------------ | --------- | ---------------- |
-| `build_and_pytest_nocli_nolto` | OFF       | OFF              |
-| `build_and_pytest_nocli_lto`   | OFF       | ON               |
-| `build_and_pytest_cli_nolto`   | ON        | OFF              |
-| `build_and_pytest_cli_lto`     | ON        | ON               |
+| Default sessions               | `USE_CLI` | `USE_LTO` | `USE_STATIC_LTO` |
+| ------------------------------ | --------- | --------- | ---------------- |
+| `build_and_pytest_nocli_nolto` | OFF       | OFF       | OFF              |
+| `build_and_pytest_nocli_lto`   | OFF       | ON        | OFF              |
+| `build_and_pytest_cli_nolto`   | ON        | OFF       | OFF              |
+| `build_and_pytest_cli_lto`     | ON        | ON        | OFF              |
+| `build_and_pytest_cli_ltostat` | ON        | ON        | ON               |
 
 ```bash
 cd $MILK_ROOT/python
@@ -462,8 +465,8 @@ These pyMilk sessions also run in CI: `.github/workflows/pymilk-nox.yml`.
     nox -N [-s <session>]
     ```
 
-    Rebuilding the 4 default sessions from scratch takes ~5 minutes on a 2020 6-core 4 GHz laptop.
-    Running them with no building (zero-diff incremental build).
+    Rebuilding the 5 default sessions from scratch takes ~5 minutes on a 2020 6-core 4 GHz laptop.
+    Re-running them with no source changes performs a fast incremental check and test run.
 
 </details>
 
@@ -503,13 +506,13 @@ nox -s tests_run_coverage           # run the coverage session, which is not in 
 
 The python coverage report:
 
-```bash
+```text
 <browser> $MILK_ROOT/cov_py/index.html
 ```
 
 and the C coverage report:
 
-```bash
+```text
 <browser> $MILK_ROOT/cov_c/index.html
 ```
 
@@ -598,7 +601,7 @@ sudo chmod u+s /usr/local/milk-<version>/bin/milk-makecsetandrt
 <details class="plain" markdown="1" open>
 <summary>Expand contents</summary>
 
-For attaching to running processes, tmux log inspection and core dumps, see
+For attaching to running processes, unit output and core dumps, see
 [Debugging](../operations/debugging.md).
 
 <!-- prettier-ignore -->
@@ -608,11 +611,11 @@ For attaching to running processes, tmux log inspection and core dumps, see
     - `gdb` and `valgrind` installed (`apt install gdb valgrind`).
     - A **Debug** build (`MILK_BUILD_TYPE=Debug ./compile.sh`, or `-DCMAKE_BUILD_TYPE=Debug`): in
       the default `Release` build (`-Ofast`) backtraces are missing frames and variables.
-    - Reproduce in the foreground: do not use `-tmux`, which runs the process inside a tmux session
-      where `gdb`/`valgrind` do not wrap it. The `exec` command (auto-init, set arguments, run) does
-      this in one process.
-    - A stale shared-memory state can mask or fake a crash: delete leftover
-      `$MILK_SHM_DIR/fps.<name>.*` before retrying.
+    - Reproduce in the foreground: `runstart` runs the loop in a background worker that
+      `gdb`/`valgrind` do not wrap; use `run` (or `runstart --fg`). The `exec` command (auto-init,
+      set arguments, run) does this in one process.
+    - A stale shared-memory state can mask or fake a crash: remove leftover FPS state with
+      `milk-fps-rm -f <name>` (or delete `$MILK_SHM_DIR/<name>.fps.*`) before retrying.
 
 ### 7.1 gdb
 
@@ -709,7 +712,7 @@ Run `reuse lint` before opening a PR that adds files. For files that cannot hold
 
 ## 9. Where to go next
 
-- [Debugging](../operations/debugging.md): running processes, tmux, core dumps.
+- [Debugging](../operations/debugging.md): running processes, unit output, core dumps.
 - [Performance tuning](../operations/performance.md) and
   [PGO and LTO](../operations/pgo.md): `perf`, `milk-perfbench`, optimized builds.
 - [Code assist tools](code_assist.md): agent rules, skills and workflows.
